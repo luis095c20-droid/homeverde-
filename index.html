@@ -268,8 +268,86 @@ h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"/>
       </div>
     </header>
 
-    <!-- Contenido de la página: se construirá en las siguientes fases -->
-    <main class="hv-main" aria-label="Contenido"></main>
+    <!-- Contenido de la página (Fase 4 en adelante) -->
+    <main class="hv-main" aria-label="Contenido">
+
+      <!-- =====================================================
+           FASE 4 · CARRUSEL PRINCIPAL (CARRUSEL 1)
+           Plantilla de 5 botones-imagen. Para cambiar una campaña basta con
+           reemplazar los archivos en assets/carrusel1/ manteniendo sus nombres:
+             bannerN_pc.jpg    → computadora (pantallas de más de 768 px)
+             bannerN_movil.jpg → celular (768 px o menos)
+           app.js controla la rotación automática, las barritas y el deslizamiento táctil.
+           ===================================================== -->
+      <section class="hv-hero-carousel" aria-roledescription="carrusel" aria-label="Promociones destacadas">
+
+        <!-- Ventana visible: recorta las diapositivas que están a los lados -->
+        <div class="hv-carousel-viewport">
+          <!-- Pista que se desplaza horizontalmente (app.js añade una copia del banner 1 al final para el bucle) -->
+          <ul class="hv-carousel-track">
+          <li class="hv-carousel-slide" role="group" aria-roledescription="diapositiva" aria-label="1 de 5">
+            <button class="hv-carousel-btn hv-touch" type="button">
+              <span class="hv-carousel-backdrop" aria-hidden="true"></span>
+              <picture>
+                <source media="(max-width: 768px)" srcset="assets/carrusel1/banner1_movil.jpg">
+                <img class="hv-carousel-img" src="assets/carrusel1/banner1_pc.jpg" alt="Promoción 1" decoding="async" fetchpriority="high">
+              </picture>
+              <span class="hv-carousel-fallback" aria-hidden="true"></span>
+            </button>
+          </li>
+          <li class="hv-carousel-slide" role="group" aria-roledescription="diapositiva" aria-label="2 de 5">
+            <button class="hv-carousel-btn hv-touch" type="button">
+              <span class="hv-carousel-backdrop" aria-hidden="true"></span>
+              <picture>
+                <source media="(max-width: 768px)" srcset="assets/carrusel1/banner2_movil.jpg">
+                <img class="hv-carousel-img" src="assets/carrusel1/banner2_pc.jpg" alt="Promoción 2" decoding="async">
+              </picture>
+              <span class="hv-carousel-fallback" aria-hidden="true"></span>
+            </button>
+          </li>
+          <li class="hv-carousel-slide" role="group" aria-roledescription="diapositiva" aria-label="3 de 5">
+            <button class="hv-carousel-btn hv-touch" type="button">
+              <span class="hv-carousel-backdrop" aria-hidden="true"></span>
+              <picture>
+                <source media="(max-width: 768px)" srcset="assets/carrusel1/banner3_movil.jpg">
+                <img class="hv-carousel-img" src="assets/carrusel1/banner3_pc.jpg" alt="Promoción 3" decoding="async">
+              </picture>
+              <span class="hv-carousel-fallback" aria-hidden="true"></span>
+            </button>
+          </li>
+          <li class="hv-carousel-slide" role="group" aria-roledescription="diapositiva" aria-label="4 de 5">
+            <button class="hv-carousel-btn hv-touch" type="button">
+              <span class="hv-carousel-backdrop" aria-hidden="true"></span>
+              <picture>
+                <source media="(max-width: 768px)" srcset="assets/carrusel1/banner4_movil.jpg">
+                <img class="hv-carousel-img" src="assets/carrusel1/banner4_pc.jpg" alt="Promoción 4" decoding="async">
+              </picture>
+              <span class="hv-carousel-fallback" aria-hidden="true"></span>
+            </button>
+          </li>
+          <li class="hv-carousel-slide" role="group" aria-roledescription="diapositiva" aria-label="5 de 5">
+            <button class="hv-carousel-btn hv-touch" type="button">
+              <span class="hv-carousel-backdrop" aria-hidden="true"></span>
+              <picture>
+                <source media="(max-width: 768px)" srcset="assets/carrusel1/banner5_movil.jpg">
+                <img class="hv-carousel-img" src="assets/carrusel1/banner5_pc.jpg" alt="Promoción 5" decoding="async">
+              </picture>
+              <span class="hv-carousel-fallback" aria-hidden="true"></span>
+            </button>
+          </li>
+          </ul>
+        </div>
+
+        <!-- Barritas indicadoras: muestran el banner actual y permiten saltar a otro -->
+        <div class="hv-carousel-dots" role="group" aria-label="Elegir promoción">
+        <button class="hv-carousel-dot" type="button" aria-label="Ver promoción 1"><span class="hv-carousel-dot__fill"></span></button>
+        <button class="hv-carousel-dot" type="button" aria-label="Ver promoción 2"><span class="hv-carousel-dot__fill"></span></button>
+        <button class="hv-carousel-dot" type="button" aria-label="Ver promoción 3"><span class="hv-carousel-dot__fill"></span></button>
+        <button class="hv-carousel-dot" type="button" aria-label="Ver promoción 4"><span class="hv-carousel-dot__fill"></span></button>
+        <button class="hv-carousel-dot" type="button" aria-label="Ver promoción 5"><span class="hv-carousel-dot__fill"></span></button>
+        </div>
+      </section>
+    </main>
   </div>
 
 </body>

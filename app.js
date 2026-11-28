@@ -7,6 +7,7 @@
    5. Panel superior: texto animado "HOME VERDE - BOLIVIA"
    6. Panel superior: paridad táctil y botones solo visuales
    7. Panel superior: desplegable de ubicación (9 departamentos)
+   8. Carrusel principal (Fase 4): rotación, bucle, barritas y deslizamiento táctil
    ============================================================= */
 
 (() => {
@@ -285,5 +286,226 @@
     document.addEventListener("pointerdown", (event) => {
       if (isOpen() && !locationWrap.contains(event.target)) closeMenu();
     });
+  }
+
+
+  /* ---------- 8. Carrusel principal (Fase 4 · Carrusel 1) ----------
+     - Rota solo cada --hv-carousel-interval (2 s, en style.css) con un desplazamiento suave.
+     - Bucle continuo 1 → 2 → 3 → 4 → 5 → 1: al final hay una copia del banner 1;
+       al llegar a ella se salta sin animación al banner 1 real (el cambio no se nota).
+     - Barritas: al tocar una se salta a ese banner y el temporizador vuelve a empezar.
+     - Celular: se puede deslizar con el dedo; mientras se arrastra, la rotación se pausa.
+     - Solo rota cuando el carrusel está a la vista y la pestaña está activa (ahorra batería).
+     - Si falta una imagen, se muestra un marco con el nombre del archivo esperado. */
+  const carousel = home.querySelector(".hv-hero-carousel");
+
+  if (carousel) {
+    const viewport = carousel.querySelector(".hv-carousel-viewport");
+    const track = carousel.querySelector(".hv-carousel-track");
+    const slides = [...track.querySelectorAll(".hv-carousel-slide")];
+    const dots = [...carousel.querySelectorAll(".hv-carousel-dot")];
+    const total = slides.length;
+    const mobileQuery = window.matchMedia("(max-width: 768px)");
+    const SWIPE_THRESHOLD = 0.15; // fracción del ancho que hay que deslizar para cambiar de banner
+
+    // Copia del banner 1 al final de la pista (decorativa: oculta a lectores y al teclado).
+    const clone = slides[0].cloneNode(true);
+    clone.classList.add("is-clone");
+    clone.setAttribute("aria-hidden", "true");
+    clone.removeAttribute("aria-label");
+    clone.inert = true;
+    track.appendChild(clone);
+
+    const interval = toMs(getComputedStyle(carousel).getPropertyValue("--hv-carousel-interval"));
+
+    let index = 0;          // posición en la pista (0 a total; "total" es la copia del banner 1)
+    let timer = null;
+    let inView = false;     // el carrusel está en pantalla
+    let focusPaused = false;
+    let dragging = false;
+
+    // Mueve la pista a la posición actual, más un desplazamiento opcional (arrastre con el dedo).
+    const setPosition = (offsetPx = 0) => {
+      track.style.transform = `translateX(calc(${-index * 100}% + ${offsetPx}px))`;
+    };
+
+    // ¿La pista se anima? (con movimiento reducido no hay transición)
+    const animates = () => parseFloat(getComputedStyle(track).transitionDuration) > 0;
+
+    // Marca la barrita activa y reinicia su relleno; solo el banner visible es accesible por teclado.
+    const updateState = () => {
+      const active = index % total;
+      dots.forEach((dot, i) => {
+        const isActive = i === active;
+        dot.classList.remove("is-active");
+        if (isActive) {
+          void dot.offsetWidth; // reinicia la animación de relleno desde cero
+          dot.classList.add("is-active");
+          dot.setAttribute("aria-current", "true");
+        } else {
+          dot.removeAttribute("aria-current");
+        }
+      });
+      slides.forEach((slide, i) => { slide.inert = i !== active; });
+    };
+
+    // Va a una posición de la pista, con o sin animación.
+    const goTo = (newIndex, animate = true) => {
+      if (!animate) track.classList.add("is-jumping");
+      index = newIndex;
+      setPosition();
+      updateState();
+      if (!animate) {
+        void track.offsetWidth; // aplica la posición antes de devolver la transición
+        track.classList.remove("is-jumping");
+      }
+      // Con movimiento reducido no hay transición: al avanzar a la copia, se pasa al instante al banner 1.
+      if (index === total && animate && !animates()) goTo(0, false);
+    };
+
+    const next = () => goTo(index + 1);
+
+    const prev = () => {
+      if (index === 0) goTo(total, false); // desde el banner 1, la copia permite retroceder sin saltos
+      goTo(index - 1);
+    };
+
+    // Al terminar de llegar a la copia del banner 1, se pasa al banner 1 real sin que se note.
+    track.addEventListener("transitionend", (event) => {
+      if (event.target === track && event.propertyName === "transform" && index === total) {
+        goTo(0, false);
+      }
+    });
+
+    // Temporizador: programa el siguiente cambio solo si el carrusel debe estar rotando.
+    const canRotate = () => inView && !dragging && !focusPaused && !document.hidden;
+
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!canRotate()) return;
+      timer = setTimeout(() => {
+        next();
+        schedule();
+      }, interval);
+    };
+
+    const pause = () => {
+      clearTimeout(timer);
+      carousel.classList.add("is-paused");
+    };
+
+    const resume = () => {
+      carousel.classList.remove("is-paused");
+      updateState(); // el relleno de la barrita vuelve a empezar junto con el temporizador
+      schedule();
+    };
+
+    // Barritas: saltan al banner elegido y reinician el temporizador.
+    dots.forEach((dot, i) => {
+      dot.addEventListener("click", () => {
+        if (index === total) goTo(0, false);
+        goTo(i);
+        schedule();
+      });
+    });
+
+    // Rota solo mientras el carrusel está a la vista (también tras cerrar la bienvenida).
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      inView ? resume() : pause();
+    }, { threshold: 0.25 }).observe(carousel);
+
+    // Pestaña oculta: se detiene; al volver, sigue desde donde estaba.
+    document.addEventListener("visibilitychange", () => (document.hidden ? pause() : resume()));
+
+    // Con el teclado dentro del carrusel, la rotación se pausa para poder elegir con calma.
+    carousel.addEventListener("focusin", (event) => {
+      if (event.target.matches(":focus-visible")) {
+        focusPaused = true;
+        pause();
+      }
+    });
+    carousel.addEventListener("focusout", (event) => {
+      if (focusPaused && !carousel.contains(event.relatedTarget)) {
+        focusPaused = false;
+        resume();
+      }
+    });
+
+    // Deslizamiento con el dedo (celular).
+    let startX = 0;
+    let startY = 0;
+    let deltaX = 0;
+    let axis = null; // "x" si el gesto es horizontal, "y" si es scroll vertical
+
+    viewport.addEventListener("touchstart", (event) => {
+      const t = event.touches[0];
+      startX = t.clientX;
+      startY = t.clientY;
+      deltaX = 0;
+      axis = null;
+    }, { passive: true });
+
+    viewport.addEventListener("touchmove", (event) => {
+      const t = event.touches[0];
+      const dx = t.clientX - startX;
+      const dy = t.clientY - startY;
+
+      // Decide la dirección del gesto en los primeros píxeles.
+      if (!axis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+        axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (axis === "x") {
+          dragging = true;
+          pause();
+          if (index === total) goTo(0, false);
+          if (index === 0 && dx > 0) goTo(total, false); // permite arrastrar hacia el banner 5
+          track.classList.add("is-dragging");
+        }
+      }
+
+      if (dragging) {
+        deltaX = dx;
+        setPosition(deltaX); // la pista sigue al dedo
+      }
+    }, { passive: true });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove("is-dragging");
+      const limit = viewport.clientWidth * SWIPE_THRESHOLD;
+      if (deltaX < -limit) next();
+      else if (deltaX > limit) prev();
+      else goTo(index); // no alcanzó: vuelve a su lugar
+      resume();
+    };
+
+    viewport.addEventListener("touchend", endDrag);
+    viewport.addEventListener("touchcancel", endDrag);
+
+    // Relleno difuminado y respaldo de imagen para cada diapositiva (incluida la copia).
+    track.querySelectorAll(".hv-carousel-slide").forEach((slide) => {
+      const btn = slide.querySelector(".hv-carousel-btn");
+      const img = slide.querySelector(".hv-carousel-img");
+      const source = slide.querySelector("source");
+      const fallback = slide.querySelector(".hv-carousel-fallback");
+
+      const onLoad = () => {
+        slide.classList.remove("is-missing");
+        btn.style.setProperty("--hv-slide-bg", `url("${img.currentSrc || img.src}")`);
+      };
+
+      const onError = () => {
+        const expected = mobileQuery.matches ? source.getAttribute("srcset") : img.getAttribute("src");
+        fallback.textContent = `Falta la imagen: ${expected}`;
+        slide.classList.add("is-missing");
+      };
+
+      img.addEventListener("load", onLoad);
+      img.addEventListener("error", onError);
+      if (img.complete) (img.naturalWidth ? onLoad : onError)();
+    });
+
+    goTo(0, false);
   }
 })();

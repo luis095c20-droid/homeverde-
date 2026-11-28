@@ -16,6 +16,7 @@
         9.4 Botones píldora (.hv-pill-btn)
         9.5 Texto animado "HOME VERDE - BOLIVIA" (.hv-brand-sweep)
         9.6 Fondo animado de la página: estrellitas y estrellas fugaces (Fase 3)
+        9.7 Carrusel principal: 5 botones-imagen con barritas (Fase 4)
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -1188,6 +1189,207 @@ body.is-intro {
 }
 
 
+/* ===== 9.7 Carrusel principal (Fase 4 · Carrusel 1) =====
+   Plantilla de 5 botones-imagen de borde a borde, sin flechas.
+   Capas por diapositiva: fondo difuminado (relleno) → imagen promocional → aviso si falta la imagen.
+   app.js mueve la pista, rota cada --hv-carousel-interval y maneja el deslizamiento táctil. */
+
+/* Tiempos y proporciones del carrusel (app.js lee el intervalo desde aquí) */
+.hv-hero-carousel {
+  --hv-carousel-interval: 2000ms;        /* tiempo entre un banner y el siguiente */
+  --hv-carousel-speed: 650ms;            /* duración del desplazamiento entre banners */
+  --hv-carousel-ratio: 1787 / 531;       /* proporción de las imágenes de computadora (bannerN_pc) */
+
+  position: relative;
+  z-index: 1;                            /* por encima del fondo animado */
+  width: 100%;
+  overflow-x: hidden;                    /* nunca genera scroll horizontal */
+}
+
+/* Ventana visible: una diapositiva a la vez */
+.hv-carousel-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--hv-carousel-ratio);
+  overflow: hidden;
+  touch-action: pan-y;                   /* el navegador hace el scroll vertical; app.js el deslizamiento lateral */
+}
+
+/* Pista: todas las diapositivas en fila. app.js cambia su transform para avanzar */
+.hv-carousel-track {
+  display: flex;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  will-change: transform;
+  transition: transform var(--hv-carousel-speed) var(--ease-in-out);
+}
+
+/* Mientras el dedo arrastra o al saltar del clon al banner 1, la pista se mueve sin transición */
+.hv-carousel-track.is-dragging,
+.hv-carousel-track.is-jumping {
+  transition: none;
+}
+
+.hv-carousel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+}
+
+/* El botón ocupa toda la diapositiva: su superficie es la imagen */
+.hv-carousel-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--hv-ivory-strong);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Relleno: la misma imagen ampliada y difuminada detrás, para que los banners
+   más angostos o más altos que el espacio no muestren franjas vacías.
+   app.js le asigna la imagen (variable --hv-slide-bg) cuando esta carga. */
+.hv-carousel-backdrop {
+  position: absolute;
+  inset: -24px;
+  background: var(--hv-slide-bg, none) center / cover no-repeat;
+  filter: blur(22px) saturate(1.1);
+  opacity: 0.85;
+}
+
+/* Imagen promocional completa, sin recortes (object-fit: contain) */
+.hv-carousel-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 500ms var(--ease-out);
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Micro-interacción: ligera ampliación al pasar el cursor (mouse) o al tocar (celular) */
+@media (hover: hover) and (pointer: fine) {
+  .hv-carousel-btn:hover .hv-carousel-img {
+    transform: scale(1.015);
+  }
+}
+
+.hv-carousel-btn.is-touched .hv-carousel-img {
+  transform: scale(1.015);
+}
+
+.hv-carousel-btn:focus-visible {
+  outline: 3px solid var(--hv-deep);
+  outline-offset: -3px;
+}
+
+/* Respaldo si falta una imagen: marco marfil con borde verde claro y el nombre del archivo esperado */
+.hv-carousel-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  padding: 16px;
+  background: #EDE8DA;
+  border: 2px solid var(--hv-light);
+  font: 600 14px/1.4 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-charcoal);
+  text-align: center;
+}
+
+.hv-carousel-slide.is-missing .hv-carousel-fallback {
+  display: grid;
+}
+
+.hv-carousel-slide.is-missing .hv-carousel-img,
+.hv-carousel-slide.is-missing .hv-carousel-backdrop {
+  visibility: hidden;
+}
+
+/* --- Barritas indicadoras (estilo Paris.cl), centradas debajo del carrusel --- */
+.hv-carousel-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 16px 12px;
+}
+
+/* Cada botón tiene un área táctil cómoda (24 px de alto); la barrita visible es fina */
+.hv-carousel-dot {
+  position: relative;
+  display: grid;
+  align-items: center;
+  width: 30px;
+  height: 24px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: width 300ms var(--ease-out);
+}
+
+/* Barrita inactiva: verde de marca con baja opacidad */
+.hv-carousel-dot::before {
+  content: "";
+  grid-area: 1 / 1;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(21, 63, 51, 0.22);
+  transition: background-color 300ms ease;
+}
+
+/* Relleno de la barrita activa: avanza durante el intervalo y muestra cuánto falta */
+.hv-carousel-dot__fill {
+  grid-area: 1 / 1;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--hv-deep);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* Barrita activa: más ancha, con su relleno verde profundo */
+.hv-carousel-dot.is-active {
+  width: 46px;
+}
+
+.hv-carousel-dot.is-active .hv-carousel-dot__fill {
+  animation: hv-dot-fill var(--hv-carousel-interval) linear forwards;
+}
+
+/* Mientras se arrastra con el dedo, el relleno se detiene */
+.hv-hero-carousel.is-paused .hv-carousel-dot.is-active .hv-carousel-dot__fill {
+  animation-play-state: paused;
+}
+
+@keyframes hv-dot-fill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hv-carousel-dot:hover::before {
+    background: rgba(21, 63, 51, 0.45);
+  }
+}
+
+.hv-carousel-dot:focus-visible {
+  outline: 2px solid var(--hv-deep);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+
 /* ---------- 10. Celular y tablet ---------- */
 
 /* Bienvenida en celular */
@@ -1347,6 +1549,25 @@ body.is-intro {
 }
 
 
+/* Carrusel · celular (768 px o menos): usa las imágenes bannerN_movil y su proporción casi cuadrada */
+@media (max-width: 768px) {
+  .hv-hero-carousel {
+    --hv-carousel-ratio: 315 / 343;      /* proporción de las imágenes de celular (bannerN_movil) */
+  }
+
+  .hv-carousel-dots {
+    padding: 8px 16px 10px;
+  }
+
+  .hv-carousel-dot {
+    width: 24px;
+  }
+
+  .hv-carousel-dot.is-active {
+    width: 38px;
+  }
+}
+
 /* Fondo · celular: estela más corta y recorridos algo más bajos para pantallas angostas */
 @media (max-width: 640px) {
   .hv-meteor::after {
@@ -1436,6 +1657,21 @@ body.is-intro {
   .intro.is-leaving .truck__vehicle {
     opacity: 0;
     transition: opacity 500ms var(--ease-out);
+  }
+
+  /* Carrusel: cambia de banner sin desplazamiento, sin zoom y con la barrita activa llena */
+  .hv-carousel-track {
+    transition: none;
+  }
+
+  .hv-carousel-btn:hover .hv-carousel-img,
+  .hv-carousel-btn.is-touched .hv-carousel-img {
+    transform: none;
+  }
+
+  .hv-carousel-dot.is-active .hv-carousel-dot__fill {
+    animation: none;
+    transform: scaleX(1);
   }
 
   /* Fondo: estrellitas fijas (sin parpadeo) y sin estrellas fugaces */
