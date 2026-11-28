@@ -20,10 +20,15 @@
   /* Paleta HOMEVERDE */
   --hv-deep: #003427;       /* verde profundo */
   --hv-brand: #153F33;      /* verde de marca */
-  --hv-white: #FFFFFF;      /* blanco */
+  --hv-ivory: #F2E6CA;      /* marfil: reemplaza al blanco puro en la caja del camión */
   --hv-cream: #F4F2E9;      /* crema */
   --hv-charcoal: #292D2B;   /* carbón */
   --hv-light: #DCE8E1;      /* verde claro */
+
+  /* Verde del fondo de bienvenida (tomado de la referencia): centro vivo y bordes oscuros */
+  --bg-green-center: #11703F;
+  --bg-green-mid: #0E5334;
+  --bg-green-edge: #0C2A20;
 
   /* Tiempos del ciclo de color de la bienvenida.
      app.js lee estos tres valores, así que basta con cambiarlos aquí. */
@@ -82,7 +87,7 @@ body.is-intro {
   --truck-line: var(--hv-charcoal);
   --truck-cab: var(--hv-brand);
   --truck-window: var(--hv-light);
-  --truck-box: var(--hv-white);
+  --truck-box: var(--hv-ivory);
   --truck-tire-line: var(--hv-charcoal);
   --truck-hub: var(--hv-light);
   --road: var(--hv-charcoal);
@@ -98,11 +103,11 @@ body.is-intro {
   --logo-color: var(--hv-cream);
   --truck-cab: var(--hv-light);
   --truck-window: var(--hv-brand);
-  --truck-box: var(--hv-cream);
+  --truck-box: var(--hv-ivory);
   --truck-tire-line: var(--hv-light);
   --truck-hub: var(--hv-brand);
   --road: var(--hv-light);
-  --road-gap: var(--hv-deep);
+  --road-gap: #0F5E3A;  /* mismo tono que el fondo verde a la altura de la carretera */
   /* El botón conserva su texto crema para que nunca pierda legibilidad
      durante el fundido; en verde lo definen su borde y su resplandor claros. */
   --btn-border: rgba(220, 232, 225, 0.6);
@@ -110,7 +115,12 @@ body.is-intro {
 }
 
 
-/* ---------- 4. Bienvenida: fondo animado ---------- */
+/* ---------- 4. Bienvenida: fondo animado ----------
+   Dos capas superpuestas (crema y verde). Cada una tiene:
+   - luces o pliegues que derivan y "respiran",
+   - cintas de líneas onduladas que se mecen,
+   - destellos que recorren algunas líneas (sensación de flujo).
+   Todo se anima con transform/opacity o stroke-dashoffset para que sea fluido. */
 .intro__bg,
 .bg-cream,
 .bg-green {
@@ -119,12 +129,12 @@ body.is-intro {
   overflow: hidden;
 }
 
-/* Capa crema: base color crema */
+/* --- Capa crema --- */
 .bg-cream {
   background: var(--hv-cream);
 }
 
-/* Pliegues de luz: bandas de brillo muy anchas que derivan despacio */
+/* Pliegues de luz: bandas anchas tono marfil que se desplazan como tela */
 .fold {
   position: absolute;
   width: 180vmax;
@@ -139,29 +149,29 @@ body.is-intro {
 .fold--1 {
   background: linear-gradient(180deg,
       transparent 30%,
-      rgba(255, 255, 255, 0.75) 47%,
-      rgba(255, 255, 255, 0) 60%);
-  animation: fold-drift-1 26s var(--ease-sine) infinite alternate;
+      rgba(255, 251, 238, 0.7) 47%,
+      transparent 60%);
+  animation: fold-drift-1 12s var(--ease-sine) infinite alternate;
 }
 
 .fold--2 {
   /* Sombra cálida del pliegue: da volumen a la tela */
   background: linear-gradient(180deg,
       transparent 35%,
-      rgba(214, 200, 168, 0.22) 50%,
+      rgba(205, 188, 150, 0.26) 50%,
       transparent 64%);
-  animation: fold-drift-2 32s var(--ease-sine) infinite alternate;
+  animation: fold-drift-2 15s var(--ease-sine) infinite alternate;
 }
 
 .fold--3 {
   background: linear-gradient(180deg,
       transparent 38%,
-      rgba(255, 255, 255, 0.55) 50%,
+      rgba(255, 249, 232, 0.55) 50%,
       transparent 58%);
-  animation: fold-drift-3 38s var(--ease-sine) infinite alternate;
+  animation: fold-drift-3 18s var(--ease-sine) infinite alternate;
 }
 
-/* Brillo difuso en la parte superior, como en la referencia crema */
+/* Brillo marfil difuso en la parte superior */
 .glow--cream {
   position: absolute;
   width: 90vmax;
@@ -169,35 +179,37 @@ body.is-intro {
   left: 50%;
   top: -10vmax;
   margin-left: -60vmax;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 60%);
-  animation: glow-breathe 14s var(--ease-sine) infinite alternate;
+  background: radial-gradient(circle, rgba(255, 250, 236, 0.65) 0%, rgba(255, 250, 236, 0) 60%);
+  animation: glow-breathe 9s var(--ease-sine) infinite alternate;
 }
 
 @keyframes fold-drift-1 {
-  from { transform: translate3d(-6vmax, 10vmax, 0) rotate(-28deg); }
-  to   { transform: translate3d(6vmax, -4vmax, 0) rotate(-20deg); }
+  from { transform: translate3d(-10vmax, 14vmax, 0) rotate(-30deg); }
+  to   { transform: translate3d(10vmax, -6vmax, 0) rotate(-18deg); }
 }
 
 @keyframes fold-drift-2 {
-  from { transform: translate3d(8vmax, 22vmax, 0) rotate(-32deg); }
-  to   { transform: translate3d(-4vmax, 12vmax, 0) rotate(-24deg); }
+  from { transform: translate3d(12vmax, 24vmax, 0) rotate(-34deg); }
+  to   { transform: translate3d(-8vmax, 8vmax, 0) rotate(-22deg); }
 }
 
 @keyframes fold-drift-3 {
-  from { transform: translate3d(-10vmax, -18vmax, 0) rotate(-18deg); }
-  to   { transform: translate3d(4vmax, -8vmax, 0) rotate(-26deg); }
+  from { transform: translate3d(-14vmax, -20vmax, 0) rotate(-16deg); }
+  to   { transform: translate3d(8vmax, -6vmax, 0) rotate(-28deg); }
 }
 
 @keyframes glow-breathe {
-  from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.8; }
-  to   { transform: translate3d(4vmax, 3vmax, 0) scale(1.08); opacity: 1; }
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.7; }
+  to   { transform: translate3d(8vmax, 5vmax, 0) scale(1.15); opacity: 1; }
 }
 
-/* Capa verde: oculta en crema, aparece con un fundido lento en la fase verde */
+/* --- Capa verde: oculta en crema, aparece con un fundido lento en la fase verde --- */
 .bg-green {
-  background:
-    radial-gradient(ellipse 70% 60% at 58% 45%, rgba(18, 104, 72, 0.55) 0%, rgba(0, 52, 39, 0) 70%),
-    var(--hv-deep);
+  /* Degradado radial tomado de la referencia: centro verde vivo, bordes casi negros */
+  background: radial-gradient(ellipse 75% 70% at 50% 55%,
+      var(--bg-green-center) 0%,
+      var(--bg-green-mid) 42%,
+      var(--bg-green-edge) 85%);
   opacity: 0;
   transition: opacity var(--intro-transition) var(--ease-sine);
 }
@@ -206,7 +218,24 @@ body.is-intro {
   opacity: 1;
 }
 
-/* Filamentos: cintas de líneas finas (las genera app.js) */
+/* Halo de luz verde que "respira" y se desplaza lentamente */
+.glow--green {
+  position: absolute;
+  width: 80vmax;
+  height: 80vmax;
+  left: 50%;
+  top: 55%;
+  margin: -40vmax 0 0 -40vmax;
+  background: radial-gradient(circle, rgba(30, 150, 90, 0.45) 0%, rgba(30, 150, 90, 0) 62%);
+  animation: glow-green 8s var(--ease-sine) infinite alternate;
+}
+
+@keyframes glow-green {
+  from { transform: translate3d(-6vmax, 3vmax, 0) scale(0.9); opacity: 0.6; }
+  to   { transform: translate3d(6vmax, -4vmax, 0) scale(1.15); opacity: 1; }
+}
+
+/* --- Líneas onduladas (las genera app.js en ambas capas) --- */
 .filaments {
   position: absolute;
   inset: 0;
@@ -225,17 +254,31 @@ body.is-intro {
   transform-origin: 50% 50%;
 }
 
-.ribbon--a { animation: ribbon-sway-a 22s var(--ease-sine) infinite alternate; }
-.ribbon--b { animation: ribbon-sway-b 28s var(--ease-sine) infinite alternate; }
+/* Cada cinta se mece a su propio ritmo */
+.ribbon--a { animation: ribbon-sway-a 11s var(--ease-sine) infinite alternate; }
+.ribbon--b { animation: ribbon-sway-b 14s var(--ease-sine) infinite alternate; }
+.ribbon--c { animation: ribbon-sway-b 13s var(--ease-sine) infinite alternate; }
+.ribbon--d { animation: ribbon-sway-a 16s var(--ease-sine) infinite alternate-reverse; }
 
 @keyframes ribbon-sway-a {
-  from { transform: translate(0, 0) rotate(0deg); }
-  to   { transform: translate(-40px, -30px) rotate(-4deg); }
+  from { transform: translate(0, 0) rotate(0deg) scale(1); }
+  to   { transform: translate(-80px, -50px) rotate(-6deg) scale(1.05); }
 }
 
 @keyframes ribbon-sway-b {
-  from { transform: translate(0, 0) rotate(0deg); }
-  to   { transform: translate(50px, 20px) rotate(5deg); }
+  from { transform: translate(0, 0) rotate(0deg) scale(1); }
+  to   { transform: translate(90px, 40px) rotate(7deg) scale(1.04); }
+}
+
+/* Destellos que recorren las líneas marcadas con .flow (app.js define su retraso) */
+.filaments .flow {
+  stroke-dasharray: 110 890;   /* trazo corto visible + hueco largo (sobre pathLength = 1000) */
+  animation: line-flow 6s linear infinite;
+}
+
+@keyframes line-flow {
+  from { stroke-dashoffset: 1000; }
+  to   { stroke-dashoffset: 0; }
 }
 
 
@@ -526,7 +569,9 @@ body.is-intro {
 @media (prefers-reduced-motion: reduce) {
   .fold,
   .glow--cream,
+  .glow--green,
   .ribbon,
+  .filaments .flow,
   .road::before,
   .road::after,
   .lamp-post,
