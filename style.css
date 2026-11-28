@@ -32,8 +32,8 @@
 
   /* Tiempos del ciclo de color de la bienvenida.
      app.js lee estos tres valores, así que basta con cambiarlos aquí. */
-  --intro-hold-cream: 3s;   /* CONFIRMADO: espera en crema */
-  --intro-hold-green: 3s;   /* PROVISIONAL: espera en verde */
+  --intro-hold-cream: 2s;   /* espera en crema */
+  --intro-hold-green: 2s;   /* espera en verde */
   --intro-transition: 3s;   /* PROVISIONAL: duración de cada cambio crema <-> verde */
 
   /* Curvas de animación */
@@ -257,8 +257,9 @@ body.is-intro {
 /* Cada cinta se mece a su propio ritmo */
 .ribbon--a { animation: ribbon-sway-a 11s var(--ease-sine) infinite alternate; }
 .ribbon--b { animation: ribbon-sway-b 14s var(--ease-sine) infinite alternate; }
-.ribbon--c { animation: ribbon-sway-b 13s var(--ease-sine) infinite alternate; }
-.ribbon--d { animation: ribbon-sway-a 16s var(--ease-sine) infinite alternate-reverse; }
+/* Las cintas crema (c, d) se mueven igual que las verdes (a, b): así coinciden durante el fundido */
+.ribbon--c { animation: ribbon-sway-a 11s var(--ease-sine) infinite alternate; }
+.ribbon--d { animation: ribbon-sway-b 14s var(--ease-sine) infinite alternate; }
 
 @keyframes ribbon-sway-a {
   from { transform: translate(0, 0) rotate(0deg) scale(1); }
