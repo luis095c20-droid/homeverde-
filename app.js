@@ -42,11 +42,11 @@
          lines: 18, base: "#3FB37A", edge: "#DCE8E1", glow: "#B9F5D2", maxOpacity: 0.32 },
     b: { start: [-80, 520], c1: [120, 470], c2: [180, 230], end: [60, -60], spread: 5,
          lines: 14, base: "#3FB37A", edge: "#DCE8E1", glow: "#B9F5D2", maxOpacity: 0.28 },
-    // Fondo crema
-    c: { start: [-60, 880], c1: [300, 640], c2: [640, 980], end: [1080, 560], spread: 6,
-         lines: 16, base: "#C9B88F", edge: "#B8A274", glow: "#FFFDF6", maxOpacity: 0.30 },
-    d: { start: [1060, 160], c1: [760, 320], c2: [420, 40], end: [-60, 260], spread: 5,
-         lines: 12, base: "#C9B88F", edge: "#B8A274", glow: "#FFFDF6", maxOpacity: 0.24 },
+    // Fondo crema: mismas curvas verticales que el verde, para que al fundirse las líneas continúen
+    c: { start: [620, 1060], c1: [400, 720], c2: [860, 330], end: [560, -60], spread: 7,
+         lines: 18, base: "#C9B88F", edge: "#B8A274", glow: "#FFFDF6", maxOpacity: 0.30 },
+    d: { start: [-80, 520], c1: [120, 470], c2: [180, 230], end: [60, -60], spread: 5,
+         lines: 14, base: "#C9B88F", edge: "#B8A274", glow: "#FFFDF6", maxOpacity: 0.24 },
   };
 
   const makePath = (d, attrs) => {
