@@ -1,7 +1,7 @@
 /* =============================================================
    HOMEVERDE — Comportamiento
    1. Referencias y preferencias
-   2. Filamentos del fondo verde
+   2. Líneas onduladas de los fondos (crema y verde)
    3. Alternancia de color crema <-> verde
    4. Botón "Empecemos": salida de la bienvenida y entrada al panel
    5. Panel superior: texto animado "HOME VERDE - BOLIVIA"
