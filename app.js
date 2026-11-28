@@ -9,6 +9,7 @@
    7. Panel superior: desplegable de ubicación (9 departamentos)
    8. Carrusel principal (Fase 4): rotación, bucle, barritas y deslizamiento táctil
    9. Contador de promociones (Fase 5): cuenta regresiva y carrusel de 4 tarjetas
+  10. Explora nuestras categorías (Fase 6): objetos 3D animados con Three.js
    ============================================================= */
 
 (() => {
@@ -774,5 +775,387 @@
         card.addEventListener("touchcancel", up);
       }
     });
+  }
+
+
+  /* ---------- 10. Explora nuestras categorías (Fase 6): objetos 3D animados ----------
+     Cada círculo con data-model recibe una pequeña escena de Three.js (r170, cargado desde el
+     importmap de index.html) con un objeto 3D estilo caricatura:
+       speaker → parlante que rebota al ritmo, con el cono latiendo y ondas de música
+       tv      → televisor retro que se balancea mientras su pantalla se enciende y apaga
+       fridge  → refrigerador que da saltitos mientras abre y cierra sus puertas
+       washer  → lavadora que vibra mientras su tambor gira con ropa y burbujas
+     Rendimiento: Three.js solo se descarga cuando la sección se acerca a la pantalla, cada escena
+     se dibuja solo mientras está visible y la pestaña activa, y el movimiento depende del tiempo
+     (se ve igual a 60 o 144 Hz). Al pasar el cursor o tocar, la animación gana energía. */
+  const catSection = home.querySelector(".hv-categories-section");
+
+  if (catSection) {
+    const catCircles = [...catSection.querySelectorAll(".hv-cat-circle[data-model]")];
+
+    // Carga diferida: Three.js se descarga cuando faltan ~400 px para ver la sección.
+    const catLoader = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      catLoader.disconnect();
+      initCategories3D(catCircles).catch(() => {
+        // Sin WebGL o sin conexión al CDN: quedan los íconos de respaldo del HTML.
+      });
+    }, { rootMargin: "400px 0px" });
+    catLoader.observe(catSection);
+  }
+
+  async function initCategories3D(circles) {
+    const THREE = await import("three");
+    const { RoundedBoxGeometry } = await import("three/addons/geometries/RoundedBoxGeometry.js");
+    const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
+
+    // --- Ayudantes de modelado: piezas redondeadas y materiales plásticos brillantes ---
+    const mat = (color, extra = {}) =>
+      new THREE.MeshPhysicalMaterial({ color, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25, ...extra });
+    const rbox = (w, h, d, r, material) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), material);
+    const sphere = (r, material) => new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), material);
+    const at = (mesh, x, y, z) => { mesh.position.set(x, y, z); return mesh; };
+
+    // Sombra de contacto suave bajo cada objeto (degradado radial verde).
+    const shadowTexture = (() => {
+      const c = document.createElement("canvas");
+      c.width = c.height = 128;
+      const g = c.getContext("2d");
+      const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      grad.addColorStop(0, "rgba(0, 40, 28, 0.55)");
+      grad.addColorStop(1, "rgba(0, 40, 28, 0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    })();
+
+    // --- Los 4 modelos. Cada uno devuelve { root, update(t, dt, energy) → altura del salto } ---
+    const builders = {
+      // 1) Parlante que rebota y bombea música
+      speaker() {
+        const root = new THREE.Group();
+        const body = new THREE.Group();
+        body.position.y = -0.07;
+        body.rotation.y = -0.35;
+        root.add(body);
+
+        body.add(rbox(1.0, 1.35, 0.8, 0.16, mat("#3B3F45", { roughness: 0.45 })));
+        const cone = new THREE.Group();
+        cone.position.set(0, 0.14, 0.41);
+        cone.add(new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.065, 16, 48), mat("#D8DBD4")));
+        const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.06, 0.14, 40, 1, true),
+          mat("#BFC3BC", { side: THREE.DoubleSide }));
+        dish.rotation.x = Math.PI / 2;
+        dish.position.z = -0.05;
+        cone.add(dish);
+        cone.add(at(sphere(0.085, mat("#E6E8E2")), 0, 0, -0.01));
+        body.add(cone);
+        body.add(at(rbox(0.46, 0.1, 0.06, 0.04, mat("#1B1D20")), 0, -0.43, 0.41));
+
+        // Ondas de música que salen del cono
+        const waves = [0, 1].map(() => {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.014, 8, 48),
+            new THREE.MeshBasicMaterial({ color: "#0C8F55", transparent: true, opacity: 0, depthWrite: false }));
+          ring.position.set(0, 0.14, 0.5);
+          body.add(ring);
+          return ring;
+        });
+
+        return {
+          root,
+          update(t, dt, e) {
+            const beat = t * 2.2;                                  // golpes por segundo
+            const hop = Math.abs(Math.sin(Math.PI * beat));        // 0 en el suelo, 1 arriba
+            const land = Math.pow(1 - hop, 8);                     // pico justo al aterrizar
+            root.position.y = hop * 0.16 * e;
+            const sy = 1 - land * 0.08 * e;                        // se aplasta al caer
+            root.scale.set(1 + (1 - sy) * 0.5, sy, 1 + (1 - sy) * 0.5);
+            root.rotation.z = Math.sin(Math.PI * beat) * 0.04 * e;
+            const pulse = Math.pow(Math.max(0, Math.cos(2 * Math.PI * beat)), 6);
+            cone.scale.setScalar(1 + 0.1 * pulse * e);
+            waves.forEach((ring, i) => {
+              const f = (beat * 0.5 + i * 0.5) % 1;
+              ring.scale.setScalar(1 + f * 1.1);
+              ring.material.opacity = 0.55 * (1 - f) * Math.min(1, e);
+            });
+            return root.position.y;
+          },
+        };
+      },
+
+      // 2) Televisor retro que se balancea y enciende / apaga su pantalla
+      tv() {
+        const root = new THREE.Group();
+        const body = new THREE.Group();
+        body.position.y = -0.16;
+        body.rotation.y = -0.28;
+        root.add(body);
+
+        body.add(rbox(1.45, 1.02, 0.72, 0.2, mat("#4E4C86")));
+        body.add(at(rbox(0.98, 0.8, 0.1, 0.12, mat("#2F2E55")), -0.16, 0, 0.33));
+        const screenOn = new THREE.Color("#22C7DE");
+        const screenOff = new THREE.Color("#173640");
+        const screenMat = mat("#22C7DE", { emissive: "#14B4CF", emissiveIntensity: 0.55, roughness: 0.15, clearcoat: 1 });
+        body.add(at(rbox(0.86, 0.68, 0.08, 0.1, screenMat), -0.16, 0, 0.36));
+        body.add(at(sphere(0.1, mat("#FF4D5A")), 0.52, 0.2, 0.34));
+        body.add(at(sphere(0.085, mat("#3FD7E6")), 0.52, -0.02, 0.34));
+        body.add(at(rbox(0.15, 0.26, 0.06, 0.04, mat("#F4EBD0")), 0.52, -0.28, 0.35));
+
+        // Antenitas con puntas
+        [-1, 1].forEach((side) => {
+          const angle = -side * 0.5;
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.55, 10), mat("#2F2E55"));
+          rod.rotation.z = angle;
+          rod.position.set(-Math.sin(angle) * 0.275, 0.51 + Math.cos(angle) * 0.275, 0);
+          body.add(rod);
+          body.add(at(sphere(0.045, mat("#F4EBD0")), -Math.sin(angle) * 0.55, 0.51 + Math.cos(angle) * 0.55, 0));
+        });
+        // Patitas
+        [-0.45, 0.45].forEach((x) => body.add(at(rbox(0.18, 0.1, 0.3, 0.04, mat("#3A3970")), x, -0.55, 0)));
+
+        let level = 1; // brillo actual de la pantalla (0 apagada, 1 encendida)
+        return {
+          root,
+          update(t, dt, e) {
+            const sway = Math.sin(t * 1.7);
+            root.rotation.z = sway * 0.1 * e;
+            root.position.x = sway * 0.06 * e;
+            root.position.y = Math.abs(Math.cos(t * 1.7)) * 0.04 * e;
+
+            // Ciclo de pantalla: encendida ~70 % del tiempo, con parpadeo al prenderse
+            const cycle = (t * 0.42) % 1;
+            let target = cycle < 0.7 ? 1 : 0.04;
+            if (cycle < 0.06) target = Math.sin(t * 90) > 0 ? 1 : 0.3;
+            if (e === 0) target = 1; // movimiento reducido: pantalla encendida y quieta
+            level += (target - level) * (1 - Math.pow(0.82, Math.max(dt, 0.0001) * 60));
+            screenMat.color.copy(screenOff).lerp(screenOn, level);
+            screenMat.emissiveIntensity = level * 0.6;
+            return root.position.y;
+          },
+        };
+      },
+
+      // 3) Refrigerador que salta y abre / cierra sus puertas
+      fridge() {
+        const root = new THREE.Group();
+        const body = new THREE.Group();
+        body.position.y = 0.01;
+        body.rotation.y = -0.38;
+        root.add(body);
+
+        body.add(rbox(0.88, 1.5, 0.74, 0.14, mat("#1E8FE0")));
+        // Interior iluminado y algunos alimentos (se ven al abrir)
+        body.add(at(rbox(0.76, 1.36, 0.04, 0.03, mat("#F4F2E9", { emissive: "#F4F2E9", emissiveIntensity: 0.35 })), 0, -0.02, 0.36));
+        body.add(at(sphere(0.07, mat("#FF7043")), -0.18, 0.42, 0.4));
+        body.add(at(sphere(0.06, mat("#8BC34A")), 0.12, 0.4, 0.4));
+        body.add(at(rbox(0.14, 0.22, 0.08, 0.03, mat("#FFE082")), -0.12, -0.2, 0.4));
+        body.add(at(sphere(0.07, mat("#EF5350")), 0.15, -0.45, 0.4));
+
+        const doorMat = mat("#2B9BEA");
+        const handleMat = mat("#1468B8");
+        const makeDoor = (y, h, handleY) => {
+          const pivot = new THREE.Group();            // bisagra en el borde izquierdo
+          pivot.position.set(-0.44, y, 0.415);
+          pivot.add(at(rbox(0.88, h, 0.08, 0.06, doorMat), 0.44, 0, 0));
+          pivot.add(at(rbox(0.05, 0.2, 0.06, 0.025, handleMat), 0.8, handleY, 0.06));
+          body.add(pivot);
+          return pivot;
+        };
+        const topDoor = makeDoor(0.48, 0.52, -0.08);
+        const bottomDoor = makeDoor(-0.27, 0.92, 0.25);
+
+        return {
+          root,
+          update(t, dt, e) {
+            const hop = Math.max(0, Math.sin(2 * Math.PI * t * 1.6));
+            root.position.y = hop * 0.14 * e;
+            const land = Math.pow(Math.max(0, -Math.sin(2 * Math.PI * t * 1.6)), 2);
+            const sy = 1 - land * 0.05 * e;
+            root.scale.set(1 + (1 - sy) * 0.5, sy, 1 + (1 - sy) * 0.5);
+            const d1 = 0.5 - 0.5 * Math.cos(t * 1.9);
+            const d2 = 0.5 - 0.5 * Math.cos(t * 1.9 + Math.PI);
+            topDoor.rotation.y = -d1 * 1.15 * e;     // negativo = se abre hacia afuera
+            bottomDoor.rotation.y = -d2 * 1.0 * e;
+            return root.position.y;
+          },
+        };
+      },
+
+      // 4) Lavadora que vibra con el tambor girando
+      washer() {
+        const root = new THREE.Group();
+        const body = new THREE.Group();
+        body.position.y = -0.1;
+        body.rotation.y = -0.3;
+        root.add(body);
+
+        body.add(rbox(1.1, 1.25, 0.86, 0.15, mat("#CFE2EE")));   // celeste marfil (sin blanco puro)
+        body.add(at(rbox(1.12, 0.28, 0.88, 0.12, mat("#7EC3EC")), 0, 0.5, 0));
+        body.add(at(rbox(0.32, 0.12, 0.04, 0.04, mat("#F4F2E9")), -0.3, 0.5, 0.45));
+        const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.06, 24), mat("#FFB74D"));
+        knob.rotation.x = Math.PI / 2;
+        body.add(at(knob, 0.06, 0.5, 0.45));
+        ["#FFD54F", "#81C784", "#EF5350"].forEach((c, i) => body.add(at(sphere(0.035, mat(c)), 0.22 + i * 0.1, 0.5, 0.45)));
+        body.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.07, 20, 48), mat("#7FC1EA")), 0, -0.1, 0.44));
+
+        // Tambor con ropa de colores y burbujas (gira)
+        const drum = new THREE.Group();
+        drum.position.set(0, -0.1, 0.4);
+        const back = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.02, 40), mat("#4FA6DC"));
+        back.rotation.x = Math.PI / 2;
+        drum.add(back);
+        ["#F48FB1", "#FFE082", "#A5D6A7"].forEach((c, i) => {
+          const a = (i / 3) * Math.PI * 2;
+          drum.add(at(sphere(0.09, mat(c)), Math.cos(a) * 0.14, Math.sin(a) * 0.14, 0.03));
+        });
+        const bubbleMat = mat("#E8F6FF", { transparent: true, opacity: 0.85, roughness: 0.05, clearcoat: 1 });
+        [[0.05, 0.2, 0.04], [-0.18, -0.05, 0.03], [0.2, -0.12, 0.035], [-0.06, -0.2, 0.025], [0.16, 0.12, 0.025], [-0.2, 0.14, 0.03]]
+          .forEach(([x, y, r]) => drum.add(at(sphere(r, bubbleMat), x, y, 0.08)));
+        body.add(drum);
+
+        // Vidrio de la compuerta
+        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.02, 40),
+          mat("#CDEBFA", { transparent: true, opacity: 0.35, roughness: 0.05, clearcoat: 1, depthWrite: false }));
+        glass.rotation.x = Math.PI / 2;
+        body.add(at(glass, 0, -0.1, 0.47));
+
+        return {
+          root,
+          update(t, dt, e) {
+            const vib = Math.sin(t * 38) * 0.01 + Math.sin(t * 23) * 0.007;
+            root.position.x = vib * e;
+            root.rotation.z = Math.sin(t * 31) * 0.012 * e;
+            root.position.y = Math.abs(Math.sin(t * 19)) * 0.012 * e;
+            drum.rotation.z = -t * 3.4;
+            return root.position.y;
+          },
+        };
+      },
+    };
+
+    // --- Una escena por círculo ---
+    const reduceMotion3D = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const scenes = [];
+
+    circles.forEach((circle) => {
+      const build = builders[circle.dataset.model];
+      if (!build) return;
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "hv-cat-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      circle.prepend(canvas);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+      const scene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.8;
+      pmrem.dispose();
+
+      const sun = new THREE.DirectionalLight("#FFF6E0", 1.4);
+      sun.position.set(2, 3, 4);
+      scene.add(sun, new THREE.HemisphereLight("#F4F2E9", "#153F33", 0.5));
+
+      const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+      camera.position.set(0, 0.15, 4.35);
+      camera.lookAt(0, 0, 0);
+
+      const model = build();
+      scene.add(model.root);
+
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.6),
+        new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false }));
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = -0.77;
+      scene.add(shadow);
+
+      // Tamaño del lienzo = tamaño del círculo
+      const resize = () => {
+        const size = circle.clientWidth;
+        if (size > 0) renderer.setSize(size, size, false);
+      };
+      new ResizeObserver(resize).observe(circle);
+      resize();
+
+      const state = {
+        circle, renderer, scene, camera, model, shadow,
+        time: Math.random() * 3,  // cada objeto arranca en un momento distinto
+        energy: reduceMotion3D ? 0 : 1,
+        target: reduceMotion3D ? 0 : 1,
+        visible: false,
+      };
+
+      // Más energía al pasar el cursor, enfocar con teclado o tocar.
+      const btn = circle.closest(".hv-cat-btn");
+      if (btn && !reduceMotion3D) {
+        const boost = () => { state.target = 1.7; };
+        const calm = () => { state.target = 1; };
+        btn.addEventListener("pointerenter", boost);
+        btn.addEventListener("pointerleave", calm);
+        btn.addEventListener("focus", boost);
+        btn.addEventListener("blur", calm);
+        btn.addEventListener("touchstart", boost, { passive: true });
+        btn.addEventListener("touchend", () => setTimeout(calm, 400));
+        btn.addEventListener("touchcancel", calm);
+      }
+
+      // Dibuja un cuadro de la escena.
+      state.draw = (dt) => {
+        const lift = state.model.update(state.time, dt, state.energy);
+        const s = 1 - Math.min(0.45, lift * 1.8);       // la sombra se achica al saltar
+        state.shadow.scale.set(s, s, 1);
+        state.shadow.material.opacity = 0.55 + s * 0.45;
+        state.renderer.render(state.scene, state.camera);
+      };
+
+      state.draw(0);
+      circle.classList.add("is-ready");
+      scenes.push(state);
+    });
+
+    if (reduceMotion3D || !scenes.length) return; // movimiento reducido: objetos quietos
+
+    // --- Bucle de animación: solo corre si hay alguna escena visible y la pestaña está activa ---
+    let running = false;
+    let last = 0;
+    const anyActive = () => !document.hidden && scenes.some((s) => s.visible);
+
+    const frame = (now) => {
+      if (!anyActive()) { running = false; return; }
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const ease = 1 - Math.pow(1 - 0.08, dt * 60);   // suavizado independiente de los fps
+      scenes.forEach((s) => {
+        if (!s.visible) return;
+        s.energy += (s.target - s.energy) * ease;
+        s.time += dt * (0.75 + 0.25 * s.energy);        // con más energía, también más rápido
+        s.draw(dt);
+      });
+      requestAnimationFrame(frame);
+    };
+
+    const startLoop = () => {
+      if (running || !anyActive()) return;
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(frame);
+    };
+
+    const visibility = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const s = scenes.find((sc) => sc.circle === entry.target);
+        if (s) s.visible = entry.isIntersecting;
+      });
+      startLoop();
+    }, { threshold: 0.05 });
+    scenes.forEach((s) => visibility.observe(s.circle));
+
+    document.addEventListener("visibilitychange", startLoop);
   }
 })();
