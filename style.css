@@ -1760,7 +1760,8 @@ body.is-intro {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Círculo: celeste bebé (#DFF1FF) con sombra suave en 3D (referencia del cliente):
+/* Círculo: blanco (pedido expreso del cliente; única excepción a la regla de cero blanco puro)
+   con sombra suave en 3D (referencia del cliente):
    - Fuera: sombra difusa desplazada hacia abajo y a la derecha, como si el círculo flotara.
    - Dentro: el borde inferior derecho se oscurece apenas y el superior izquierdo se aclara,
      dando volumen. Sin contorno de color. En hover / toque se eleva y la sombra crece. */
@@ -1773,12 +1774,12 @@ body.is-intro {
   border-radius: 50%;
   overflow: hidden;
   background: radial-gradient(circle at 38% 32%,
-    #EBF7FF 0%,
-    #DFF1FF 55%,
-    #D2E7F7 100%);
+    #FFFFFF 0%,
+    #FFFFFF 50%,
+    #F4F4F4 82%,
+    #E9E9E9 100%);
   box-shadow:
-    inset -6px -8px 14px rgba(40, 70, 100, 0.08),   /* sombra interna: borde inferior derecho */
-    inset 5px 5px 10px rgba(240, 249, 255, 0.7),    /* luz interna: borde superior izquierdo */
+    inset -6px -8px 14px rgba(0, 0, 0, 0.05),       /* sombra interna: borde inferior derecho */
     7px 9px 16px rgba(40, 55, 70, 0.2),             /* sombra exterior principal */
     2px 3px 5px rgba(40, 55, 70, 0.1);              /* sombra de contacto, más corta */
   transition: transform 350ms var(--ease-out), box-shadow 350ms var(--ease-out);
@@ -1837,8 +1838,7 @@ body.is-intro {
   .hv-cat-btn:hover .hv-cat-circle {
     transform: translateY(-8px);
     box-shadow:
-      inset -6px -8px 14px rgba(40, 70, 100, 0.08),
-      inset 5px 5px 10px rgba(240, 249, 255, 0.7),
+      inset -6px -8px 14px rgba(0, 0, 0, 0.05),
       10px 16px 26px rgba(40, 55, 70, 0.24),
       3px 5px 8px rgba(40, 55, 70, 0.1);
   }
@@ -1847,8 +1847,7 @@ body.is-intro {
 .hv-cat-btn.is-touched .hv-cat-circle {
   transform: translateY(-8px);
   box-shadow:
-    inset -6px -8px 14px rgba(40, 70, 100, 0.08),
-    inset 5px 5px 10px rgba(240, 249, 255, 0.7),
+    inset -6px -8px 14px rgba(0, 0, 0, 0.05),
     10px 16px 26px rgba(40, 55, 70, 0.24),
     3px 5px 8px rgba(40, 55, 70, 0.1);
 }
