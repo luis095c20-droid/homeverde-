@@ -1430,8 +1430,8 @@ body.is-intro {
    - Computadora: assets/contador/contador_fondopc.jpg (diseñada a 1905 × 441 px, la medida del bloque).
    - Celular: assets/contador/contador_fondomovil.jpg (375 × 547 px), ver sección 10.
    background-size: 100% 100% muestra la imagen COMPLETA ajustada al bloque, sin recortes ni zoom.
-   Una capa verde profundo semitransparente encima asegura que los textos marfil se lean
-   aunque la imagen sea clara. */
+   La imagen se ve con sus colores reales (sin capas encima); la legibilidad de los textos
+   la da la cápsula translúcida de la cabecera (.hv-countdown-header). */
 .hv-countdown-section {
   --hv-countdown-interval: 3000ms;   /* tiempo entre un giro y el siguiente del carrusel */
   --hv-countdown-speed: 650ms;       /* duración del desplazamiento de las tarjetas */
@@ -1444,17 +1444,24 @@ body.is-intro {
   width: 100%;
   overflow-x: hidden;                /* nunca genera scroll horizontal */
   padding: 34px 0 30px;
-  background:
-    linear-gradient(180deg, rgba(0, 52, 39, 0.84) 0%, rgba(0, 52, 39, 0.62) 100%),
-    url("assets/contador/contador_fondopc.jpg") center / 100% 100% no-repeat;
+  background: url("assets/contador/contador_fondopc.jpg") center / 100% 100% no-repeat;
   color: var(--hv-cream);
 }
 
-/* --- Cabecera: textos, píldora y reloj en una fila centrada --- */
+/* --- Cabecera: textos, píldora y reloj en una fila centrada ---
+   Va dentro de una cápsula verde translúcida: así los textos marfil se leen sobre
+   cualquier fondo claro y el resto de la imagen de fondo se ve con sus colores reales. */
 .hv-countdown-header {
-  max-width: 1120px;
+  width: fit-content;
+  max-width: min(1120px, calc(100% - 32px));
   margin: 0 auto 6px;
-  padding: 0 24px;
+  padding: 14px 30px;
+  border: 1px solid rgba(220, 232, 225, 0.2);
+  border-radius: 22px;
+  background: rgba(0, 52, 39, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 30px -16px rgba(0, 30, 20, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1897,15 +1904,14 @@ body.is-intro {
     --hv-cd-gap: 16px;
     padding: 26px 0 20px;
     /* Fondo vertical para celular, completo y ajustado al bloque */
-    background:
-      linear-gradient(180deg, rgba(0, 52, 39, 0.84) 0%, rgba(0, 52, 39, 0.62) 100%),
-      url("assets/contador/contador_fondomovil.jpg") center / 100% 100% no-repeat;
+    background: url("assets/contador/contador_fondomovil.jpg") center / 100% 100% no-repeat;
   }
 
   .hv-countdown-header {
     flex-direction: column;
     gap: 12px;
-    padding: 0 16px;
+    width: calc(100% - 32px);
+    padding: 18px 16px;
   }
 
   .hv-countdown-text,
