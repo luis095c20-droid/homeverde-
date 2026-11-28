@@ -347,6 +347,22 @@ h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"/>
         <button class="hv-carousel-dot" type="button" aria-label="Ver promoción 5"><span class="hv-carousel-dot__fill"></span></button>
         </div>
       </section>
+
+      <!-- =====================================================
+           BANNER 2 · "QUIERO SER #TEAM"
+           Imagen fija y decorativa (sin enlace ni clic), centrada con márgenes a los lados.
+           Para cambiarla basta con reemplazar los archivos manteniendo sus nombres:
+             assets/banner2/banner2_pc.png    → computadora (pantallas de más de 768 px)
+             assets/banner2/banner2_movil.png → celular (768 px o menos)
+           El PNG tiene fondo transparente: las personas sobresalen por encima de la franja.
+           ===================================================== -->
+      <section class="hv-banner2" aria-label="Únete al team HOMEVERDE">
+        <picture>
+          <source media="(max-width: 768px)" srcset="assets/banner2/banner2_movil.png" width="1150" height="756">
+          <img class="hv-banner2__img" src="assets/banner2/banner2_pc.png" width="2048" height="516"
+               alt="Quiero ser #TEAM HOMEVERDE" loading="lazy" decoding="async">
+        </picture>
+      </section>
     </main>
   </div>
 
