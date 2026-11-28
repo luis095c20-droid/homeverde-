@@ -816,14 +816,14 @@
     const sphere = (r, material) => new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), material);
     const at = (mesh, x, y, z) => { mesh.position.set(x, y, z); return mesh; };
 
-    // Sombra de contacto suave bajo cada objeto (degradado radial verde).
+    // Sombra de contacto suave bajo cada objeto (degradado radial gris azulado, acorde al fondo celeste).
     const shadowTexture = (() => {
       const c = document.createElement("canvas");
       c.width = c.height = 128;
       const g = c.getContext("2d");
       const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-      grad.addColorStop(0, "rgba(0, 40, 28, 0.55)");
-      grad.addColorStop(1, "rgba(0, 40, 28, 0)");
+      grad.addColorStop(0, "rgba(40, 65, 95, 0.45)");
+      grad.addColorStop(1, "rgba(40, 65, 95, 0)");
       g.fillStyle = grad;
       g.fillRect(0, 0, 128, 128);
       return new THREE.CanvasTexture(c);
@@ -1060,7 +1060,7 @@
 
       const sun = new THREE.DirectionalLight("#FFF6E0", 1.4);
       sun.position.set(2, 3, 4);
-      scene.add(sun, new THREE.HemisphereLight("#F4F2E9", "#153F33", 0.5));
+      scene.add(sun, new THREE.HemisphereLight("#F4F2E9", "#7F9AB3", 0.5)); // rebote de luz celeste-gris
 
       const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
       camera.position.set(0, 0.15, 4.35);
