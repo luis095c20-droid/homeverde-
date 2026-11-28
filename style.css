@@ -9,8 +9,13 @@
      6. Bienvenida: camión
      7. Bienvenida: botón "Empecemos"
      8. Bienvenida: entrada inicial y salida
-     9. Vista principal
-    10. Celular
+     9. Vista principal y panel superior (Fase 2)
+        9.1 Contenedor y aparición del panel
+        9.2 Nivel 1: logo, ubicación, buscador y acciones
+        9.3 Nivel 2: franja de categorías y marca
+        9.4 Botones píldora (.hv-pill-btn)
+        9.5 Texto animado "HOME VERDE - BOLIVIA" (.hv-brand-sweep)
+    10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
 
@@ -24,6 +29,8 @@
   --hv-cream: #F4F2E9;      /* crema */
   --hv-charcoal: #292D2B;   /* carbón */
   --hv-light: #DCE8E1;      /* verde claro */
+  --hv-panel: #EDE8DA;      /* marfil cálido: fondo del panel superior (Fase 2) */
+  --hv-hover: #245B46;      /* verde intermedio para hover / toque de botones oscuros */
 
   /* Verde del fondo de bienvenida (tomado de la referencia): centro vivo y bordes oscuros */
   --bg-green-center: #11703F;
@@ -40,6 +47,8 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);        /* entradas: arranca rápido y frena suave */
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);    /* movimientos en pantalla (salida del camión) */
   --ease-sine: cubic-bezier(0.37, 0, 0.63, 1);       /* fundidos lentos de color (easeInOutSine) */
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);        /* cambios de color de los botones píldora */
+  --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1); /* estiramiento elástico del círculo del ícono */
 }
 
 
@@ -523,36 +532,445 @@ body.is-intro {
   transition: opacity 500ms var(--ease-out) 200ms, transform 500ms var(--ease-out) 200ms;
 }
 
-/* ---------- 9. Vista principal ---------- */
+/* ---------- 9. Vista principal y panel superior (Fase 2) ---------- */
+
+/* Utilidad: oculta un texto a la vista pero lo deja disponible para lectores de pantalla */
+.hv-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ===== 9.1 Contenedor y aparición del panel ===== */
+
+/* Página principal: fondo general crema (nunca blanco) */
 .home {
   min-height: 100vh;
   min-height: 100svh;
+  background: var(--hv-cream);
+  color: var(--hv-charcoal);
+}
+
+/* Panel superior: fondo marfil cálido, fijo arriba al hacer scroll */
+.hv-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--hv-panel);
+  border-bottom: 1px solid rgba(21, 63, 51, 0.12);
+  box-shadow: 0 10px 30px -22px rgba(0, 52, 39, 0.45);
+  outline: none;
+}
+
+/* Aparición tras "Empecemos" (app.js añade .is-visible a .home):
+   el panel baja suavemente y sus partes entran escalonadas de izquierda a derecha */
+.home.is-visible .hv-header {
+  animation: hv-header-in 800ms var(--ease-out) backwards;
+}
+
+.home.is-visible .hv-reveal {
+  animation: hv-reveal 700ms var(--ease-out) backwards;
+}
+
+.home.is-visible .hv-logo         { animation-delay: 150ms; }
+.home.is-visible .hv-location     { animation-delay: 210ms; }
+.home.is-visible .hv-search       { animation-delay: 270ms; }
+.home.is-visible .hv-actions      { animation-delay: 330ms; }
+.home.is-visible .hv-zone--left   { animation-delay: 420ms; }
+.home.is-visible .hv-zone--center { animation-delay: 480ms; }
+.home.is-visible .hv-zone--right  { animation-delay: 540ms; }
+
+@keyframes hv-header-in {
+  from { opacity: 0; transform: translateY(-24px); }
+}
+
+@keyframes hv-reveal {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+
+/* Íconos de línea del panel (ubicación, lupa, corazón, carrito, persona) */
+.hv-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+/* ===== 9.2 Nivel 1: barra principal ===== */
+.hv-header__top {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* 1. Logotipo: PNG original verde sobre el marfil, sin recuadros */
+.hv-logo img {
+  display: block;
+  height: 38px;
+  width: auto;
+}
+
+/* 2. Botón "Ingresa tu departamento" */
+.hv-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid rgba(21, 63, 51, 0.18);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--hv-charcoal);
+  font: 500 14px/1 "Helvetica Neue", Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.hv-location .hv-icon {
+  color: var(--hv-deep);
+}
+
+.hv-location__chevron {
+  width: 16px;
+  height: 16px;
+  transition: transform 300ms var(--ease-out);
+}
+
+/* 3. Buscador: campo crema con borde verde sutil */
+.hv-search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 4px 4px 4px 20px;
+  background: var(--hv-cream);
+  border: 1px solid rgba(21, 63, 51, 0.25);
+  border-radius: 9999px;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+/* Al escribir, el borde se refuerza con el verde de marca */
+.hv-search:focus-within {
+  border-color: var(--hv-brand);
+  box-shadow: 0 0 0 4px rgba(21, 63, 51, 0.1);
+}
+
+.hv-search__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: 400 15px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-charcoal);
+  outline: none;
+}
+
+.hv-search__input::placeholder {
+  color: rgba(41, 45, 43, 0.55);
+}
+
+/* Botón de lupa en verde profundo */
+.hv-search__btn {
   display: grid;
   place-items: center;
-  padding: 24px;
-  background: var(--hv-cream);
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hv-deep);
+  color: var(--hv-cream);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms ease, transform 160ms var(--ease-out);
 }
 
-.home__title {
-  margin: 0;
-  font-weight: 700;
-  font-size: clamp(40px, 9vw, 120px);
+.hv-search__btn .hv-icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
+}
+
+/* 4, 5 y 6. Favoritos, Carrito e Iniciar sesión */
+.hv-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.hv-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--hv-charcoal);
+  font: 500 14px/1 "Helvetica Neue", Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms ease, transform 160ms var(--ease-out);
+}
+
+.hv-action .hv-icon {
+  color: var(--hv-deep);
+  transition: transform 400ms var(--ease-elastic);
+}
+
+/* Estados activos del Nivel 1.
+   Hover solo con mouse; en celular, app.js aplica .is-touched al tocar. */
+@media (hover: hover) and (pointer: fine) {
+  .hv-location:hover { background-color: var(--hv-light); border-color: rgba(21, 63, 51, 0.3); }
+  .hv-location:hover .hv-location__chevron { transform: translateY(2px); }
+  .hv-search__btn:hover { background-color: var(--hv-hover); }
+  .hv-action:hover { background-color: var(--hv-light); }
+  .hv-action:hover .hv-icon { transform: translateY(-2px) scale(1.08); }
+}
+
+.hv-location.is-touched { background-color: var(--hv-light); border-color: rgba(21, 63, 51, 0.3); }
+.hv-location.is-touched .hv-location__chevron { transform: translateY(2px); }
+.hv-search__btn.is-touched { background-color: var(--hv-hover); }
+.hv-action.is-touched { background-color: var(--hv-light); }
+.hv-action.is-touched .hv-icon { transform: translateY(-2px) scale(1.08); }
+
+/* Respuesta al presionar */
+.hv-search__btn:active { transform: scale(0.94); }
+.hv-action:active { transform: scale(0.96); }
+
+/* Foco visible con teclado */
+.hv-location:focus-visible,
+.hv-search__btn:focus-visible,
+.hv-action:focus-visible,
+.hv-pill-btn:focus-visible {
+  outline: 2px solid var(--hv-brand);
+  outline-offset: 3px;
+}
+
+
+/* ===== 9.3 Nivel 2: franja de categorías y marca (3 zonas) ===== */
+.hv-header__bottom {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 10px 28px 14px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 20px;
+  border-top: 1px solid rgba(21, 63, 51, 0.1);
+}
+
+.hv-zone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hv-zone--left   { justify-self: start; }
+.hv-zone--center { justify-self: center; }
+.hv-zone--right  { justify-self: end; }
+
+
+/* ===== 9.4 Botones píldora con brillo interno =====
+   Adaptado de: From Uiverse.io by Shammy2002 - https://uiverse.io/Shammy2002/pretty-kangaroo-85
+   MIT License, Copyright (c) Shammy2002 (TOHIRZODA SH)
+   Cambios: paleta HOMEVERDE, prefijo .hv-pill-btn, transiciones por propiedad y estado táctil. */
+.hv-pill-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  height: 42px;
+  padding: 6px 8px 6px 18px;
+  border: 1px solid rgba(220, 232, 225, 0.35);
+  border-radius: 9999px;
+  background-color: var(--hv-deep);
+  /* Relieve interno: sombra oscura arriba y brillo crema suave */
+  box-shadow:
+    inset 0 4px 6px rgba(0, 0, 0, 0.22),
+    inset 0 2px 4px rgba(244, 242, 233, 0.18);
+  color: var(--hv-cream);
+  font: 600 14px/1 "Helvetica Neue", Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 400ms var(--ease-soft),
+    box-shadow 400ms var(--ease-soft),
+    transform 400ms var(--ease-soft);
+}
+
+/* Círculo del ícono: se estira elásticamente en hover / toque */
+.hv-pill-btn__icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: rgba(244, 242, 233, 0.15);
+  transition:
+    width 400ms var(--ease-elastic),
+    border-radius 400ms ease,
+    background-color 400ms ease,
+    transform 500ms var(--ease-elastic);
+}
+
+.hv-pill-btn__icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Estado activo: verde más claro, leve elevación y estiramiento del ícono */
+@media (hover: hover) and (pointer: fine) {
+  .hv-pill-btn:hover {
+    background-color: var(--hv-hover);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 4px 6px rgba(0, 0, 0, 0.18),
+      inset 0 2px 4px rgba(244, 242, 233, 0.22),
+      0 10px 20px -10px rgba(0, 52, 39, 0.55);
+  }
+
+  .hv-pill-btn:hover .hv-pill-btn__icon-wrapper {
+    width: 42px;
+    border-radius: 15px;
+    background-color: rgba(220, 232, 225, 0.28);
+    transform: translateX(3px);
+  }
+}
+
+.hv-pill-btn.is-touched {
+  background-color: var(--hv-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 4px 6px rgba(0, 0, 0, 0.18),
+    inset 0 2px 4px rgba(244, 242, 233, 0.22),
+    0 10px 20px -10px rgba(0, 52, 39, 0.55);
+}
+
+.hv-pill-btn.is-touched .hv-pill-btn__icon-wrapper {
+  width: 42px;
+  border-radius: 15px;
+  background-color: rgba(220, 232, 225, 0.28);
+  transform: translateX(3px);
+}
+
+.hv-pill-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+
+/* ===== 9.5 Texto animado "HOME VERDE - BOLIVIA" =====
+   Adaptado de: From Uiverse.io by dexter-st - https://uiverse.io/dexter-st/wicked-elephant-4
+   MIT License, Copyright (c) dexter-st
+   Cambios: paleta verde HOMEVERDE, sin scale: 2, prefijo .hv-brand-sweep.
+   app.js crea un <span> por letra con su retardo escalonado. */
+.hv-brand-sweep {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 10px;
+  font: 700 clamp(15px, 1.45vw, 19px)/1 "Helvetica Neue", Arial, sans-serif;
   letter-spacing: 0.14em;
-  color: var(--hv-brand);
-  outline: none;
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out);
+  white-space: nowrap;
+  user-select: none;
 }
 
-/* app.js añade .is-visible cuando la bienvenida empieza a desaparecer */
-.home.is-visible .home__title {
-  opacity: 1;
-  transform: none;
+/* Haz de luz: franjas verticales finas (máscara) que dejan ver un degradado verde en movimiento */
+.hv-brand-sweep__beam {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask: repeating-linear-gradient(90deg, transparent 0, transparent 6px, #000 7px, #000 8px);
+  mask: repeating-linear-gradient(90deg, transparent 0, transparent 6px, #000 7px, #000 8px);
+}
+
+.hv-brand-sweep__beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--hv-brand) 0%, transparent 50%),
+    radial-gradient(circle at 45% 45%, var(--hv-deep) 0%, transparent 45%),
+    radial-gradient(circle at 55% 55%, #2E7D5B 0%, transparent 45%),
+    radial-gradient(circle at 45% 55%, var(--hv-light) 0%, transparent 45%);
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0%, transparent 10%, #000 25%);
+  mask: radial-gradient(circle at 50% 50%, transparent 0%, transparent 10%, #000 25%);
+  animation:
+    hv-sweep-move 2.4s cubic-bezier(0.6, 0.8, 0.5, 1) infinite alternate,
+    hv-sweep-fade 4s cubic-bezier(0.6, 0.8, 0.5, 1) infinite;
+}
+
+@keyframes hv-sweep-move {
+  from { transform: translateX(-55%); }
+  to   { transform: translateX(55%); }
+}
+
+@keyframes hv-sweep-fade {
+  0%, 100% { opacity: 0; }
+  15%      { opacity: 1; }
+  65%      { opacity: 0; }
+}
+
+/* Cada letra: tenue pero legible sobre marfil, se ilumina al pasar el haz */
+.hv-brand-sweep__letter {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  color: var(--hv-deep);
+  opacity: 0.4;
+  animation: hv-letter-glow 4s linear infinite;
+}
+
+/* El espacio entre palabras conserva su ancho */
+.hv-brand-sweep__letter--space {
+  width: 0.45em;
+}
+
+@keyframes hv-letter-glow {
+  0%   { opacity: 0.4; }
+  5%   { opacity: 1; text-shadow: 0 0 8px rgba(21, 63, 51, 0.45); transform: scale(1.08) translateY(-1.5px); }
+  20%  { opacity: 0.5; }
+  100% { opacity: 0.4; }
+}
+
+/* Contenido principal (se construirá en las siguientes fases) */
+.hv-main {
+  min-height: 60vh;
 }
 
 
-/* ---------- 10. Celular ---------- */
+/* ---------- 10. Celular y tablet ---------- */
+
+/* Bienvenida en celular */
 @media (max-width: 600px) {
   .intro__logo {
     width: min(84vw, 380px);
@@ -560,6 +978,119 @@ body.is-intro {
 
   .truck {
     font-size: 11px;
+  }
+}
+
+/* Panel · pantallas medianas: las acciones muestran solo su ícono
+   (el texto sigue disponible para lectores de pantalla) */
+@media (max-width: 1180px) {
+  .hv-action__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .hv-action {
+    padding: 10px;
+  }
+}
+
+/* Panel · tablet: el buscador pasa a su propia fila y la franja se reparte en dos filas */
+@media (max-width: 900px) {
+  .hv-header__top {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "logo location actions"
+      "search search search";
+    gap: 12px 16px;
+    padding: 12px 20px;
+  }
+
+  .hv-logo     { grid-area: logo; }
+  .hv-location { grid-area: location; justify-self: start; }
+  .hv-search   { grid-area: search; }
+  .hv-actions  { grid-area: actions; }
+
+  .hv-header__bottom {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "center center"
+      "left right";
+    gap: 8px 12px;
+    padding: 6px 20px 14px;
+  }
+
+  .hv-zone--left   { grid-area: left; }
+  .hv-zone--center { grid-area: center; }
+  .hv-zone--right  { grid-area: right; }
+}
+
+/* Panel · celular: logo e íconos arriba, buscador a ancho completo,
+   ubicación debajo y botones de categorías a lo ancho sin cortes */
+@media (max-width: 640px) {
+  .hv-header__top {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "logo actions"
+      "search search"
+      "location location";
+    gap: 10px 12px;
+    padding: 12px 16px;
+  }
+
+  .hv-logo img {
+    height: 30px;
+  }
+
+  .hv-action {
+    padding: 8px;
+  }
+
+  .hv-search {
+    height: 44px;
+    padding-left: 16px;
+  }
+
+  .hv-location {
+    padding: 7px 12px;
+    font-size: 13.5px;
+  }
+
+  .hv-header__bottom {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "center"
+      "left"
+      "right";
+    gap: 8px;
+    padding: 4px 16px 14px;
+  }
+
+  .hv-zone--left,
+  .hv-zone--right {
+    justify-self: stretch;
+  }
+
+  .hv-zone--right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .hv-pill-btn {
+    width: 100%;
+    height: 40px;
+    font-size: 13.5px;
+  }
+
+  .hv-brand-sweep {
+    height: 36px;
+    font-size: 14px;
+    letter-spacing: 0.12em;
   }
 }
 
@@ -602,7 +1133,27 @@ body.is-intro {
     transition: opacity 500ms var(--ease-out);
   }
 
-  .home__title {
+  /* Panel: aparece solo con un fundido, sin desplazamientos */
+  .home.is-visible .hv-header,
+  .home.is-visible .hv-reveal {
+    animation-name: fade-in;
+  }
+
+  /* Texto de marca fijo y legible, sin barrido de luz */
+  .hv-brand-sweep__beam::after,
+  .hv-brand-sweep__letter {
+    animation: none;
+  }
+
+  .hv-brand-sweep__letter {
+    opacity: 0.85;
+  }
+
+  /* Botones: se conserva el cambio de color, sin elevaciones */
+  .hv-pill-btn:hover,
+  .hv-pill-btn.is-touched,
+  .hv-action:hover .hv-icon,
+  .hv-action.is-touched .hv-icon {
     transform: none;
   }
 }

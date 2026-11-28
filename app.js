@@ -3,7 +3,9 @@
    1. Referencias y preferencias
    2. Filamentos del fondo verde
    3. Alternancia de color crema <-> verde
-   4. Botón "Empecemos": salida de la bienvenida
+   4. Botón "Empecemos": salida de la bienvenida y entrada al panel
+   5. Panel superior: texto animado "HOME VERDE - BOLIVIA"
+   6. Panel superior: paridad táctil y botones solo visuales
    ============================================================= */
 
 (() => {
@@ -13,7 +15,7 @@
   const intro = document.getElementById("intro");
   const startBtn = document.getElementById("start-btn");
   const home = document.getElementById("home");
-  const homeTitle = home.querySelector(".home__title");
+  const header = home.querySelector(".hv-header");
 
   // Si el usuario pide menos movimiento, no hay alternancia de color ni salida animada del camión.
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -128,7 +130,8 @@
   /* ---------- 4. Botón "Empecemos": salida de la bienvenida ----------
      1) Detiene la alternancia de color.
      2) Añade .is-leaving: el camión arranca, logo y botón se desvanecen y la intro se funde.
-     3) Muestra la vista principal y, al terminar, retira la bienvenida del documento. */
+     3) Muestra la vista principal con el panel superior (Fase 2) y,
+        al terminar, retira la bienvenida del documento. */
   const LEAVE_TOTAL = reduceMotion ? 700 : 1500; // coincide con los tiempos de la sección 8 de style.css
 
   startBtn.addEventListener("click", () => {
@@ -139,7 +142,7 @@
     home.hidden = false;
     intro.classList.add("is-leaving");
 
-    // La vista principal aparece mientras la bienvenida se desvanece.
+    // El panel aparece (animación de entrada en style.css, sección 9.1) mientras la bienvenida se desvanece.
     setTimeout(() => home.classList.add("is-visible"), reduceMotion ? 0 : 700);
 
     // Al terminar: se quita la bienvenida (deja de animarse) y se libera el scroll.
@@ -147,7 +150,60 @@
       intro.hidden = true;
       document.body.classList.remove("is-intro");
       setPhase("cream");
-      homeTitle.focus({ preventScroll: true }); // lleva el foco al contenido para lectores de pantalla
+      header.focus({ preventScroll: true }); // lleva el foco al panel para lectores de pantalla y teclado
     }, LEAVE_TOTAL);
   }, { once: true });
+
+
+  /* ---------- 5. Panel superior: texto animado "HOME VERDE - BOLIVIA" ----------
+     Divide el texto en un <span> por letra. Cada letra recibe un retardo
+     escalonado, así el brillo recorre la frase de izquierda a derecha
+     (animación hv-letter-glow en style.css, sección 9.5). */
+  const sweep = home.querySelector(".hv-brand-sweep");
+
+  if (sweep) {
+    const LETTER_STEP = 0.1; // segundos entre una letra y la siguiente
+
+    [...sweep.dataset.text].forEach((char, i) => {
+      const letter = document.createElement("span");
+      letter.className = "hv-brand-sweep__letter";
+      letter.setAttribute("aria-hidden", "true"); // el texto completo ya está en aria-label
+      if (char === " ") {
+        letter.classList.add("hv-brand-sweep__letter--space");
+      } else {
+        letter.textContent = char;
+      }
+      letter.style.animationDelay = `${(i * LETTER_STEP).toFixed(1)}s`;
+      sweep.appendChild(letter);
+    });
+  }
+
+
+  /* ---------- 6. Panel superior: paridad táctil y botones solo visuales ----------
+     En celular no hay cursor, así que al tocar un botón se le añade .is-touched
+     (mismo aspecto que el hover en computadora). Al soltar, la clase se mantiene
+     un instante para que el estiramiento elástico y el cambio de color se aprecien. */
+  const TOUCH_HOLD = 350; // ms que dura el efecto después de levantar el dedo
+
+  home.querySelectorAll(".hv-touch").forEach((el) => {
+    let releaseTimer = null;
+
+    const press = () => {
+      clearTimeout(releaseTimer);
+      el.classList.add("is-touched");
+    };
+
+    const release = () => {
+      clearTimeout(releaseTimer);
+      releaseTimer = setTimeout(() => el.classList.remove("is-touched"), TOUCH_HOLD);
+    };
+
+    el.addEventListener("touchstart", press, { passive: true });
+    el.addEventListener("touchend", release);
+    el.addEventListener("touchcancel", release);
+  });
+
+  // En esta fase la búsqueda es solo visual: no se envía ni recarga la página.
+  const searchForm = home.querySelector(".hv-search");
+  searchForm?.addEventListener("submit", (event) => event.preventDefault());
 })();
