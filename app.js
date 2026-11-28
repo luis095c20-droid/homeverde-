@@ -6,6 +6,7 @@
    4. Botón "Empecemos": salida de la bienvenida y entrada al panel
    5. Panel superior: texto animado "HOME VERDE - BOLIVIA"
    6. Panel superior: paridad táctil y botones solo visuales
+   7. Panel superior: desplegable de ubicación (9 departamentos)
    ============================================================= */
 
 (() => {
@@ -206,4 +207,83 @@
   // En esta fase la búsqueda es solo visual: no se envía ni recarga la página.
   const searchForm = home.querySelector(".hv-search");
   searchForm?.addEventListener("submit", (event) => event.preventDefault());
+
+
+  /* ---------- 7. Panel superior: desplegable de ubicación ----------
+     El botón "Ingresa tu ubicación" abre la lista de los 9 departamentos.
+     - Al elegir uno, el botón muestra ese departamento y la lista se cierra.
+     - Se cierra también al tocar fuera, con Escape o al salir con Tab.
+     - Con teclado: flechas para moverse, Enter o Espacio para elegir.
+     En esta fase la elección solo se muestra en el botón (no filtra productos). */
+  const locationWrap = home.querySelector(".hv-location-wrap");
+
+  if (locationWrap) {
+    const locationBtn = locationWrap.querySelector(".hv-location");
+    const locationText = locationWrap.querySelector(".hv-location__text");
+    const options = [...locationWrap.querySelectorAll(".hv-location-menu__option")];
+
+    const isOpen = () => locationWrap.hasAttribute("data-open");
+
+    // Abre la lista y enfoca el departamento elegido (o el primero).
+    const openMenu = (focusOption = true) => {
+      locationWrap.setAttribute("data-open", "");
+      locationBtn.setAttribute("aria-expanded", "true");
+      if (focusOption) {
+        const current = options.find((o) => o.getAttribute("aria-selected") === "true") || options[0];
+        current.focus({ preventScroll: true });
+      }
+    };
+
+    // Cierra la lista; si se pide, devuelve el foco al botón.
+    const closeMenu = (returnFocus = false) => {
+      locationWrap.removeAttribute("data-open");
+      locationBtn.setAttribute("aria-expanded", "false");
+      if (returnFocus) locationBtn.focus({ preventScroll: true });
+    };
+
+    // Marca el departamento elegido y lo muestra en el botón.
+    const selectOption = (option) => {
+      options.forEach((o) => o.setAttribute("aria-selected", String(o === option)));
+      locationText.textContent = option.textContent.trim();
+      closeMenu(true);
+    };
+
+    locationBtn.addEventListener("click", () => (isOpen() ? closeMenu() : openMenu()));
+
+    // Flecha abajo / arriba sobre el botón también abre la lista.
+    locationBtn.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        openMenu();
+      }
+    });
+
+    options.forEach((option, index) => {
+      option.addEventListener("click", () => selectOption(option));
+
+      option.addEventListener("keydown", (event) => {
+        const go = (i) => options[(i + options.length) % options.length].focus({ preventScroll: true });
+        switch (event.key) {
+          case "ArrowDown": event.preventDefault(); go(index + 1); break;
+          case "ArrowUp":   event.preventDefault(); go(index - 1); break;
+          case "Home":      event.preventDefault(); go(0); break;
+          case "End":       event.preventDefault(); go(options.length - 1); break;
+          case "Enter":
+          case " ":         event.preventDefault(); selectOption(option); break;
+          case "Escape":    event.preventDefault(); closeMenu(true); break;
+          case "Tab":       closeMenu(); break;
+        }
+      });
+
+      // Paridad táctil: resalta la opción mientras se toca.
+      option.addEventListener("touchstart", () => option.classList.add("is-touched"), { passive: true });
+      option.addEventListener("touchend", () => option.classList.remove("is-touched"));
+      option.addEventListener("touchcancel", () => option.classList.remove("is-touched"));
+    });
+
+    // Tocar o hacer clic fuera del selector lo cierra.
+    document.addEventListener("pointerdown", (event) => {
+      if (isOpen() && !locationWrap.contains(event.target)) closeMenu();
+    });
+  }
 })();
