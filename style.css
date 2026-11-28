@@ -1427,8 +1427,11 @@ body.is-intro {
 }
 
 /* Contenedor de ancho completo con la imagen de fondo.
+   - Computadora: assets/contador/contador_fondopc.jpg (diseñada a 1905 × 441 px, la medida del bloque).
+   - Celular: assets/contador/contador_fondomovil.jpg (375 × 547 px), ver sección 10.
+   background-size: 100% 100% muestra la imagen COMPLETA ajustada al bloque, sin recortes ni zoom.
    Una capa verde profundo semitransparente encima asegura que los textos marfil se lean
-   aunque la imagen sea clara (contador_fondo.jpg pasa de verde lima a casi blanco). */
+   aunque la imagen sea clara. */
 .hv-countdown-section {
   --hv-countdown-interval: 3000ms;   /* tiempo entre un giro y el siguiente del carrusel */
   --hv-countdown-speed: 650ms;       /* duración del desplazamiento de las tarjetas */
@@ -1443,7 +1446,7 @@ body.is-intro {
   padding: 34px 0 30px;
   background:
     linear-gradient(180deg, rgba(0, 52, 39, 0.84) 0%, rgba(0, 52, 39, 0.62) 100%),
-    url("assets/contador/contador_fondo.jpg") center / cover no-repeat;
+    url("assets/contador/contador_fondopc.jpg") center / 100% 100% no-repeat;
   color: var(--hv-cream);
 }
 
@@ -1893,6 +1896,10 @@ body.is-intro {
     --hv-cd-visible: 1.35;
     --hv-cd-gap: 16px;
     padding: 26px 0 20px;
+    /* Fondo vertical para celular, completo y ajustado al bloque */
+    background:
+      linear-gradient(180deg, rgba(0, 52, 39, 0.84) 0%, rgba(0, 52, 39, 0.62) 100%),
+      url("assets/contador/contador_fondomovil.jpg") center / 100% 100% no-repeat;
   }
 
   .hv-countdown-header {
