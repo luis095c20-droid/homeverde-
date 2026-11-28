@@ -8,6 +8,7 @@
    6. Panel superior: paridad táctil y botones solo visuales
    7. Panel superior: desplegable de ubicación (9 departamentos)
    8. Carrusel principal (Fase 4): rotación, bucle, barritas y deslizamiento táctil
+   9. Contador de promociones (Fase 5): cuenta regresiva y carrusel de 4 tarjetas
    ============================================================= */
 
 (() => {
@@ -507,5 +508,271 @@
     });
 
     goTo(0, false);
+  }
+
+
+  /* ---------- 9. Contador de promociones (Fase 5) ----------
+     A) Reloj en cuenta regresiva (Hrs : Mins : Segs).
+     B) Carrusel de 4 tarjetas que rota cada --hv-countdown-interval (3 s, en style.css):
+        en cada giro la primera tarjeta se desliza y pasa al final (bucle infinito).
+        Se puede deslizar con el dedo; se pausa al arrastrar, fuera de pantalla,
+        con la pestaña oculta o al navegar con teclado. */
+
+  // ▼▼▼ CONFIGURACIÓN DEL CONTADOR ▼▼▼
+  // null  → la oferta "vence" cada día a medianoche (hora de Bolivia) y el reloj vuelve a empezar.
+  // fecha → cuenta hasta esa fecha y hora exacta. Ejemplo: "2026-12-24T23:59:59-04:00"
+  const COUNTDOWN_END = null;
+  const BOLIVIA_UTC_OFFSET_MIN = -240; // Bolivia = UTC-4
+  // ▲▲▲ CONFIGURACIÓN DEL CONTADOR ▲▲▲
+
+  const countdown = home.querySelector(".hv-countdown-section");
+
+  if (countdown) {
+    /* --- A) Reloj --- */
+    const clock = countdown.querySelector(".hv-countdown-clock");
+    const digits = {
+      hours: clock.querySelector('[data-unit="hours"]'),
+      minutes: clock.querySelector('[data-unit="minutes"]'),
+      seconds: clock.querySelector('[data-unit="seconds"]'),
+    };
+    const pad = (n) => String(n).padStart(2, "0");
+
+    // Próxima medianoche en Bolivia, expresada como instante absoluto (ms).
+    const nextBoliviaMidnight = () => {
+      const offsetMs = BOLIVIA_UTC_OFFSET_MIN * 60000;
+      const bolivia = new Date(Date.now() + offsetMs); // sus campos UTC = hora local de Bolivia
+      return Date.UTC(bolivia.getUTCFullYear(), bolivia.getUTCMonth(), bolivia.getUTCDate() + 1) - offsetMs;
+    };
+
+    let target = COUNTDOWN_END ? Date.parse(COUNTDOWN_END) : nextBoliviaMidnight();
+    let lastLabelMinute = -1;
+
+    const tick = () => {
+      let remaining = target - Date.now();
+      if (remaining <= 0) {
+        if (COUNTDOWN_END) {
+          remaining = 0;
+          countdown.classList.add("is-finished");
+        } else {
+          target = nextBoliviaMidnight(); // empieza un nuevo día de oferta
+          remaining = target - Date.now();
+        }
+      }
+      const totalSec = Math.floor(remaining / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+
+      digits.hours.textContent = pad(h);
+      digits.minutes.textContent = pad(m);
+      digits.seconds.textContent = pad(s);
+
+      // Para lectores de pantalla se actualiza una vez por minuto (no cada segundo).
+      if (m !== lastLabelMinute) {
+        lastLabelMinute = m;
+        clock.setAttribute("aria-label", `Tiempo restante de la oferta: ${h} horas y ${m} minutos`);
+      }
+    };
+
+    tick();
+    setInterval(tick, 1000);
+
+    /* --- B) Carrusel de 4 tarjetas --- */
+    const viewport = countdown.querySelector(".hv-countdown-viewport");
+    const track = countdown.querySelector(".hv-countdown-track");
+    const originals = [...track.children];
+
+    // Copias decorativas al final: así, al girar, nunca queda un hueco vacío a la derecha.
+    originals.forEach((item) => {
+      const copy = item.cloneNode(true);
+      copy.classList.add("is-clone");
+      copy.setAttribute("aria-hidden", "true");
+      copy.querySelector("button").tabIndex = -1;
+      track.appendChild(copy);
+    });
+
+    const cardInterval = toMs(getComputedStyle(countdown).getPropertyValue("--hv-countdown-interval"));
+    let cardTimer = null;
+    let cardsInView = false;
+    let cardsFocusPaused = false;
+    let cardsDragging = false;
+    let busy = false; // hay un desplazamiento en curso
+
+    // Distancia de un paso: ancho de una tarjeta + separación.
+    const stepWidth = () => {
+      const first = track.firstElementChild.getBoundingClientRect().width;
+      return first + parseFloat(getComputedStyle(track).columnGap || 0);
+    };
+
+    const setOffset = (px) => { track.style.transform = `translateX(${px}px)`; };
+    const trackAnimates = () => parseFloat(getComputedStyle(track).transitionDuration) > 0;
+
+    // Aplica un cambio de posición o de orden sin animación.
+    const jump = (fn) => {
+      track.classList.add("is-jumping");
+      fn();
+      void track.offsetWidth;
+      track.classList.remove("is-jumping");
+    };
+
+    // Mueve la pista a un desplazamiento con animación y luego ejecuta "done".
+    const animateTo = (px, done) => {
+      const current = parseFloat(track.style.transform.slice(11)) || 0; // "translateX(" = 11 caracteres
+      if (!trackAnimates() || Math.abs(current - px) < 0.5) { // sin movimiento real no hay transitionend
+        setOffset(px);
+        done && done();
+        return;
+      }
+      const onEnd = (event) => {
+        if (event.target !== track || event.propertyName !== "transform") return;
+        track.removeEventListener("transitionend", onEnd);
+        done && done();
+      };
+      track.addEventListener("transitionend", onEnd);
+      setOffset(px);
+    };
+
+    // Siguiente: la primera tarjeta sale por la izquierda y pasa al final.
+    const nextCard = () => {
+      if (busy) return;
+      busy = true;
+      animateTo(-stepWidth(), () => {
+        jump(() => { track.appendChild(track.firstElementChild); setOffset(0); });
+        busy = false;
+      });
+    };
+
+    // Anterior: la última tarjeta pasa al inicio y entra desde la izquierda.
+    const prevCard = () => {
+      if (busy) return;
+      busy = true;
+      jump(() => { track.prepend(track.lastElementChild); setOffset(-stepWidth()); });
+      animateTo(0, () => { busy = false; });
+    };
+
+    const canRotateCards = () => cardsInView && !cardsDragging && !cardsFocusPaused && !document.hidden;
+
+    const scheduleCards = () => {
+      clearTimeout(cardTimer);
+      if (!canRotateCards()) return;
+      cardTimer = setTimeout(() => {
+        nextCard();
+        scheduleCards();
+      }, cardInterval);
+    };
+
+    new IntersectionObserver(([entry]) => {
+      cardsInView = entry.isIntersecting;
+      scheduleCards();
+    }, { threshold: 0.3 }).observe(viewport);
+
+    document.addEventListener("visibilitychange", scheduleCards);
+
+    countdown.addEventListener("focusin", (event) => {
+      if (event.target.matches(":focus-visible")) {
+        cardsFocusPaused = true;
+        clearTimeout(cardTimer);
+      }
+    });
+    countdown.addEventListener("focusout", (event) => {
+      if (cardsFocusPaused && !countdown.contains(event.relatedTarget)) {
+        cardsFocusPaused = false;
+        scheduleCards();
+      }
+    });
+
+    // Deslizamiento con el dedo (celular).
+    let sx = 0, sy = 0, dx = 0, axis = null, base = 0;
+
+    viewport.addEventListener("touchstart", (event) => {
+      const t = event.touches[0];
+      sx = t.clientX;
+      sy = t.clientY;
+      dx = 0;
+      axis = null;
+    }, { passive: true });
+
+    viewport.addEventListener("touchmove", (event) => {
+      if (busy && !cardsDragging) return;
+      const t = event.touches[0];
+      const mx = t.clientX - sx;
+      const my = t.clientY - sy;
+
+      if (!axis && (Math.abs(mx) > 8 || Math.abs(my) > 8)) {
+        axis = Math.abs(mx) > Math.abs(my) ? "x" : "y";
+        if (axis === "x") {
+          cardsDragging = true;
+          clearTimeout(cardTimer);
+          track.classList.add("is-dragging");
+          base = 0;
+          if (mx > 0) { // hacia la derecha: trae la última tarjeta a la izquierda
+            track.prepend(track.lastElementChild);
+            base = -stepWidth();
+          }
+        }
+      }
+
+      if (cardsDragging) {
+        dx = mx;
+        setOffset(base + dx);
+      }
+    }, { passive: true });
+
+    const endCardDrag = () => {
+      if (!cardsDragging) return;
+      cardsDragging = false;
+      track.classList.remove("is-dragging");
+      const limit = stepWidth() * 0.2;
+      busy = true;
+
+      if (base === 0) {
+        if (dx < -limit) { // avanzó: termina el paso y manda la primera al final
+          animateTo(-stepWidth(), () => {
+            jump(() => { track.appendChild(track.firstElementChild); setOffset(0); });
+            busy = false;
+          });
+        } else {
+          animateTo(0, () => { busy = false; });
+        }
+      } else if (dx > limit) { // retrocedió
+        animateTo(0, () => { busy = false; });
+      } else { // no alcanzó: devuelve la tarjeta traída a su lugar
+        animateTo(base, () => {
+          jump(() => { track.appendChild(track.firstElementChild); setOffset(0); });
+          busy = false;
+        });
+      }
+      scheduleCards();
+    };
+
+    viewport.addEventListener("touchend", endCardDrag);
+    viewport.addEventListener("touchcancel", endCardDrag);
+
+    // Para todas las tarjetas (incluidas las copias): relleno difuminado, aviso si falta
+    // la imagen y respuesta visual al tocar.
+    track.querySelectorAll(".hv-countdown-card").forEach((card) => {
+      const media = card.querySelector(".hv-countdown-card__media");
+      const img = card.querySelector(".hv-countdown-card__img");
+
+      const onLoad = () => {
+        media.classList.remove("is-missing");
+        media.style.setProperty("--hv-card-bg", `url("${img.currentSrc || img.src}")`);
+      };
+      const onError = () => {
+        media.dataset.missing = img.getAttribute("src");
+        media.classList.add("is-missing");
+      };
+      img.addEventListener("load", onLoad);
+      img.addEventListener("error", onError);
+      if (img.complete) (img.naturalWidth ? onLoad : onError)();
+
+      if (card.closest(".is-clone")) {
+        let release = null;
+        card.addEventListener("touchstart", () => { clearTimeout(release); card.classList.add("is-touched"); }, { passive: true });
+        const up = () => { release = setTimeout(() => card.classList.remove("is-touched"), 350); };
+        card.addEventListener("touchend", up);
+        card.addEventListener("touchcancel", up);
+      }
+    });
   }
 })();

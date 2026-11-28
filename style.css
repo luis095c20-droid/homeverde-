@@ -18,6 +18,7 @@
         9.6 Fondo animado de la página: estrellitas y estrellas fugaces (Fase 3)
         9.7 Carrusel principal: 5 botones-imagen con barritas (Fase 4)
         9.8 Banner 2: imagen fija "QUIERO SER #TEAM"
+        9.9 Contador de promociones: reloj y 4 tarjetas con borde neón (Fase 5)
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -1414,6 +1415,292 @@ body.is-intro {
 }
 
 
+/* ===== 9.9 Contador de promociones (Fase 5) =====
+   Bloque de borde a borde: cabecera (textos + píldora + reloj) y 4 promociones cuadradas.
+   app.js maneja la cuenta regresiva y la rotación de las tarjetas (sección 9). */
+
+/* Ángulo animable del borde neón (permite que el destello recorra el contorno) */
+@property --hv-neon-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+/* Contenedor de ancho completo con la imagen de fondo.
+   Una capa verde profundo semitransparente encima asegura que los textos marfil se lean
+   aunque la imagen sea clara (contador_fondo.jpg pasa de verde lima a casi blanco). */
+.hv-countdown-section {
+  --hv-countdown-interval: 3000ms;   /* tiempo entre un giro y el siguiente del carrusel */
+  --hv-countdown-speed: 650ms;       /* duración del desplazamiento de las tarjetas */
+  --hv-neon: #3DFF8F;                /* verde neón del destello */
+  --hv-cd-gap: 22px;                 /* separación entre tarjetas */
+  --hv-cd-visible: 4;                /* tarjetas visibles a la vez (computadora) */
+
+  position: relative;
+  z-index: 1;                        /* por encima del fondo animado de estrellas */
+  width: 100%;
+  overflow-x: hidden;                /* nunca genera scroll horizontal */
+  padding: 34px 0 30px;
+  background:
+    linear-gradient(180deg, rgba(0, 52, 39, 0.84) 0%, rgba(0, 52, 39, 0.62) 100%),
+    url("assets/contador/contador_fondo.jpg") center / cover no-repeat;
+  color: var(--hv-cream);
+}
+
+/* --- Cabecera: textos, píldora y reloj en una fila centrada --- */
+.hv-countdown-header {
+  max-width: 1120px;
+  margin: 0 auto 6px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px 30px;
+}
+
+/* Textos laterales editables (marfil, nunca blanco puro) */
+.hv-countdown-text {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  text-shadow: 0 1px 8px rgba(0, 30, 20, 0.45);
+}
+
+.hv-countdown-text--left  { text-align: right; }
+.hv-countdown-text--right { text-align: left; }
+
+.hv-countdown-text__small {
+  font: 600 13px/1.3 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.06em;
+}
+
+.hv-countdown-text__big {
+  font: 500 19px/1.2 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.hv-countdown-text__big strong,
+.hv-countdown-text--right .hv-countdown-text__big {
+  font-weight: 800;
+}
+
+/* Píldora central decorativa con su subtítulo */
+.hv-countdown-pill-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hv-countdown-pill {
+  margin: 0;
+  padding: 11px 34px;
+  border-radius: 9999px;
+  font: italic 800 20px/1 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--hv-cream);
+  cursor: default;                   /* es decorativa: no parece clicable */
+  --hv-neon-fill: rgba(0, 52, 39, 0.88);
+}
+
+.hv-countdown-note {
+  margin: 0;
+  font: 400 11.5px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: rgba(244, 242, 233, 0.78);
+}
+
+/* Reloj: caja amarillo intenso con dígitos y etiquetas en negro */
+.hv-countdown-clock {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 16px 7px;
+  border-radius: 10px;
+  background: #FFE600;
+  color: #111111;
+  box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.55);
+}
+
+.hv-countdown-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 42px;
+}
+
+.hv-countdown-digits {
+  font: 800 30px/1 "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;   /* los números no "saltan" al cambiar */
+}
+
+.hv-countdown-label {
+  margin-top: 3px;
+  font: 600 11px/1 "Helvetica Neue", Arial, sans-serif;
+}
+
+.hv-countdown-colon {
+  font: 800 26px/1 "Helvetica Neue", Arial, sans-serif;
+  padding-top: 1px;
+}
+
+/* --- Borde neón animado (píldora y tarjetas) ---
+   Un haz de luz verde recorre el contorno girando un degradado cónico;
+   ::before repite el haz difuminado detrás para crear el resplandor. */
+.hv-neon {
+  position: relative;
+  isolation: isolate;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--hv-neon-fill, #002a20), var(--hv-neon-fill, #002a20)) padding-box,
+    conic-gradient(from var(--hv-neon-angle),
+      rgba(61, 255, 143, 0.18) 0deg,
+      rgba(61, 255, 143, 0.18) 200deg,
+      var(--hv-neon) 290deg,
+      var(--hv-light) 320deg,
+      rgba(61, 255, 143, 0.18) 360deg) border-box;
+  animation: hv-neon-spin 3.2s linear infinite;
+}
+
+.hv-neon::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from var(--hv-neon-angle),
+    transparent 0deg, transparent 220deg,
+    var(--hv-neon) 290deg, var(--hv-light) 320deg, transparent 360deg);
+  filter: blur(10px);
+  opacity: 0.75;
+  transition: opacity 300ms ease, filter 300ms ease;
+  pointer-events: none;
+}
+
+@keyframes hv-neon-spin {
+  to { --hv-neon-angle: 360deg; }
+}
+
+/* --- Carrusel de 4 promociones (centrado, no de borde a borde) --- */
+.hv-countdown-viewport {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 22px 20px 18px;           /* deja espacio al resplandor y a la elevación */
+  overflow: hidden;
+  touch-action: pan-y;               /* scroll vertical del navegador; el lateral lo maneja app.js */
+}
+
+.hv-countdown-track {
+  display: flex;
+  gap: var(--hv-cd-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  will-change: transform;
+  transition: transform var(--hv-countdown-speed) var(--ease-in-out);
+}
+
+/* Sin transición mientras se arrastra o se reordenan las tarjetas */
+.hv-countdown-track.is-dragging,
+.hv-countdown-track.is-jumping {
+  transition: none;
+}
+
+/* Ancho de cada tarjeta según cuántas se ven a la vez */
+.hv-countdown-item {
+  flex: 0 0 calc((100% - (var(--hv-cd-visible) - 1) * var(--hv-cd-gap)) / var(--hv-cd-visible));
+}
+
+/* Tarjeta: botón cuadrado con esquinas redondeadas y borde neón */
+.hv-countdown-card {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border-radius: 18px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 300ms var(--ease-out);
+}
+
+/* Superficie de la tarjeta: recorta la imagen a las esquinas redondeadas */
+.hv-countdown-card__media {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #1b1d1c;
+}
+
+/* Relleno difuminado (la misma imagen) para las imágenes que no son cuadradas */
+.hv-countdown-card__backdrop {
+  position: absolute;
+  inset: -20px;
+  background: var(--hv-card-bg, none) center / cover no-repeat;
+  filter: blur(18px) brightness(0.8);
+}
+
+/* Imagen completa, sin recortar su información */
+.hv-countdown-card__img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Hover (mouse) y toque (celular): se eleva un poco y el resplandor se intensifica */
+@media (hover: hover) and (pointer: fine) {
+  .hv-countdown-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .hv-countdown-card:hover::before {
+    opacity: 1;
+    filter: blur(14px);
+  }
+}
+
+.hv-countdown-card.is-touched {
+  transform: translateY(-5px);
+}
+
+.hv-countdown-card.is-touched::before {
+  opacity: 1;
+  filter: blur(14px);
+}
+
+.hv-countdown-card:focus-visible {
+  outline: 3px solid #FFE600;
+  outline-offset: 4px;
+}
+
+/* Respaldo si falta una imagen: marco marfil con el nombre del archivo esperado */
+.hv-countdown-card__media.is-missing {
+  display: grid;
+  place-items: center;
+  background: #EDE8DA;
+}
+
+.hv-countdown-card__media.is-missing::after {
+  content: "Falta la imagen: " attr(data-missing);
+  padding: 12px;
+  font: 600 13px/1.4 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-charcoal);
+  text-align: center;
+}
+
+.hv-countdown-card__media.is-missing .hv-countdown-card__img,
+.hv-countdown-card__media.is-missing .hv-countdown-card__backdrop {
+  display: none;
+}
+
+
 /* ---------- 10. Celular y tablet ---------- */
 
 /* Bienvenida en celular */
@@ -1592,6 +1879,60 @@ body.is-intro {
   }
 }
 
+/* Contador · tablet: 3 tarjetas visibles */
+@media (max-width: 1024px) {
+  .hv-countdown-section {
+    --hv-cd-visible: 3;
+  }
+}
+
+/* Contador · celular: la cabecera se apila centrada y se ve una tarjeta grande
+   con un borde de la siguiente asomando (invita a deslizar) */
+@media (max-width: 640px) {
+  .hv-countdown-section {
+    --hv-cd-visible: 1.35;
+    --hv-cd-gap: 16px;
+    padding: 26px 0 20px;
+  }
+
+  .hv-countdown-header {
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .hv-countdown-text,
+  .hv-countdown-text--left,
+  .hv-countdown-text--right {
+    text-align: center;
+  }
+
+  /* El texto derecho queda en una sola línea */
+  .hv-countdown-text--right {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.3em;
+  }
+
+  .hv-countdown-text__big {
+    font-size: 17px;
+  }
+
+  .hv-countdown-pill {
+    padding: 10px 26px;
+    font-size: 17px;
+  }
+
+  .hv-countdown-digits {
+    font-size: 26px;
+  }
+
+  .hv-countdown-viewport {
+    padding: 18px 16px 14px;
+  }
+}
+
 /* Banner 2 · celular: menos separación y márgenes laterales más angostos */
 @media (max-width: 768px) {
   .hv-banner2 {
@@ -1704,6 +2045,21 @@ body.is-intro {
   .hv-carousel-dot.is-active .hv-carousel-dot__fill {
     animation: none;
     transform: scaleX(1);
+  }
+
+  /* Contador: borde neón quieto, sin elevación y tarjetas que cambian sin desplazarse */
+  .hv-neon {
+    animation: none;
+    --hv-neon-angle: 60deg;
+  }
+
+  .hv-countdown-track {
+    transition: none;
+  }
+
+  .hv-countdown-card:hover,
+  .hv-countdown-card.is-touched {
+    transform: none;
   }
 
   /* Fondo: estrellitas fijas (sin parpadeo) y sin estrellas fugaces */

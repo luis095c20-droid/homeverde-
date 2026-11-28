@@ -363,6 +363,96 @@ h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"/>
                alt="Quiero ser #TEAM HOMEVERDE" loading="lazy" decoding="async">
         </picture>
       </section>
+
+      <!-- =====================================================
+           FASE 5 · CONTADOR DE PROMOCIONES
+           Bloque de borde a borde con fondo assets/contador/contador_fondo.jpg (en style.css).
+           Arriba: textos editables, píldora "SOLO X POCAS HORAS" y reloj en cuenta regresiva.
+           Abajo: 4 promociones cuadradas con borde verde animado que rotan cada 3 s.
+           Para cambiar una campaña: edita los textos aquí y reemplaza las imágenes
+           assets/contador/contador_des1.jpg ... contador_des4.jpg con el mismo nombre.
+           La hora de fin del contador se configura en app.js (sección 9, COUNTDOWN_END).
+           ===================================================== -->
+      <section class="hv-countdown-section" aria-label="Ofertas por tiempo limitado">
+
+        <!-- Cabecera: textos, píldora y reloj -->
+        <div class="hv-countdown-header">
+
+          <!-- Texto izquierdo (editable) -->
+          <p class="hv-countdown-text hv-countdown-text--left">
+            <span class="hv-countdown-text__small">MEJORES OFERTAS</span>
+            <span class="hv-countdown-text__big"><strong>BLACK</strong> ELECTRO TECNO</span>
+          </p>
+
+          <!-- Píldora central decorativa (no es un botón: no hace nada al tocarla) -->
+          <div class="hv-countdown-pill-wrap">
+            <p class="hv-countdown-pill hv-neon">SOLO X POCAS HORAS</p>
+            <p class="hv-countdown-note">Descuento válido sobre precio normal.</p>
+          </div>
+
+          <!-- Texto derecho (editable) -->
+          <p class="hv-countdown-text hv-countdown-text--right">
+            <span class="hv-countdown-text__big">¡APÚRATE QUE</span>
+            <span class="hv-countdown-text__big">QUEDA POCO!</span>
+          </p>
+
+          <!-- Reloj en cuenta regresiva (app.js actualiza los números cada segundo) -->
+          <div class="hv-countdown-clock" role="timer" aria-label="Tiempo restante de la oferta">
+            <div class="hv-countdown-unit">
+              <span class="hv-countdown-digits" data-unit="hours">00</span>
+              <span class="hv-countdown-label">Hrs</span>
+            </div>
+            <span class="hv-countdown-colon" aria-hidden="true">:</span>
+            <div class="hv-countdown-unit">
+              <span class="hv-countdown-digits" data-unit="minutes">00</span>
+              <span class="hv-countdown-label">Mins</span>
+            </div>
+            <span class="hv-countdown-colon" aria-hidden="true">:</span>
+            <div class="hv-countdown-unit">
+              <span class="hv-countdown-digits" data-unit="seconds">00</span>
+              <span class="hv-countdown-label">Segs</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carrusel de 4 promociones cuadradas (app.js las hace rotar cada 3 s) -->
+        <div class="hv-countdown-viewport">
+          <ul class="hv-countdown-track">
+            <li class="hv-countdown-item">
+              <button class="hv-countdown-card hv-neon hv-touch" type="button">
+                <span class="hv-countdown-card__media">
+                  <span class="hv-countdown-card__backdrop" aria-hidden="true"></span>
+                  <img class="hv-countdown-card__img" src="assets/contador/contador_des1.jpg" alt="Promoción 1" decoding="async">
+                </span>
+              </button>
+            </li>
+            <li class="hv-countdown-item">
+              <button class="hv-countdown-card hv-neon hv-touch" type="button">
+                <span class="hv-countdown-card__media">
+                  <span class="hv-countdown-card__backdrop" aria-hidden="true"></span>
+                  <img class="hv-countdown-card__img" src="assets/contador/contador_des2.jpg" alt="Promoción 2" decoding="async">
+                </span>
+              </button>
+            </li>
+            <li class="hv-countdown-item">
+              <button class="hv-countdown-card hv-neon hv-touch" type="button">
+                <span class="hv-countdown-card__media">
+                  <span class="hv-countdown-card__backdrop" aria-hidden="true"></span>
+                  <img class="hv-countdown-card__img" src="assets/contador/contador_des3.jpg" alt="Promoción 3" decoding="async">
+                </span>
+              </button>
+            </li>
+            <li class="hv-countdown-item">
+              <button class="hv-countdown-card hv-neon hv-touch" type="button">
+                <span class="hv-countdown-card__media">
+                  <span class="hv-countdown-card__backdrop" aria-hidden="true"></span>
+                  <img class="hv-countdown-card__img" src="assets/contador/contador_des4.jpg" alt="Promoción 4" decoding="async">
+                </span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </section>
     </main>
   </div>
 
