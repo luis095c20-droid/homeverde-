@@ -30,8 +30,8 @@
   --hv-cream: #F4F2E9;      /* crema */
   --hv-charcoal: #292D2B;   /* carbón */
   --hv-light: #DCE8E1;      /* verde claro */
-  --hv-bone: #EAE4D3;       /* hueso: final del degradado del fondo de la página (Fase 3) */
-  --hv-panel: #FEF7DB;      /* marfil intenso: fondo del panel, se distingue del crema de la página */
+  --hv-bone: #EAE4D3;       /* hueso: final del degradado crema → hueso del panel superior */
+  --hv-ivory-strong: #FEF7DB; /* marfil intenso: fondo de la página (Fase 3) y del buscador */
   --hv-green: #0C5633;      /* verde bosque intenso del panel (botones, lupa, íconos) */
   --hv-green-glow: #0D663C; /* centro luminoso del verde intenso (brillo de los botones) */
   --hv-hover: #0F7446;      /* verde más vivo para hover / toque, sin llegar a chillón */
@@ -561,12 +561,12 @@ body.is-intro {
   color: var(--hv-charcoal);
 }
 
-/* Panel superior: fondo marfil cálido, fijo arriba al hacer scroll */
+/* Panel superior: fondo crema → hueso (se distingue del marfil intenso de la página), fijo arriba al hacer scroll */
 .hv-header {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--hv-panel);
+  background: linear-gradient(160deg, var(--hv-cream) 0%, var(--hv-bone) 100%);
   border-bottom: 1px solid rgba(21, 63, 51, 0.12);
   box-shadow: 0 10px 30px -22px rgba(0, 52, 39, 0.45);
   outline: none;
@@ -749,7 +749,7 @@ body.is-intro {
   transform: rotate(45deg) translateY(-2px);
 }
 
-/* 3. Buscador: campo crema con borde verde sutil */
+/* 3. Buscador: campo marfil intenso con borde verde sutil (destaca sobre el panel crema) */
 .hv-search {
   flex: 1;
   min-width: 0;
@@ -757,7 +757,7 @@ body.is-intro {
   align-items: center;
   height: 46px;
   padding: 4px 4px 4px 20px;
-  background: var(--hv-cream);
+  background: var(--hv-ivory-strong);
   border: 1px solid rgba(21, 63, 51, 0.25);
   border-radius: 9999px;
   transition: border-color 200ms ease, box-shadow 200ms ease;
@@ -1077,7 +1077,7 @@ body.is-intro {
    MIT License, Copyright (c) kiranmayee-abbireddy (Kiranmayee Abbireddy)
    Cambios: sin luna, paleta marfil + verdes HOMEVERDE, prefijo .hv-sky- / .hv-stars / .hv-meteor,
    aparición suave tras "Empecemos", ajustes para celular y movimiento reducido.
-   Capas (de atrás hacia adelante): lienzo marfil → estrellitas 1, 2 y 3 → estrellas fugaces.
+   Capas (de atrás hacia adelante): lienzo marfil intenso → estrellitas 1, 2 y 3 → estrellas fugaces.
    Solo se animan opacity y transform, que el navegador procesa sin recalcular la página. */
 
 /* Lienzo: cubre toda la pantalla, queda fijo al hacer scroll y nunca bloquea clics */
@@ -1089,8 +1089,8 @@ body.is-intro {
   height: 100%;
   overflow: hidden;                 /* las estrellas fugaces nunca generan scroll horizontal */
   pointer-events: none;
-  /* Degradado sutil crema → hueso para dar profundidad */
-  background: linear-gradient(160deg, var(--hv-cream) 0%, var(--hv-bone) 100%);
+  /* Marfil intenso: fondo general de la página */
+  background: var(--hv-ivory-strong);
 }
 
 /* El fondo aparece con un fundido cuando se muestra la página tras la bienvenida */
