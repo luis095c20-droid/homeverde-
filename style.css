@@ -29,8 +29,10 @@
   --hv-cream: #F4F2E9;      /* crema */
   --hv-charcoal: #292D2B;   /* carbón */
   --hv-light: #DCE8E1;      /* verde claro */
-  --hv-panel: #EDE8DA;      /* marfil cálido: fondo del panel superior (Fase 2) */
-  --hv-hover: #245B46;      /* verde intermedio para hover / toque de botones oscuros */
+  --hv-panel: #FEF7DB;      /* marfil intenso: fondo del panel, se distingue del crema de la página */
+  --hv-green: #0C5633;      /* verde bosque intenso del panel (botones, lupa, íconos) */
+  --hv-green-glow: #0D663C; /* centro luminoso del verde intenso (brillo de los botones) */
+  --hv-hover: #0F7446;      /* verde más vivo para hover / toque, sin llegar a chillón */
 
   /* Verde del fondo de bienvenida (tomado de la referencia): centro vivo y bordes oscuros */
   --bg-green-center: #11703F;
@@ -642,7 +644,7 @@ body.is-intro {
 }
 
 .hv-location .hv-icon {
-  color: var(--hv-deep);
+  color: var(--hv-green);
 }
 
 .hv-location__chevron {
@@ -731,7 +733,7 @@ body.is-intro {
 
 /* Departamento elegido: texto verde y una marca de verificación */
 .hv-location-menu__option[aria-selected="true"] {
-  color: var(--hv-deep);
+  color: var(--hv-green);
   font-weight: 700;
 }
 
@@ -740,7 +742,7 @@ body.is-intro {
   width: 6px;
   height: 11px;
   margin-right: 2px;
-  border: solid var(--hv-deep);
+  border: solid var(--hv-green);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg) translateY(-2px);
 }
@@ -788,7 +790,8 @@ body.is-intro {
   flex: none;
   border: 0;
   border-radius: 50%;
-  background: var(--hv-deep);
+  background-color: var(--hv-green);
+  background-image: radial-gradient(circle at 50% 35%, var(--hv-green-glow) 0%, rgba(13, 102, 60, 0) 70%);
   color: var(--hv-cream);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -825,7 +828,7 @@ body.is-intro {
 }
 
 .hv-action .hv-icon {
-  color: var(--hv-deep);
+  color: var(--hv-green);
   transition: transform 400ms var(--ease-elastic);
 }
 
@@ -896,7 +899,9 @@ body.is-intro {
   padding: 6px 8px 6px 18px;
   border: 1px solid rgba(220, 232, 225, 0.35);
   border-radius: 9999px;
-  background-color: var(--hv-deep);
+  background-color: var(--hv-green);
+  /* Luz interna en el centro, como en la referencia de verde intenso */
+  background-image: radial-gradient(ellipse 80% 130% at 50% 30%, rgba(13, 102, 60, 0.9) 0%, rgba(13, 102, 60, 0) 70%);
   /* Relieve interno: sombra oscura arriba y brillo crema suave */
   box-shadow:
     inset 0 4px 6px rgba(0, 0, 0, 0.22),
@@ -1013,7 +1018,7 @@ body.is-intro {
   inset: 0;
   background-image:
     radial-gradient(circle at 50% 50%, var(--hv-brand) 0%, transparent 50%),
-    radial-gradient(circle at 45% 45%, var(--hv-deep) 0%, transparent 45%),
+    radial-gradient(circle at 45% 45%, var(--hv-green) 0%, transparent 45%),
     radial-gradient(circle at 55% 55%, #2E7D5B 0%, transparent 45%),
     radial-gradient(circle at 45% 55%, var(--hv-light) 0%, transparent 45%);
   -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0%, transparent 10%, #000 25%);
@@ -1039,7 +1044,7 @@ body.is-intro {
   position: relative;
   z-index: 2;
   display: inline-block;
-  color: var(--hv-deep);
+  color: var(--hv-green);
   opacity: 0.4;
   animation: hv-letter-glow 4s linear infinite;
 }
