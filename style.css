@@ -1196,7 +1196,7 @@ body.is-intro {
 
 /* Tiempos y proporciones del carrusel (app.js lee el intervalo desde aquí) */
 .hv-hero-carousel {
-  --hv-carousel-interval: 2000ms;        /* tiempo entre un banner y el siguiente */
+  --hv-carousel-interval: 3000ms;        /* tiempo entre un banner y el siguiente */
   --hv-carousel-speed: 650ms;            /* duración del desplazamiento entre banners */
   --hv-carousel-ratio: 1787 / 531;       /* proporción de las imágenes de computadora (bannerN_pc) */
 

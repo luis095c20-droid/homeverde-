@@ -290,7 +290,7 @@
 
 
   /* ---------- 8. Carrusel principal (Fase 4 · Carrusel 1) ----------
-     - Rota solo cada --hv-carousel-interval (2 s, en style.css) con un desplazamiento suave.
+     - Rota solo cada --hv-carousel-interval (3 s, en style.css) con un desplazamiento suave.
      - Bucle continuo 1 → 2 → 3 → 4 → 5 → 1: al final hay una copia del banner 1;
        al llegar a ella se salta sin animación al banner 1 real (el cambio no se nota).
      - Barritas: al tocar una se salta a ese banner y el temporizador vuelve a empezar.
