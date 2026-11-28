@@ -17,6 +17,7 @@
         9.5 Texto animado "HOME VERDE - BOLIVIA" (.hv-brand-sweep)
         9.6 Fondo animado de la página: estrellitas y estrellas fugaces (Fase 3)
         9.7 Carrusel principal: 5 botones-imagen con barritas (Fase 4)
+        9.8 Banner 2: imagen fija "QUIERO SER #TEAM"
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -1390,6 +1391,29 @@ body.is-intro {
 }
 
 
+/* ===== 9.8 Banner 2 · "QUIERO SER #TEAM" =====
+   Imagen estática y decorativa debajo del carrusel. A diferencia del carrusel (de borde a borde),
+   va centrada con márgenes iguales a izquierda y derecha. Sin fondo, borde ni sombra para que
+   el recorte transparente del PNG (las personas que sobresalen) se apoye directo sobre la página. */
+.hv-banner2 {
+  position: relative;
+  z-index: 1;                    /* por encima del fondo animado */
+  max-width: 1200px;             /* ancho máximo del contenido del sitio */
+  margin: 40px auto 48px;        /* separación del carrusel (arriba) y de la siguiente sección (abajo) */
+  padding-inline: 32px;          /* márgenes laterales simétricos */
+  background: transparent;
+}
+
+/* La imagen escala con su proporción original, sin recortes ni deformación */
+.hv-banner2__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+
 /* ---------- 10. Celular y tablet ---------- */
 
 /* Bienvenida en celular */
@@ -1565,6 +1589,14 @@ body.is-intro {
 
   .hv-carousel-dot.is-active {
     width: 38px;
+  }
+}
+
+/* Banner 2 · celular: menos separación y márgenes laterales más angostos */
+@media (max-width: 768px) {
+  .hv-banner2 {
+    margin: 24px auto 32px;
+    padding-inline: 14px;
   }
 }
 
