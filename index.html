@@ -9,6 +9,18 @@
 
   <!-- Estilos y animaciones del sitio -->
   <link rel="stylesheet" href="style.css">
+
+  <!-- Mapa de librerías 3D (Fase 6): indica de dónde se descarga Three.js r170.
+       No contiene lógica; app.js solo carga Three.js cuando la sección de categorías se acerca a la pantalla. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+
   <!-- Comportamiento (alternancia de color y botón "Empecemos"). defer: se ejecuta cuando el HTML ya está listo -->
   <script src="app.js" defer></script>
 </head>
@@ -452,6 +464,68 @@ h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"/>
             </li>
           </ul>
         </div>
+      </section>
+
+      <!-- =====================================================
+           FASE 6 · EXPLORA NUESTRAS CATEGORÍAS
+           Botones circulares con un objeto 3D animado dentro (app.js, sección 10, con Three.js).
+           Para agregar una categoría: copia un <li class="hv-cat-item"> completo y cambia
+           data-model (speaker, tv, fridge o washer) y el texto; la cuadrícula se acomoda sola.
+           Cada botón trae un ícono de respaldo que se ve mientras carga el 3D
+           o si el navegador no puede mostrarlo.
+           ===================================================== -->
+      <section class="hv-categories-section" aria-labelledby="hv-cat-title">
+        <h2 class="hv-cat-title" id="hv-cat-title">Explora nuestras categorías</h2>
+
+        <ul class="hv-cat-grid">
+          <!-- 1. Sonido y audio: parlante que rebota al ritmo de la música -->
+          <li class="hv-cat-item">
+            <button class="hv-cat-btn hv-touch" type="button">
+              <span class="hv-cat-circle" data-model="speaker">
+                <svg class="hv-cat-fallback" viewBox="0 0 64 64" aria-hidden="true">
+                  <rect x="16" y="8" width="32" height="48" rx="7"/><circle cx="32" cy="28" r="10"/><circle cx="32" cy="28" r="3"/><rect x="24" y="45" width="16" height="4" rx="2"/>
+                </svg>
+              </span>
+              <span class="hv-cat-label">Sonido y <strong>audio</strong></span>
+            </button>
+          </li>
+
+          <!-- 2. Televisores: televisor retro que se balancea y enciende su pantalla -->
+          <li class="hv-cat-item">
+            <button class="hv-cat-btn hv-touch" type="button">
+              <span class="hv-cat-circle" data-model="tv">
+                <svg class="hv-cat-fallback" viewBox="0 0 64 64" aria-hidden="true">
+                  <rect x="8" y="18" width="48" height="34" rx="7"/><rect x="13" y="23" width="30" height="24" rx="4"/><path d="M24 10l8 8 8-8"/><circle cx="50" cy="28" r="2.5"/><circle cx="50" cy="36" r="2.5"/>
+                </svg>
+              </span>
+              <span class="hv-cat-label"><strong>Televisores</strong></span>
+            </button>
+          </li>
+
+          <!-- 3. Línea blanca: refrigerador que salta y abre sus puertas -->
+          <li class="hv-cat-item">
+            <button class="hv-cat-btn hv-touch" type="button">
+              <span class="hv-cat-circle" data-model="fridge">
+                <svg class="hv-cat-fallback" viewBox="0 0 64 64" aria-hidden="true">
+                  <rect x="18" y="6" width="28" height="52" rx="5"/><path d="M18 24h28"/><path d="M40 13v6M40 30v10"/>
+                </svg>
+              </span>
+              <span class="hv-cat-label">Línea <strong>blanca</strong></span>
+            </button>
+          </li>
+
+          <!-- 4. Electrodomésticos: lavadora que vibra con el tambor girando -->
+          <li class="hv-cat-item">
+            <button class="hv-cat-btn hv-touch" type="button">
+              <span class="hv-cat-circle" data-model="washer">
+                <svg class="hv-cat-fallback" viewBox="0 0 64 64" aria-hidden="true">
+                  <rect x="12" y="8" width="40" height="48" rx="6"/><path d="M12 18h40"/><circle cx="32" cy="37" r="12"/><circle cx="32" cy="37" r="6"/><circle cx="42" cy="13" r="1.8"/>
+                </svg>
+              </span>
+              <span class="hv-cat-label"><strong>Electrodomésticos</strong></span>
+            </button>
+          </li>
+        </ul>
       </section>
     </main>
   </div>

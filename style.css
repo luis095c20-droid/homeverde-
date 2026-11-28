@@ -19,6 +19,7 @@
         9.7 Carrusel principal: 5 botones-imagen con barritas (Fase 4)
         9.8 Banner 2: imagen fija "QUIERO SER #TEAM"
         9.9 Contador de promociones: reloj y 4 tarjetas con borde neón (Fase 5)
+        9.10 Explora nuestras categorías: botones circulares con objetos 3D (Fase 6)
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -1711,6 +1712,160 @@ body.is-intro {
 }
 
 
+/* ===== 9.10 Explora nuestras categorías (Fase 6) =====
+   Botones circulares con un objeto 3D animado dentro (Three.js, app.js sección 10).
+   Sobre el fondo marfil con estrellitas; la cuadrícula acepta más categorías sin cambios. */
+
+/* Contenedor de la sección */
+.hv-categories-section {
+  position: relative;
+  z-index: 1;                          /* por encima del fondo animado: todo se puede pulsar */
+  overflow-x: hidden;                  /* nunca genera scroll horizontal */
+  padding: 52px 20px 64px;
+}
+
+/* Título centrado en verde profundo */
+.hv-cat-title {
+  margin: 0 0 34px;
+  text-align: center;
+  font: 800 clamp(22px, 2.4vw, 30px)/1.2 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.01em;
+  color: var(--hv-deep);
+}
+
+/* Cuadrícula: en computadora todas en una fila centrada; si se agregan más,
+   pasan solas a la fila siguiente con el mismo tamaño */
+.hv-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 210px));
+  justify-content: center;
+  gap: 36px clamp(24px, 4vw, 56px);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+/* Botón completo: círculo + nombre de la categoría */
+.hv-cat-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Círculo: blanco (pedido expreso del cliente; única excepción a la regla de cero blanco puro)
+   con sombra suave en 3D (referencia del cliente):
+   - Fuera: sombra difusa desplazada hacia abajo y a la derecha, como si el círculo flotara.
+   - Dentro: el borde inferior derecho se oscurece apenas y el superior izquierdo se aclara,
+     dando volumen. Sin contorno de color. En hover / toque se eleva y la sombra crece. */
+.hv-cat-circle {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 38% 32%,
+    #FFFFFF 0%,
+    #FFFFFF 50%,
+    #F4F4F4 82%,
+    #E9E9E9 100%);
+  box-shadow:
+    inset -6px -8px 14px rgba(0, 0, 0, 0.05),       /* sombra interna: borde inferior derecho */
+    7px 9px 16px rgba(40, 55, 70, 0.2),             /* sombra exterior principal */
+    2px 3px 5px rgba(40, 55, 70, 0.1);              /* sombra de contacto, más corta */
+  transition: transform 350ms var(--ease-out), box-shadow 350ms var(--ease-out);
+}
+
+/* Lienzo 3D: lo crea app.js y aparece con un fundido cuando la escena está lista */
+.hv-cat-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+}
+
+.hv-cat-circle.is-ready .hv-cat-canvas {
+  opacity: 1;
+}
+
+/* Ícono de respaldo: visible mientras carga el 3D o si el navegador no puede mostrarlo */
+.hv-cat-fallback {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46%;
+  height: 46%;
+  transform: translate(-50%, -50%);
+  fill: none;
+  stroke: var(--hv-deep);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 400ms ease;
+}
+
+.hv-cat-circle.is-ready .hv-cat-fallback {
+  opacity: 0;
+}
+
+/* Nombre de la categoría: mayúsculas con contraste de pesos (estilo Paris.cl) */
+.hv-cat-label {
+  font: 500 13px/1.3 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--hv-deep);
+}
+
+.hv-cat-label strong {
+  font-weight: 800;
+}
+
+/* Hover (mouse) y toque (celular): el círculo se eleva y su sombra crece.
+   app.js además aumenta la energía de la animación 3D. */
+@media (hover: hover) and (pointer: fine) {
+  .hv-cat-btn:hover .hv-cat-circle {
+    transform: translateY(-8px);
+    box-shadow:
+      inset -6px -8px 14px rgba(0, 0, 0, 0.05),
+      10px 16px 26px rgba(40, 55, 70, 0.24),
+      3px 5px 8px rgba(40, 55, 70, 0.1);
+  }
+}
+
+.hv-cat-btn.is-touched .hv-cat-circle {
+  transform: translateY(-8px);
+  box-shadow:
+    inset -6px -8px 14px rgba(0, 0, 0, 0.05),
+    10px 16px 26px rgba(40, 55, 70, 0.24),
+    3px 5px 8px rgba(40, 55, 70, 0.1);
+}
+
+.hv-cat-btn:active .hv-cat-circle {
+  transform: translateY(-4px) scale(0.98);
+}
+
+.hv-cat-btn:focus-visible {
+  outline: none;
+}
+
+.hv-cat-btn:focus-visible .hv-cat-circle {
+  outline: 3px solid var(--hv-deep);
+  outline-offset: 4px;
+}
+
+
 /* ---------- 10. Celular y tablet ---------- */
 
 /* Bienvenida en celular */
@@ -1946,6 +2101,26 @@ body.is-intro {
   }
 }
 
+/* Categorías · celular: cuadrícula de 2 × 2 centrada */
+@media (max-width: 640px) {
+  .hv-categories-section {
+    padding: 40px 16px 48px;
+  }
+
+  .hv-cat-title {
+    margin-bottom: 24px;
+  }
+
+  .hv-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 18px;
+  }
+
+  .hv-cat-label {
+    font-size: 12px;
+  }
+}
+
 /* Banner 2 · celular: menos separación y márgenes laterales más angostos */
 @media (max-width: 768px) {
   .hv-banner2 {
@@ -2072,6 +2247,13 @@ body.is-intro {
 
   .hv-countdown-card:hover,
   .hv-countdown-card.is-touched {
+    transform: none;
+  }
+
+  /* Categorías: sin elevación (app.js muestra los objetos 3D quietos) */
+  .hv-cat-btn:hover .hv-cat-circle,
+  .hv-cat-btn.is-touched .hv-cat-circle,
+  .hv-cat-btn:active .hv-cat-circle {
     transform: none;
   }
 
