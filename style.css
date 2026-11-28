@@ -1398,9 +1398,9 @@ body.is-intro {
 .hv-banner2 {
   position: relative;
   z-index: 1;                    /* por encima del fondo animado */
-  max-width: 1200px;             /* ancho máximo del contenido del sitio */
+  max-width: 1504px;             /* ancho máximo: imagen de hasta ~1376 px, proporción similar a Dismac */
   margin: 40px auto 48px;        /* separación del carrusel (arriba) y de la siguiente sección (abajo) */
-  padding-inline: 32px;          /* márgenes laterales simétricos */
+  padding-inline: clamp(32px, 5vw, 64px); /* márgenes laterales simétricos que crecen con la pantalla */
   background: transparent;
 }
 
