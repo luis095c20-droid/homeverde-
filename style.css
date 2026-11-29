@@ -1912,26 +1912,27 @@ body.is-intro {
   background: var(--hv-primary-dark) url("assets/banner3/banner3_fondopc.jpg") center / cover no-repeat;
 }
 
-/* Escenario: alto proporcional al ancho de la pantalla; las 3 piezas se ubican dentro */
+/* Escenario: alto proporcional al ancho de la pantalla (más alto para darle espacio al video) */
 .hv-banner3-stage {
   position: relative;
-  max-width: 1600px;
-  height: clamp(300px, 30vw, 520px);
+  height: clamp(340px, 36vw, 620px);
   margin: 0 auto;
 }
 
-/* Video central: centrado vertical y horizontalmente. Esquinas redondeadas y una sombra
-   suave lo integran con el fondo sin bordes duros ni recortar su contenido */
+/* Video central (estilo Liverpool): ocupa TODO el alto del banner, sin recuadro ni esquinas
+   redondeadas, y se ve completo; solo sus costados se cortan contra el fondo.
+   Un degradado muy corto en los bordes laterales evita un corte brusco. */
 .hv-banner3-video-wrap {
   position: absolute;
   left: 50%;
-  top: 50%;
-  height: 86%;
-  aspect-ratio: 848 / 478;             /* proporción real de banner3_video.mp4 */
-  transform: translate(-50%, -50%);
+  top: 0;
+  height: 100%;
+  aspect-ratio: 848 / 478;             /* proporción real de banner3_video.mp4: no se recorta arriba ni abajo */
+  max-width: 100%;
+  transform: translateX(-50%);
   overflow: hidden;
-  border-radius: 18px;
-  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7);
+  -webkit-mask: linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+  mask: linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
 }
 
 .hv-banner3-video {
@@ -1964,9 +1965,11 @@ body.is-intro {
   -webkit-user-drag: none;
 }
 
-/* Izquierdo: "50% OFF" (557 × 350) — derecho: tarjeta "4 LÍNEAS" (553 × 553) */
-.hv-banner3-btn--left  { left: 2%;  width: 22%; }
-.hv-banner3-btn--right { right: 3%; width: 20%; }
+/* Izquierdo: "50% OFF" (557 × 350), pegado a la izquierda y algo más arriba.
+   Derecho: tarjeta "4 LÍNEAS" (553 × 553), pegado a la derecha y algo más abajo.
+   Pueden sobreponerse a los costados del video (están por delante). */
+.hv-banner3-btn--left  { left: 0.5%; top: 40%; width: 22%; }
+.hv-banner3-btn--right { right: 1%;  top: 62%; width: 19%; }
 
 /* Micro-interacción: se eleva, se acerca un poco y gana una sombra natural */
 @media (hover: hover) and (pointer: fine) {
@@ -2254,17 +2257,21 @@ body.is-intro {
     grid-template-columns: 1fr 1fr;
     align-items: center;
     gap: 8px 12px;
-    padding: 20px 16px 22px;
+    padding: 0 16px 22px;
   }
 
   .hv-banner3-video-wrap {
     position: relative;
     left: auto;
     top: auto;
-    grid-column: 1 / -1;               /* el video ocupa toda la fila superior */
-    width: 100%;
+    grid-column: 1 / -1;               /* el video ocupa toda la fila superior, completo y de borde a borde */
+    width: auto;
+    max-width: none;
+    margin: 0 -16px;
     height: auto;
     transform: none;
+    -webkit-mask: none;
+    mask: none;
   }
 
   .hv-banner3-btn,
