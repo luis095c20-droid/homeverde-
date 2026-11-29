@@ -813,7 +813,8 @@
 
     // --- Ayudantes de modelado: piezas redondeadas y materiales plásticos brillantes ---
     const mat = (color, extra = {}) =>
-      new THREE.MeshPhysicalMaterial({ color, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25, ...extra });
+      // Plástico mate-satinado: pocos reflejos para que el color se vea sólido, estilo caricatura
+      new THREE.MeshPhysicalMaterial({ color, roughness: 0.6, clearcoat: 0.12, clearcoatRoughness: 0.5, ...extra });
     const rbox = (w, h, d, r, material) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), material);
     const sphere = (r, material) => new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), material);
     const at = (mesh, x, y, z) => { mesh.position.set(x, y, z); return mesh; };
@@ -897,7 +898,7 @@
         body.add(rbox(1.45, 1.02, 0.72, 0.2, mat("#4B66FA")));                                  // cuerpo azul rey
         body.add(at(rbox(0.98, 0.8, 0.1, 0.12, mat("#3A53E2")), -0.16, 0, 0.33));               // marco azul
         const screenOn = new THREE.Color("#FFC233");                                            // pantalla amarilla
-        const screenOff = new THREE.Color("#5A4310");
+        const screenOff = new THREE.Color("#B07A0E");                                         // apagada: ámbar (no café)
         const screenMat = mat("#FFC233", { emissive: "#FFB000", emissiveIntensity: 0.45, roughness: 0.15, clearcoat: 1 });
         body.add(at(rbox(0.86, 0.68, 0.08, 0.1, screenMat), -0.16, 0, 0.36));
         body.add(at(sphere(0.1, mat("#6B3FA0")), 0.52, 0.16, 0.34));                            // perilla morada
@@ -1064,19 +1065,19 @@
 
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.92;  // un poco más bajo para que los colores se vean intensos
+      // Sin filtro cinematográfico: los colores se muestran tal cual, sólidos e intensos
+      renderer.toneMapping = THREE.NoToneMapping;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       const scene = new THREE.Scene();
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environmentIntensity = 0.5;     // menos luz ambiental: colores más saturados
+      scene.environmentIntensity = 0.18;    // reflejos del entorno muy suaves (no blanquean el color)
       pmrem.dispose();
 
-      const sun = new THREE.DirectionalLight("#FFF6E0", 1.4);
+      const sun = new THREE.DirectionalLight("#FFF8EC", 1.1);   // luz principal (da forma y volumen)
       sun.position.set(2, 3, 4);
-      scene.add(sun, new THREE.HemisphereLight("#F4F2E9", "#7F9AB3", 0.3)); // rebote de luz celeste-gris
+      scene.add(sun, new THREE.HemisphereLight("#F4F2E9", "#8FA3B8", 1.0)); // luz de relleno pareja: color sólido sin zonas lavadas
 
       const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
       camera.position.set(0, 0.15, 4.35);
