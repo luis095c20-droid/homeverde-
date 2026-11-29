@@ -781,6 +781,8 @@
   /* ---------- 10. Explora nuestras categorías (Fase 6): objetos 3D animados ----------
      Cada círculo con data-model recibe una pequeña escena de Three.js (r170, cargado desde el
      importmap de index.html) con un objeto 3D estilo caricatura:
+       Colores tomados de las referencias del cliente (parlante negro/mostaza, TV azul/amarillo,
+       refrigerador blanco azulado con acentos azules, lavadora turquesa).
        speaker → parlante que rebota al ritmo, con el cono latiendo y ondas de música
        tv      → televisor retro que se balancea mientras su pantalla se enciende y apaga
        fridge  → refrigerador que da saltitos mientras abre y cierra sus puertas
@@ -839,24 +841,25 @@
         body.rotation.y = -0.35;
         root.add(body);
 
-        body.add(rbox(1.0, 1.35, 0.8, 0.16, mat("#3B3F45", { roughness: 0.45 })));
+        body.add(rbox(1.0, 1.35, 0.8, 0.16, mat("#1E1918", { roughness: 0.4 })));        // cuerpo negro
+        body.add(at(rbox(0.94, 1.29, 0.06, 0.14, mat("#F1A304", { roughness: 0.3 })), 0, 0, 0.39)); // frente mostaza
         const cone = new THREE.Group();
-        cone.position.set(0, 0.14, 0.41);
-        cone.add(new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.065, 16, 48), mat("#D8DBD4")));
+        cone.position.set(0, 0.14, 0.44);
+        cone.add(new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.065, 16, 48), mat("#221B1A")));   // aro negro
         const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.06, 0.14, 40, 1, true),
-          mat("#BFC3BC", { side: THREE.DoubleSide }));
+          mat("#E2DDD7", { side: THREE.DoubleSide }));                                           // cono claro
         dish.rotation.x = Math.PI / 2;
         dish.position.z = -0.05;
         cone.add(dish);
-        cone.add(at(sphere(0.085, mat("#E6E8E2")), 0, 0, -0.01));
+        cone.add(at(sphere(0.085, mat("#3B322B")), 0, 0, -0.01));                                 // domo oscuro
         body.add(cone);
-        body.add(at(rbox(0.46, 0.1, 0.06, 0.04, mat("#1B1D20")), 0, -0.43, 0.41));
+        body.add(at(rbox(0.46, 0.1, 0.06, 0.04, mat("#B7761E")), 0, -0.43, 0.43));
 
         // Ondas de música que salen del cono
         const waves = [0, 1].map(() => {
           const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.014, 8, 48),
             new THREE.MeshBasicMaterial({ color: "#0C8F55", transparent: true, opacity: 0, depthWrite: false }));
-          ring.position.set(0, 0.14, 0.5);
+          ring.position.set(0, 0.14, 0.53);
           body.add(ring);
           return ring;
         });
@@ -891,27 +894,29 @@
         body.rotation.y = -0.28;
         root.add(body);
 
-        body.add(rbox(1.45, 1.02, 0.72, 0.2, mat("#4E4C86")));
-        body.add(at(rbox(0.98, 0.8, 0.1, 0.12, mat("#2F2E55")), -0.16, 0, 0.33));
-        const screenOn = new THREE.Color("#22C7DE");
-        const screenOff = new THREE.Color("#173640");
-        const screenMat = mat("#22C7DE", { emissive: "#14B4CF", emissiveIntensity: 0.55, roughness: 0.15, clearcoat: 1 });
+        body.add(rbox(1.45, 1.02, 0.72, 0.2, mat("#4B66FA")));                                  // cuerpo azul rey
+        body.add(at(rbox(0.98, 0.8, 0.1, 0.12, mat("#3A53E2")), -0.16, 0, 0.33));               // marco azul
+        const screenOn = new THREE.Color("#FFC233");                                            // pantalla amarilla
+        const screenOff = new THREE.Color("#5A4310");
+        const screenMat = mat("#FFC233", { emissive: "#FFB000", emissiveIntensity: 0.45, roughness: 0.15, clearcoat: 1 });
         body.add(at(rbox(0.86, 0.68, 0.08, 0.1, screenMat), -0.16, 0, 0.36));
-        body.add(at(sphere(0.1, mat("#FF4D5A")), 0.52, 0.2, 0.34));
-        body.add(at(sphere(0.085, mat("#3FD7E6")), 0.52, -0.02, 0.34));
-        body.add(at(rbox(0.15, 0.26, 0.06, 0.04, mat("#F4EBD0")), 0.52, -0.28, 0.35));
+        body.add(at(sphere(0.1, mat("#6B3FA0")), 0.52, 0.16, 0.34));                            // perilla morada
+        body.add(at(sphere(0.09, mat("#8FE3F5")), 0.52, -0.12, 0.34));                          // perilla celeste
 
         // Antenitas con puntas
         [-1, 1].forEach((side) => {
           const angle = -side * 0.5;
-          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.55, 10), mat("#2F2E55"));
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 12), mat("#3A53E2"));
           rod.rotation.z = angle;
           rod.position.set(-Math.sin(angle) * 0.275, 0.51 + Math.cos(angle) * 0.275, 0);
           body.add(rod);
-          body.add(at(sphere(0.045, mat("#F4EBD0")), -Math.sin(angle) * 0.55, 0.51 + Math.cos(angle) * 0.55, 0));
+          body.add(at(sphere(0.05, mat("#4B66FA")), -Math.sin(angle) * 0.55, 0.51 + Math.cos(angle) * 0.55, 0));
         });
+        // Cúpula amarilla en la base de las antenas
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat("#FFC233"));
+        body.add(at(dome, 0, 0.5, 0));
         // Patitas
-        [-0.45, 0.45].forEach((x) => body.add(at(rbox(0.18, 0.1, 0.3, 0.04, mat("#3A3970")), x, -0.55, 0)));
+        [-0.45, 0.45].forEach((x) => body.add(at(rbox(0.18, 0.1, 0.3, 0.04, mat("#3A53E2")), x, -0.55, 0)));
 
         let level = 1; // brillo actual de la pantalla (0 apagada, 1 encendida)
         return {
@@ -929,7 +934,7 @@
             if (e === 0) target = 1; // movimiento reducido: pantalla encendida y quieta
             level += (target - level) * (1 - Math.pow(0.82, Math.max(dt, 0.0001) * 60));
             screenMat.color.copy(screenOff).lerp(screenOn, level);
-            screenMat.emissiveIntensity = level * 0.6;
+            screenMat.emissiveIntensity = level * 0.5;
             return root.position.y;
           },
         };
@@ -943,16 +948,19 @@
         body.rotation.y = -0.38;
         root.add(body);
 
-        body.add(rbox(0.88, 1.5, 0.74, 0.14, mat("#1E8FE0")));
-        // Interior iluminado y algunos alimentos (se ven al abrir)
-        body.add(at(rbox(0.76, 1.36, 0.04, 0.03, mat("#F4F2E9", { emissive: "#F4F2E9", emissiveIntensity: 0.35 })), 0, -0.02, 0.36));
-        body.add(at(sphere(0.07, mat("#FF7043")), -0.18, 0.42, 0.4));
-        body.add(at(sphere(0.06, mat("#8BC34A")), 0.12, 0.4, 0.4));
-        body.add(at(rbox(0.14, 0.22, 0.08, 0.03, mat("#FFE082")), -0.12, -0.2, 0.4));
-        body.add(at(sphere(0.07, mat("#EF5350")), 0.15, -0.45, 0.4));
+        // Cuerpo y puertas blanco azulado con un brillo propio suave, para que no se vean grises
+        const fridgeWhite = { emissive: "#DCE6F7", emissiveIntensity: 0.28 };
+        body.add(rbox(0.88, 1.5, 0.74, 0.14, mat("#E4ECF9", fridgeWhite)));                    // cuerpo blanco azulado
+        // Interior iluminado y alimentos de colores (se ven al abrir)
+        body.add(at(rbox(0.76, 1.36, 0.04, 0.03, mat("#C2D2EF", { emissive: "#E6EDF9", emissiveIntensity: 0.3 })), 0, -0.02, 0.36));
+        body.add(at(rbox(0.12, 0.16, 0.08, 0.03, mat("#8BC34A")), -0.18, 0.4, 0.4));          // frasco verde
+        body.add(at(rbox(0.12, 0.04, 0.08, 0.02, mat("#2B96F5")), -0.18, 0.5, 0.4));          // su tapa azul
+        body.add(at(rbox(0.1, 0.2, 0.08, 0.03, mat("#F4F2E9")), 0.12, 0.42, 0.4));            // leche
+        body.add(at(rbox(0.14, 0.18, 0.08, 0.03, mat("#F08A24")), -0.12, -0.22, 0.4));        // frasco naranja
+        body.add(at(sphere(0.08, mat("#7CC242")), 0.15, -0.45, 0.4));                         // arvejas
 
-        const doorMat = mat("#2B9BEA");
-        const handleMat = mat("#1468B8");
+        const doorMat = mat("#EAF0FA", fridgeWhite);
+        const handleMat = mat("#2B96F5");
         const makeDoor = (y, h, handleY) => {
           const pivot = new THREE.Group();            // bisagra en el borde izquierdo
           pivot.position.set(-0.44, y, 0.415);
@@ -962,6 +970,13 @@
           return pivot;
         };
         const topDoor = makeDoor(0.48, 0.52, -0.08);
+        // Copo de nieve azul en la puerta superior (tres barras cruzadas)
+        const snowMat = mat("#2B96F5");
+        [0, Math.PI / 3, -Math.PI / 3].forEach((rz) => {
+          const bar = rbox(0.24, 0.035, 0.02, 0.012, snowMat);
+          bar.rotation.z = rz;
+          topDoor.add(at(bar, 0.4, 0.04, 0.05));
+        });
         const bottomDoor = makeDoor(-0.27, 0.92, 0.25);
 
         return {
@@ -989,19 +1004,20 @@
         body.rotation.y = -0.3;
         root.add(body);
 
-        body.add(rbox(1.1, 1.25, 0.86, 0.15, mat("#CFE2EE")));   // celeste marfil (sin blanco puro)
-        body.add(at(rbox(1.12, 0.28, 0.88, 0.12, mat("#7EC3EC")), 0, 0.5, 0));
-        body.add(at(rbox(0.32, 0.12, 0.04, 0.04, mat("#F4F2E9")), -0.3, 0.5, 0.45));
-        const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.06, 24), mat("#FFB74D"));
+        body.add(rbox(1.1, 1.25, 0.86, 0.15, mat("#3EC7CF")));                                // cuerpo turquesa
+        body.add(at(rbox(1.12, 0.28, 0.88, 0.12, mat("#52DADF")), 0, 0.5, 0));                  // panel turquesa claro
+        body.add(at(rbox(0.32, 0.12, 0.04, 0.04, mat("#F5C518")), -0.3, 0.5, 0.45));            // cajón amarillo
+        const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.06, 24), mat("#F57C00")); // perilla naranja
         knob.rotation.x = Math.PI / 2;
         body.add(at(knob, 0.06, 0.5, 0.45));
-        ["#FFD54F", "#81C784", "#EF5350"].forEach((c, i) => body.add(at(sphere(0.035, mat(c)), 0.22 + i * 0.1, 0.5, 0.45)));
-        body.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.07, 20, 48), mat("#7FC1EA")), 0, -0.1, 0.44));
+        [0.25, 0.35].forEach((x) => body.add(at(rbox(0.06, 0.06, 0.03, 0.015, mat("#F5C518")), x, 0.5, 0.45))); // botones amarillos
+        body.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.07, 20, 48),
+          mat("#A9B1B6", { metalness: 0.55, roughness: 0.3 })), 0, -0.1, 0.44));                // aro gris metálico
 
         // Tambor con ropa de colores y burbujas (gira)
         const drum = new THREE.Group();
         drum.position.set(0, -0.1, 0.4);
-        const back = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.02, 40), mat("#4FA6DC"));
+        const back = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.02, 40), mat("#4A5056"));
         back.rotation.x = Math.PI / 2;
         drum.add(back);
         ["#F48FB1", "#FFE082", "#A5D6A7"].forEach((c, i) => {
@@ -1015,7 +1031,7 @@
 
         // Vidrio de la compuerta
         const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.02, 40),
-          mat("#CDEBFA", { transparent: true, opacity: 0.35, roughness: 0.05, clearcoat: 1, depthWrite: false }));
+          mat("#7B6E5E", { transparent: true, opacity: 0.3, roughness: 0.05, clearcoat: 1, depthWrite: false }));
         glass.rotation.x = Math.PI / 2;
         body.add(at(glass, 0, -0.1, 0.47));
 
@@ -1049,18 +1065,18 @@
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = 0.92;  // un poco más bajo para que los colores se vean intensos
       renderer.outputColorSpace = THREE.SRGBColorSpace;
 
       const scene = new THREE.Scene();
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environmentIntensity = 0.8;
+      scene.environmentIntensity = 0.5;     // menos luz ambiental: colores más saturados
       pmrem.dispose();
 
       const sun = new THREE.DirectionalLight("#FFF6E0", 1.4);
       sun.position.set(2, 3, 4);
-      scene.add(sun, new THREE.HemisphereLight("#F4F2E9", "#7F9AB3", 0.5)); // rebote de luz celeste-gris
+      scene.add(sun, new THREE.HemisphereLight("#F4F2E9", "#7F9AB3", 0.3)); // rebote de luz celeste-gris
 
       const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
       camera.position.set(0, 0.15, 4.35);
