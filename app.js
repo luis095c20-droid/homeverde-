@@ -154,6 +154,8 @@
       intro.hidden = true;
       document.body.classList.remove("is-intro");
       setPhase("cream");
+      // Barra del navegador del celular en verde bosque, igual que el panel superior
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#053824");
       header.focus({ preventScroll: true }); // lleva el foco al panel para lectores de pantalla y teclado
     }, LEAVE_TOTAL);
   }, { once: true });
