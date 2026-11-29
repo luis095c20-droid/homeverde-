@@ -1920,8 +1920,7 @@ body.is-intro {
 }
 
 /* Video central (estilo Liverpool): ocupa TODO el alto del banner, sin recuadro ni esquinas
-   redondeadas, y se ve completo; solo sus costados se cortan contra el fondo.
-   Un degradado muy corto en los bordes laterales evita un corte brusco. */
+   redondeadas, y se ve completo; sus costados terminan en un corte recto contra el fondo. */
 .hv-banner3-video-wrap {
   position: absolute;
   left: 50%;
@@ -1931,8 +1930,6 @@ body.is-intro {
   max-width: 100%;
   transform: translateX(-50%);
   overflow: hidden;
-  -webkit-mask: linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
-  mask: linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
 }
 
 .hv-banner3-video {
@@ -2270,8 +2267,6 @@ body.is-intro {
     margin: 0 -16px;
     height: auto;
     transform: none;
-    -webkit-mask: none;
-    mask: none;
   }
 
   .hv-banner3-btn,
