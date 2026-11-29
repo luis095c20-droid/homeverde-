@@ -10,6 +10,7 @@
    8. Carrusel principal (Fase 4): rotación, bucle, barritas y deslizamiento táctil
    9. Contador de promociones (Fase 5): cuenta regresiva y carrusel de 4 tarjetas
   10. Explora nuestras categorías (Fase 6): objetos 3D animados con Three.js
+  11. Banner 3 con video (Fase 7): reproducción en bucle y pausa fuera de pantalla
    ============================================================= */
 
 (() => {
@@ -1176,5 +1177,42 @@
     scenes.forEach((s) => visibility.observe(s.circle));
 
     document.addEventListener("visibilitychange", startLoop);
+  }
+
+
+  /* ---------- 11. Banner 3 con video (Fase 7) ----------
+     - Asegura la reproducción automática: si el navegador bloquea video.play(),
+       la promesa rechazada se ignora en silencio (el video queda en su primer cuadro).
+     - Pausa el video cuando el banner sale de la pantalla y lo reanuda al volver
+       (ahorra batería en celular). También se pausa con la pestaña oculta.
+     - Con "reducir movimiento" activado, el video no se reproduce. */
+  const banner3 = home.querySelector(".hv-banner3-section");
+  const banner3Video = banner3 ? banner3.querySelector(".hv-banner3-video") : null;
+
+  if (banner3 && banner3Video) {
+    banner3Video.muted = true; // requisito de los navegadores para reproducir solo
+
+    const tryPlay = () => {
+      if (reduceMotion || document.hidden) return;
+      const promise = banner3Video.play();
+      if (promise) promise.catch(() => {});
+    };
+
+    if (reduceMotion) {
+      banner3Video.removeAttribute("autoplay");
+      banner3Video.pause();
+    }
+
+    let banner3Visible = false;
+    new IntersectionObserver(([entry]) => {
+      banner3Visible = entry.isIntersecting;
+      if (banner3Visible) tryPlay();
+      else banner3Video.pause();
+    }, { threshold: 0.2 }).observe(banner3);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) banner3Video.pause();
+      else if (banner3Visible) tryPlay();
+    });
   }
 })();

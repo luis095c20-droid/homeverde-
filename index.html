@@ -528,6 +528,38 @@ h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"/>
           </li>
         </ul>
       </section>
+
+      <!-- =====================================================
+           FASE 7 · BANNER 3 CON VIDEO (de borde a borde)
+           Capas: fondo (en style.css) → video central en bucle → dos botones-imagen a los lados.
+           Plantilla actualizable: para una nueva campaña basta con reemplazar estos archivos
+           en assets/banner3/ manteniendo sus nombres:
+             banner3_fondopc.jpg / banner3_fondomovil.jpg → fondo (PC / celular)
+             banner3_video.mp4                            → video central
+             banner3_izquierda.png / banner3_derecha.png  → botones-imagen laterales
+           app.js (sección 11) asegura la reproducción y pausa el video fuera de pantalla.
+           ===================================================== -->
+      <section class="hv-banner3-section" aria-label="Promoción destacada en video">
+        <div class="hv-banner3-stage">
+
+          <!-- Video promocional central: bucle continuo, sin sonido ni controles -->
+          <div class="hv-banner3-video-wrap">
+            <video class="hv-banner3-video" src="assets/banner3/banner3_video.mp4"
+                   autoplay loop muted playsinline preload="metadata" disablepictureinpicture
+                   aria-label="Video promocional"></video>
+          </div>
+
+          <!-- Botón-imagen izquierdo (por ahora sin navegación) -->
+          <button class="hv-banner3-btn hv-banner3-btn--left hv-touch" type="button">
+            <img src="assets/banner3/banner3_izquierda.png" alt="Promoción: 50% OFF" decoding="async" loading="lazy">
+          </button>
+
+          <!-- Botón-imagen derecho (por ahora sin navegación) -->
+          <button class="hv-banner3-btn hv-banner3-btn--right hv-touch" type="button">
+            <img src="assets/banner3/banner3_derecha.png" alt="Promoción: 4 líneas por $25" decoding="async" loading="lazy">
+          </button>
+        </div>
+      </section>
     </main>
   </div>
 

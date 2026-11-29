@@ -20,6 +20,7 @@
         9.8 Banner 2: imagen fija "QUIERO SER #TEAM"
         9.9 Contador de promociones: reloj y 4 tarjetas con borde neón (Fase 5)
         9.10 Explora nuestras categorías: botones circulares con objetos 3D (Fase 6)
+        9.11 Banner 3 con video central y botones-imagen (Fase 7)
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -1896,6 +1897,97 @@ body.is-intro {
 }
 
 
+/* ===== 9.11 Banner 3 con video (Fase 7) =====
+   Inspirado en el banner de video de Liverpool.com.mx: fondo de borde a borde,
+   video promocional centrado en bucle y dos botones-imagen sobrepuestos a los lados.
+   Sin los botones pequeños inferiores de la referencia. */
+
+/* Contenedor de ancho completo con el fondo de la campaña (computadora).
+   Color de respaldo verde bosque mientras carga la imagen (nunca blanco puro). */
+.hv-banner3-section {
+  position: relative;
+  z-index: 1;                          /* por encima del fondo animado de estrellas */
+  width: 100%;
+  overflow-x: hidden;                  /* nunca genera scroll horizontal */
+  background: var(--hv-primary-dark) url("assets/banner3/banner3_fondopc.jpg") center / cover no-repeat;
+}
+
+/* Escenario: alto proporcional al ancho de la pantalla; las 3 piezas se ubican dentro */
+.hv-banner3-stage {
+  position: relative;
+  max-width: 1600px;
+  height: clamp(300px, 30vw, 520px);
+  margin: 0 auto;
+}
+
+/* Video central: centrado vertical y horizontalmente. Esquinas redondeadas y una sombra
+   suave lo integran con el fondo sin bordes duros ni recortar su contenido */
+.hv-banner3-video-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 86%;
+  aspect-ratio: 848 / 478;             /* proporción real de banner3_video.mp4 */
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7);
+}
+
+.hv-banner3-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;                /* decorativo: no se pausa ni abre controles al tocar */
+}
+
+/* Botones-imagen: fondo transparente, respetan la silueta del PNG */
+.hv-banner3-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 2;                          /* siempre por delante del video */
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transform: translateY(-50%);
+  transition: transform 300ms var(--ease-out), filter 300ms var(--ease-out);
+}
+
+.hv-banner3-btn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Izquierdo: "50% OFF" (557 × 350) — derecho: tarjeta "4 LÍNEAS" (553 × 553) */
+.hv-banner3-btn--left  { left: 2%;  width: 22%; }
+.hv-banner3-btn--right { right: 3%; width: 20%; }
+
+/* Micro-interacción: se eleva, se acerca un poco y gana una sombra natural */
+@media (hover: hover) and (pointer: fine) {
+  .hv-banner3-btn:hover {
+    transform: translateY(calc(-50% - 4px)) scale(1.03);
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+  }
+}
+
+.hv-banner3-btn.is-touched {
+  transform: translateY(calc(-50% - 4px)) scale(1.03);
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+}
+
+.hv-banner3-btn:focus-visible {
+  outline: 3px solid var(--hv-cta-mint);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+
 /* ---------- 10. Celular y tablet ---------- */
 
 /* Bienvenida en celular */
@@ -2149,6 +2241,48 @@ body.is-intro {
   }
 }
 
+/* Banner 3 · celular (768 px o menos): fondo móvil, video arriba a buen tamaño
+   y los dos botones-imagen debajo en dos columnas (sin tapar el video ni recortarse) */
+@media (max-width: 768px) {
+  .hv-banner3-section {
+    background-image: url("assets/banner3/banner3_fondomovil.jpg");
+  }
+
+  .hv-banner3-stage {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 20px 16px 22px;
+  }
+
+  .hv-banner3-video-wrap {
+    position: relative;
+    left: auto;
+    top: auto;
+    grid-column: 1 / -1;               /* el video ocupa toda la fila superior */
+    width: 100%;
+    height: auto;
+    transform: none;
+  }
+
+  .hv-banner3-btn,
+  .hv-banner3-btn--left,
+  .hv-banner3-btn--right {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    transform: none;
+  }
+
+  .hv-banner3-btn.is-touched {
+    transform: translateY(-4px) scale(1.03);
+  }
+}
+
 /* Banner 2 · celular: menos separación y márgenes laterales más angostos */
 @media (max-width: 768px) {
   .hv-banner2 {
@@ -2283,6 +2417,12 @@ body.is-intro {
   .hv-cat-btn.is-touched .hv-cat-circle,
   .hv-cat-btn:active .hv-cat-circle {
     transform: none;
+  }
+
+  /* Banner 3: botones sin elevación (app.js deja el video pausado) */
+  .hv-banner3-btn:hover,
+  .hv-banner3-btn.is-touched {
+    filter: none;
   }
 
   /* Fondo: estrellitas fijas (sin parpadeo) y sin estrellas fugaces */
