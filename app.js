@@ -1732,8 +1732,7 @@
     { id: "rca",     nombre: "RCA",     logo: "assets/logo_marcas/rca.png" },
     { id: "tcl",     nombre: "TCL",     logo: "assets/logo_marcas/tcl.png" },
     { id: "xiaomi",  nombre: "Xiaomi",  logo: "assets/logo_marcas/xiaomi.png" },
-    // Novena marca lista para activar (el archivo pngwing.com.png es el logo de Samsung):
-    // { id: "samsung", nombre: "Samsung", logo: "assets/logo_marcas/pngwing.com.png" },
+    { id: "samsung", nombre: "Samsung", logo: "assets/logo_marcas/samsung.png" },
   ];
 
   /* --- B) Dibujo de la sección ---

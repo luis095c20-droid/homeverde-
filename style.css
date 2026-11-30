@@ -3055,13 +3055,15 @@ body.is-intro {
    app.js (sección 12) crea una tarjeta-botón por cada marca del arreglo MARCAS.
    Todas las clases usan el prefijo .marcas-sec__* o .marca-card para no chocar
    con los Diseños A y B. La cuadrícula acomoda sola cualquier marca nueva:
-   4 por fila en PC y 2 por fila en celular (ver sección 10). */
+   4 por fila en PC y 2 por fila en celular (ver sección 10); si la última fila
+   queda incompleta (por ejemplo, 9 marcas), sus tarjetas se centran. */
 
 /* Sección y ajustes editables (el fondo es el mismo de la página: sin color propio) */
 .marcas-sec {
   --marcas-cols: 4;                    /* tarjetas por fila (2 en celular) */
   --marca-card-w: 200px;               /* ancho máximo de cada tarjeta */
-  --marcas-gap: 32px 36px;             /* separación vertical y horizontal */
+  --marcas-gap-y: 32px;                /* separación vertical entre filas */
+  --marcas-gap-x: 36px;                /* separación horizontal entre tarjetas */
   position: relative;                  /* por encima del fondo de estrellas, como .cat-tpl-host */
   z-index: 1;
   padding: 24px 20px 72px;
@@ -3088,16 +3090,27 @@ body.is-intro {
   font-weight: 800;
 }
 
-/* Cuadrícula centrada: columnas de ancho fijo máximo, nunca más anchas que la pantalla */
+/* Cuadrícula centrada en filas que se envuelven (flex en lugar de grid para
+   que una última fila incompleta quede centrada y no pegada a la izquierda) */
 .marcas-sec__grid {
-  display: grid;
-  grid-template-columns: repeat(var(--marcas-cols), minmax(0, var(--marca-card-w)));
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: var(--marcas-gap);
+  gap: var(--marcas-gap-y) var(--marcas-gap-x);
   width: 100%;
+  /* Tope: exactamente --marcas-cols tarjetas por fila, nunca una más */
+  max-width: calc(var(--marcas-cols) * var(--marca-card-w) + (var(--marcas-cols) - 1) * var(--marcas-gap-x));
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Ancho de cada tarjeta: el que cabe con --marcas-cols por fila, sin pasar de --marca-card-w */
+.marcas-sec__grid > li {
+  flex: 0 0 min(
+    var(--marca-card-w),
+    (100% - (var(--marcas-cols) - 1) * var(--marcas-gap-x)) / var(--marcas-cols)
+  );
 }
 
 /* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/horrible-rabbit-39 */
@@ -3737,7 +3750,8 @@ body.is-intro {
 /* Marcas · tablet (≤ 900 px): 4 por fila todavía, con menos separación */
 @media (max-width: 900px) {
   .marcas-sec {
-    --marcas-gap: 24px 20px;
+    --marcas-gap-y: 24px;
+    --marcas-gap-x: 20px;
   }
 
   .marca-card {
@@ -3754,7 +3768,8 @@ body.is-intro {
   .marcas-sec {
     --marcas-cols: 2;
     --marca-card-w: 170px;
-    --marcas-gap: 20px 18px;
+    --marcas-gap-y: 20px;
+    --marcas-gap-x: 18px;
     padding: 16px 14px 48px;
   }
 
