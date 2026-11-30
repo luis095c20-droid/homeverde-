@@ -2351,8 +2351,9 @@ body.is-intro {
   opacity: 0.95;
 }
 
-/* Botón de favoritos (solo visual por ahora) */
-.cat-tpl-a__fav {
+/* Botón de favoritos (solo visual por ahora). El Diseño B (.cat-tpl-b__fav) usa el mismo. */
+.cat-tpl-a__fav,
+.cat-tpl-b__fav {
   position: absolute;
   z-index: 2;
   top: 10px;
@@ -2371,7 +2372,8 @@ body.is-intro {
   -webkit-tap-highlight-color: transparent;
 }
 
-.cat-tpl-a__fav svg {
+.cat-tpl-a__fav svg,
+.cat-tpl-b__fav svg {
   width: 18px;
   height: 18px;
   fill: none;
@@ -2492,13 +2494,15 @@ body.is-intro {
     transform: scale(1.05);
   }
 
-  .cat-tpl-a__fav:hover {
+  .cat-tpl-a__fav:hover,
+  .cat-tpl-b__fav:hover {
     background: rgba(255, 255, 255, 0.18);
     color: #FF6B7D;
     transform: scale(1.08);
   }
 
-  .cat-tpl-a__fav:hover svg {
+  .cat-tpl-a__fav:hover svg,
+  .cat-tpl-b__fav:hover svg {
     fill: currentColor;
   }
 
@@ -2510,11 +2514,13 @@ body.is-intro {
   }
 }
 
-.cat-tpl-a__fav.is-touched {
+.cat-tpl-a__fav.is-touched,
+.cat-tpl-b__fav.is-touched {
   color: #FF6B7D;
 }
 
-.cat-tpl-a__fav.is-touched svg {
+.cat-tpl-a__fav.is-touched svg,
+.cat-tpl-b__fav.is-touched svg {
   fill: currentColor;
 }
 
@@ -2524,6 +2530,7 @@ body.is-intro {
 }
 
 .cat-tpl-a__fav:focus-visible,
+.cat-tpl-b__fav:focus-visible,
 .cat-tpl-a__cart:focus-visible,
 .cat-tpl-b__cart:focus-visible {
   outline: 2px solid var(--hv-accent-gold);
@@ -2798,51 +2805,63 @@ body.is-intro {
   align-content: start;
 }
 
-/* --- Tarjeta de producto (estructura de paris.cl en verde) ---
-   franja superior con marca | tamaño → imagen con rayo de luz → textos superpuestos */
+/* --- Tarjeta de producto ---
+   Mismo estilo gris de las tarjetas de Línea Blanca (Diseño A):
+   contenedor gris → resplandor blanco difuminado → interior gris con el contenido.
+   Dentro: corazón, imagen con rayo de luz y textos superpuestos abajo. */
 .cat-tpl-b__card {
   position: relative;
   display: flex;
-  flex-direction: column;
   min-width: 0;
   aspect-ratio: 4 / 5.3;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #2E8A55 0%, var(--hv-primary-mid) 22%, var(--hv-primary-dark) 100%);
-  box-shadow: 0 10px 22px rgba(20, 58, 41, 0.18);
-  cursor: pointer;
-  transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
-}
-
-/* 1. Franja superior curva: marca y tamaño en blanco */
-.cat-tpl-b__strip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 42px;
-  margin: 0;
-  padding: 0 14px;
   overflow: hidden;
-  color: var(--hv-white);
-  font: 800 15px/1 "Helvetica Neue", Arial, sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  white-space: nowrap;
+  border-radius: 12px;
+  background: #3d3c3d;
+  filter: drop-shadow(0 20px 13px rgba(0, 0, 0, 0.03)) drop-shadow(0 8px 5px rgba(0, 0, 0, 0.08));
+  cursor: pointer;
+  transition: transform 300ms var(--ease-out);
 }
 
-.cat-tpl-b__strip-sep {
-  font-weight: 300;
-  opacity: 0.55;
+/* Resplandor blanco difuminado en la esquina superior izquierda (igual que el Diseño A) */
+.cat-tpl-b__card-glow {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 117%;
+  height: 75%;
+  background: var(--hv-white);
+  filter: blur(50px);
+  pointer-events: none;
 }
 
-/* 2. Marco de la imagen: su fondo cónico giratorio es el rayo de luz
-   que recorre todo el contorno (borde de 2 px visible alrededor de la imagen) */
+/* Interior gris oscuro (deja un borde iluminado de 2 px alrededor) */
+.cat-tpl-b__card-inner {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 2px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #323132;
+  opacity: 0.95;
+}
+
+/* El corazón queda por encima de la imagen y del enlace de la tarjeta */
+.cat-tpl-b__fav {
+  z-index: 4;
+}
+
+/* 1. Marco de la imagen: su fondo cónico giratorio es el rayo de luz
+   que recorre todo el contorno (borde de 3 px visible alrededor de la imagen) */
 .cat-tpl-b__frame {
   position: relative;
   flex: 1;
   min-height: 0;
   padding: 3px;
-  border-radius: 16px;
+  border-radius: 12px;
   background:
     conic-gradient(from var(--cat-tpl-b-angle),
       rgba(255, 255, 255, 0.12) 0deg,
@@ -2860,7 +2879,7 @@ body.is-intro {
   position: absolute;
   inset: -4px;
   z-index: 0;
-  border-radius: 20px;
+  border-radius: 16px;
   background: conic-gradient(from var(--cat-tpl-b-angle),
     transparent 0deg, transparent 270deg,
     rgba(196, 255, 214, 0.9) 320deg, #FFFFFF 340deg, transparent 360deg);
@@ -2874,7 +2893,7 @@ body.is-intro {
   position: absolute;
   inset: 3px;
   z-index: 2;
-  border-radius: 14px;
+  border-radius: 10px;
   padding: 6px;
   background: conic-gradient(from var(--cat-tpl-b-angle),
     transparent 0deg, transparent 290deg,
@@ -2891,20 +2910,19 @@ body.is-intro {
   to { --cat-tpl-b-angle: 360deg; }
 }
 
-/* 3. Imagen del producto sobre un fondo oscuro con luz verde suave.
+/* 2. Imagen del producto sobre el mismo fondo gris iluminado del Diseño A.
    Columna: el televisor ocupa el espacio libre de arriba y los textos quedan abajo,
    así nunca se pisan aunque cambie el ancho de la tarjeta. */
 .cat-tpl-b__media {
   position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 10px;
   background:
-    radial-gradient(120% 70% at 50% 18%, rgba(46, 138, 85, 0.45) 0%, rgba(20, 58, 41, 0) 60%),
-    linear-gradient(180deg, #13261C 0%, #0A1510 100%);
+    radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 70%),
+    #323132;
 }
 
 .cat-tpl-b__img {
@@ -2913,21 +2931,20 @@ body.is-intro {
   min-height: 0;
   padding: 14px 14px 0;
   object-fit: contain;
-  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
   transition: transform 400ms var(--ease-out);
 }
 
-/* 4. Bloque de textos abajo a la izquierda, sobre un degradado oscuro
+/* 3. Bloque de textos abajo a la izquierda, sobre un degradado gris
    que garantiza la lectura (se funde con la parte baja de la imagen) */
 .cat-tpl-b__info {
   position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   margin-top: -18px;
   padding: 22px 14px 14px;
-  background: linear-gradient(to bottom, rgba(5, 12, 8, 0) 0%, rgba(5, 12, 8, 0.78) 30%, rgba(5, 12, 8, 0.92) 100%);
+  background: linear-gradient(to bottom, rgba(42, 41, 42, 0) 0%, rgba(42, 41, 42, 0.85) 30%, rgba(42, 41, 42, 0.95) 100%);
   color: var(--hv-white);
 }
 
@@ -2971,19 +2988,19 @@ body.is-intro {
   font-weight: 700;
 }
 
-/* 5. "Agregar al carrito": mismo botón del Diseño A (estilos compartidos en 9.12);
+/* 4. "Agregar al carrito": mismo botón del Diseño A (estilos compartidos en 9.12);
    aquí solo se ajusta su posición dentro de la tarjeta */
 .cat-tpl-b__cart {
   position: relative;
-  z-index: 2;                          /* por encima del enlace que cubre la tarjeta */
+  z-index: 4;                          /* por encima del enlace que cubre la tarjeta */
   margin-top: 10px;
 }
 
-/* 6. Enlace invisible que cubre toda la tarjeta: abrirá el detalle del producto */
+/* 5. Enlace invisible que cubre toda la tarjeta: abrirá el detalle del producto */
 .cat-tpl-b__link {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 3;
   padding: 0;
   border: 0;
   border-radius: inherit;
@@ -3053,7 +3070,6 @@ body.is-intro {
 
   .cat-tpl-b__card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 18px 32px rgba(20, 58, 41, 0.28);
   }
 
   .cat-tpl-b__card:hover .cat-tpl-b__img {
@@ -3506,14 +3522,16 @@ body.is-intro {
     padding: 10px;
   }
 
-  .cat-tpl-a__fav {
+  .cat-tpl-a__fav,
+  .cat-tpl-b__fav {
     top: 8px;
     right: 8px;
     width: 28px;
     height: 28px;
   }
 
-  .cat-tpl-a__fav svg {
+  .cat-tpl-a__fav svg,
+  .cat-tpl-b__fav svg {
     width: 15px;
     height: 15px;
   }
@@ -3616,24 +3634,19 @@ body.is-intro {
   }
 
   .cat-tpl-b__card {
-    aspect-ratio: 3 / 4.6;
-    border-radius: 14px;
+    aspect-ratio: 3 / 5;
   }
 
-  .cat-tpl-b__strip {
-    gap: 6px;
-    min-height: 30px;
-    padding: 0 8px;
-    font-size: 11px;
-    letter-spacing: 0.08em;
+  .cat-tpl-b__card-inner {
+    padding: 8px;
   }
 
   .cat-tpl-b__frame {
-    border-radius: 12px;
+    border-radius: 10px;
   }
 
   .cat-tpl-b__media {
-    border-radius: 10px;
+    border-radius: 8px;
   }
 
   .cat-tpl-b__img {
@@ -3765,6 +3778,7 @@ body.is-intro {
   .cat-tpl-a__card:hover,
   .cat-tpl-a__cart:hover,
   .cat-tpl-a__fav:hover,
+  .cat-tpl-b__fav:hover,
   .cat-tpl-a__banner-cta,
   .cat-tpl-a__banner:hover .cat-tpl-a__banner-img,
   .cat-tpl-a__banner.is-touched .cat-tpl-a__banner-img,

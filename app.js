@@ -833,7 +833,6 @@
 
   // ▼▼▼ A) CONFIGURACIÓN DE CATEGORÍAS ▼▼▼
   // Campos de cada producto: id, nombre, marca, codigo, precioAntes, precio, imagen, categoria, ventas.
-  // Opcional: detalle (dato corto que el Diseño B muestra junto a la marca, ej. el tamaño 32").
   // El carrusel muestra los más vendidos primero ("ventas" de mayor a menor), hasta MAX_DESTACADOS.
   const MAX_DESTACADOS = 15;
 
@@ -913,7 +912,6 @@
           id: 101,
           nombre: "Televisor 43 pulgadas LG Smart TV Full HD webOS",
           marca: "lg",
-          detalle: '43"',
           codigo: "HV-LN-001",
           precioAntes: 2999,
           precio: 2499,
@@ -925,7 +923,6 @@
           id: 102,
           nombre: "Televisor 55 pulgadas Samsung Crystal UHD 4K",
           marca: "samsung",
-          detalle: '55"',
           codigo: "HV-LN-002",
           precioAntes: 5499,
           precio: 4699,
@@ -937,7 +934,6 @@
           id: 103,
           nombre: "Televisor 65 pulgadas Xiaomi A Pro QLED 4K Google TV",
           marca: "xiaomi",
-          detalle: '65"',
           codigo: "HV-LN-003",
           precioAntes: 7999,
           precio: 6799,
@@ -949,7 +945,6 @@
           id: 104,
           nombre: "Televisor 32 pulgadas JVC HD Android TV",
           marca: "jvc",
-          detalle: '32"',
           codigo: "HV-LN-004",
           precioAntes: 1899,
           precio: 1499,
@@ -962,15 +957,6 @@
   ];
   // ▲▲▲ A) CONFIGURACIÓN DE CATEGORÍAS ▲▲▲
 
-  // Nombre visible de cada marca (a futuro: marcas.json / base de datos con id, nombre, logo).
-  const MARCAS = {
-    generica: "Home Verde",
-    lg: "LG",
-    samsung: "Samsung",
-    xiaomi: "Xiaomi",
-    jvc: "JVC",
-  };
-  const nombreMarca = (id) => MARCAS[id] || String(id ?? "");
 
 
   /* --- B) Utilidades --- */
@@ -1361,38 +1347,35 @@
 
   /* --- F) Diseño B: estructura HTML ---
      Encabezado (negrita + regular) con botón cupón "Ver más", banner horizontal-botón
-     y tarjetas: franja verde (marca | detalle), imagen con rayo de luz y textos superpuestos. */
+     y tarjetas grises como las de Línea Blanca: corazón, imagen con rayo de luz y textos superpuestos. */
 
-  const renderTarjetaB = (producto) => {
-    const marca = nombreMarca(producto.marca);
-    return `
+  const renderTarjetaB = (producto) => `
     <article class="cat-tpl-b__card" data-producto-id="${escapeHtml(producto.id)}">
-      <button class="cat-tpl-b__link" type="button" data-action="ver-producto"
-              data-producto-id="${escapeHtml(producto.id)}"
-              aria-label="Ver ${escapeHtml(producto.nombre)}"></button>
-      <p class="cat-tpl-b__strip">
-        <span>${escapeHtml(marca)}</span>
-        ${producto.detalle
-          ? `<span class="cat-tpl-b__strip-sep" aria-hidden="true">|</span><span>${escapeHtml(producto.detalle)}</span>`
-          : ""}
-      </p>
-      <div class="cat-tpl-b__frame">
-        <div class="cat-tpl-b__media">
-          <img class="cat-tpl-b__img" src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}"
-               loading="lazy" decoding="async">
-          <div class="cat-tpl-b__info">
-            <h3 class="cat-tpl-b__name" title="${escapeHtml(producto.nombre)}">${escapeHtml(producto.nombre)}</h3>
-            ${producto.precioAntes > producto.precio
-              ? `<s class="cat-tpl-b__price-old"><span class="hv-sr-only">Antes: </span>${priceText(producto.precioAntes)}</s>`
-              : ""}
-            <strong class="cat-tpl-b__price"><span class="hv-sr-only">Precio: </span>${priceHtml(producto.precio)}</strong>
-            <button class="cat-tpl-b__cart" type="button" data-action="agregar-carrito"
-                    data-producto-id="${escapeHtml(producto.id)}">Agregar al carrito</button>
+      <div class="cat-tpl-b__card-glow" aria-hidden="true"></div>
+      <div class="cat-tpl-b__card-inner">
+        <button class="cat-tpl-b__link" type="button" data-action="ver-producto"
+                data-producto-id="${escapeHtml(producto.id)}"
+                aria-label="Ver ${escapeHtml(producto.nombre)}"></button>
+        <button class="cat-tpl-b__fav" type="button" data-action="favorito"
+                data-producto-id="${escapeHtml(producto.id)}"
+                aria-label="Agregar ${escapeHtml(producto.nombre)} a favoritos">${ICONS.heart}</button>
+        <div class="cat-tpl-b__frame">
+          <div class="cat-tpl-b__media">
+            <img class="cat-tpl-b__img" src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}"
+                 loading="lazy" decoding="async">
+            <div class="cat-tpl-b__info">
+              <h3 class="cat-tpl-b__name" title="${escapeHtml(producto.nombre)}">${escapeHtml(producto.nombre)}</h3>
+              ${producto.precioAntes > producto.precio
+                ? `<s class="cat-tpl-b__price-old"><span class="hv-sr-only">Antes: </span>${priceText(producto.precioAntes)}</s>`
+                : ""}
+              <strong class="cat-tpl-b__price"><span class="hv-sr-only">Precio: </span>${priceHtml(producto.precio)}</strong>
+              <button class="cat-tpl-b__cart" type="button" data-action="agregar-carrito"
+                      data-producto-id="${escapeHtml(producto.id)}">Agregar al carrito</button>
+            </div>
           </div>
         </div>
       </div>
     </article>`;
-  };
 
   // Sección completa del Diseño B para una categoría.
   const renderPlantillaB = (cat) => {
@@ -1440,7 +1423,7 @@
       </section>`);
 
     // Los botones aún no hacen nada: quedan listos (data-*) para conectar navegación y carrito.
-    section.querySelectorAll(".cat-tpl-b__coupon, .cat-tpl-b__banner, .cat-tpl-b__link, .cat-tpl-b__cart")
+    section.querySelectorAll(".cat-tpl-b__coupon, .cat-tpl-b__banner, .cat-tpl-b__link, .cat-tpl-b__fav, .cat-tpl-b__cart")
       .forEach(addTouchFeedback);
     return section;
   };
