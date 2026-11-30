@@ -10,6 +10,7 @@
    8. Carrusel principal (Fase 4): rotación, bucle, barritas y deslizamiento táctil
    9. Contador de promociones (Fase 5): cuenta regresiva y carrusel de 4 tarjetas
   10. Banner 3 con video (Fase 7): reproducción en bucle y pausa fuera de pantalla
+  11. Categorías con plantillas (Fase 8): configuración, Diseño A y despachador A/B/C
    ============================================================= */
 
 (() => {
@@ -814,5 +815,498 @@
       if (document.hidden) banner3Video.pause();
       else if (banner3Visible) tryPlay();
     });
+  }
+
+
+  /* ---------- 11. Categorías con plantillas (Fase 8): Diseño A, B y C ----------
+     A) CONFIGURACIÓN: una entrada por categoría. Es lo único que se edita para
+        agregar categorías o productos (a futuro, estos datos vendrán de la base de datos
+        con exactamente los mismos campos).
+     B) Utilidades: textos seguros y formato de precios en Bs.
+     C) Diseño A: genera el HTML (banner-botón + carrusel de tarjetas).
+     D) Diseño A: carrusel automático (3 s) + flechas + puntitos + deslizamiento táctil.
+     E) Despachador: elige la plantilla de cada categoría ("A", "B" o "C") y la dibuja.
+     Los botones solo llevan atributos data-* (data-categoria, data-action, data-producto-id):
+     todavía no navegan ni agregan al carrito. */
+
+  // ▼▼▼ A) CONFIGURACIÓN DE CATEGORÍAS ▼▼▼
+  // Campos de cada producto: id, nombre, marca, codigo, precioAntes, precio, imagen, categoria, ventas.
+  // El carrusel muestra los más vendidos primero ("ventas" de mayor a menor), hasta MAX_DESTACADOS.
+  const MAX_DESTACADOS = 15;
+
+  const CATEGORIAS_DESTACADAS = [
+    {
+      id: "linea_blanca",
+      plantilla: "A",                                   // "A", "B" o "C"
+      orden: 1,                                         // posición en la página
+      titulo: "Línea Blanca",
+      subtitulo: "Grandes productos en nuestra línea blanca",
+      textoBoton: "Ver más",
+      imagenPc: "assets/categorias/linea_blanca/prod_blpc.jpg",
+      imagenMovil: "assets/categorias/linea_blanca/prod_blmovil.jpg",
+      encabezado: "Los destacados de esta semana",
+      sello: "Productos Home Verde",
+      productos: [
+        {
+          id: 1,
+          nombre: "Refrigerador No Frost 2 puertas 360 L acero inoxidable",
+          marca: "generica",
+          codigo: "HV-LB-001",
+          precioAntes: 5499,
+          precio: 4799,
+          imagen: "assets/categorias/linea_blanca/prod_bl1.png",
+          categoria: "linea_blanca",
+          ventas: 128,
+        },
+        {
+          id: 2,
+          nombre: "Aire acondicionado split Inverter 12000 BTU frío/calor",
+          marca: "generica",
+          codigo: "HV-LB-002",
+          precioAntes: 3999,
+          precio: 3399,
+          imagen: "assets/categorias/linea_blanca/prod_bl2.png",
+          categoria: "linea_blanca",
+          ventas: 96,
+        },
+        {
+          id: 3,
+          nombre: "Horno microondas digital 25 L con grill",
+          marca: "generica",
+          codigo: "HV-LB-003",
+          precioAntes: 1199,
+          precio: 949,
+          imagen: "assets/categorias/linea_blanca/prod_bl3.png",
+          categoria: "linea_blanca",
+          ventas: 74,
+        },
+        {
+          id: 4,
+          nombre: "Cocina a gas 4 hornallas con horno 60 cm inox",
+          marca: "generica",
+          codigo: "HV-LB-004",
+          precioAntes: 3299,
+          precio: 2799,
+          imagen: "assets/categorias/linea_blanca/prodbl4.png",   // sin guion bajo (nombre real del archivo)
+          categoria: "linea_blanca",
+          ventas: 52,
+        },
+      ],
+    },
+  ];
+  // ▲▲▲ A) CONFIGURACIÓN DE CATEGORÍAS ▲▲▲
+
+
+  /* --- B) Utilidades --- */
+
+  // Escapa texto antes de insertarlo como HTML (los datos vendrán de una base de datos).
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+
+  // 4799 → { entero: "4.799", decimales: "00" } (formato boliviano: punto de miles, coma decimal).
+  const splitBs = (amount) => {
+    const [entero, decimales] = Number(amount).toFixed(2).split(".");
+    return { entero: entero.replace(/\B(?=(\d{3})+(?!\d))/g, "."), decimales };
+  };
+  const priceHtml = (amount) => {
+    const p = splitBs(amount);
+    return `Bs ${p.entero}<small>,${p.decimales}</small>`;
+  };
+  const priceText = (amount) => {
+    const p = splitBs(amount);
+    return `Bs ${p.entero},${p.decimales}`;
+  };
+
+  // Los más vendidos primero, sin modificar el arreglo original.
+  const topVendidos = (productos = []) =>
+    [...productos].sort((a, b) => (b.ventas || 0) - (a.ventas || 0)).slice(0, MAX_DESTACADOS);
+
+  // Convierte un texto HTML en un elemento del DOM.
+  const htmlToElement = (html) => {
+    const tpl = document.createElement("template");
+    tpl.innerHTML = html.trim();
+    return tpl.content.firstElementChild;
+  };
+
+  // Paridad táctil: al tocar, el elemento recibe .is-touched (mismo aspecto que el hover).
+  const addTouchFeedback = (el) => {
+    let releaseTimer = null;
+    el.addEventListener("touchstart", () => {
+      clearTimeout(releaseTimer);
+      el.classList.add("is-touched");
+    }, { passive: true });
+    const release = () => {
+      clearTimeout(releaseTimer);
+      releaseTimer = setTimeout(() => el.classList.remove("is-touched"), TOUCH_HOLD);
+    };
+    el.addEventListener("touchend", release);
+    el.addEventListener("touchcancel", release);
+  };
+
+  // Íconos SVG reutilizados por las plantillas.
+  const ICONS = {
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" stroke-linejoin="round"/></svg>',
+    check: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#8CC63F"/><path d="M4.6 8.2l2.2 2.2 4.6-4.7" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  };
+
+
+  /* --- C) Diseño A: estructura HTML --- */
+
+  // Tarjeta de producto (3 capas del estilo Uiverse.io: contenedor → resplandor → interior).
+  const renderTarjetaA = (producto, sello) => `
+    <article class="cat-tpl-a__card" data-producto-id="${escapeHtml(producto.id)}">
+      <div class="cat-tpl-a__card-glow" aria-hidden="true"></div>
+      <div class="cat-tpl-a__card-inner">
+        <button class="cat-tpl-a__fav" type="button" data-action="favorito"
+                data-producto-id="${escapeHtml(producto.id)}"
+                aria-label="Agregar ${escapeHtml(producto.nombre)} a favoritos">${ICONS.heart}</button>
+        <div class="cat-tpl-a__media">
+          <img class="cat-tpl-a__img" src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}"
+               loading="lazy" decoding="async">
+        </div>
+        <p class="cat-tpl-a__seal">${ICONS.check}<span>${escapeHtml(sello)}</span></p>
+        <h3 class="cat-tpl-a__name" title="${escapeHtml(producto.nombre)}">${escapeHtml(producto.nombre)}</h3>
+        <p class="cat-tpl-a__code">${escapeHtml(producto.codigo)}</p>
+        <div class="cat-tpl-a__prices">
+          ${producto.precioAntes > producto.precio
+            ? `<s class="cat-tpl-a__price-old"><span class="hv-sr-only">Antes: </span>${priceText(producto.precioAntes)}</s>`
+            : ""}
+          <strong class="cat-tpl-a__price"><span class="hv-sr-only">Precio: </span>${priceHtml(producto.precio)}</strong>
+        </div>
+        <button class="cat-tpl-a__cart" type="button" data-action="agregar-carrito"
+                data-producto-id="${escapeHtml(producto.id)}">Agregar al carrito</button>
+      </div>
+    </article>`;
+
+  // Sección completa del Diseño A para una categoría.
+  const renderPlantillaA = (cat) => {
+    const productos = topVendidos(cat.productos);
+    const headingId = `cat-tpl-a-title-${escapeHtml(cat.id)}`;
+
+    const section = htmlToElement(`
+      <section class="cat-tpl cat-tpl-a" data-plantilla="A" data-categoria="${escapeHtml(cat.id)}"
+               aria-labelledby="${headingId}">
+        <div class="cat-tpl-a__inner">
+
+          <button class="cat-tpl-a__banner" type="button" data-action="ver-categoria"
+                  data-categoria="${escapeHtml(cat.id)}">
+            <picture class="cat-tpl-a__banner-media">
+              <source media="(max-width: 900px)" srcset="${escapeHtml(cat.imagenMovil)}">
+              <img class="cat-tpl-a__banner-img" src="${escapeHtml(cat.imagenPc)}" alt=""
+                   loading="lazy" decoding="async">
+            </picture>
+            <span class="cat-tpl-a__banner-text">
+              <span class="cat-tpl-a__banner-title">${escapeHtml(cat.titulo)}</span>
+              <span class="cat-tpl-a__banner-sub">${escapeHtml(cat.subtitulo)}</span>
+              <span class="cat-tpl-a__banner-cta">${escapeHtml(cat.textoBoton || "Ver más")}</span>
+            </span>
+          </button>
+
+          <div class="cat-tpl-a__products">
+            <h2 class="cat-tpl-a__heading" id="${headingId}">
+              ${escapeHtml(cat.encabezado)}<span class="hv-sr-only"> · ${escapeHtml(cat.titulo)}</span>
+            </h2>
+            <div class="cat-tpl-a__carousel" role="region" aria-roledescription="carrusel"
+                 aria-label="Productos destacados de ${escapeHtml(cat.titulo)}">
+              <div class="cat-tpl-a__viewport">
+                <div class="cat-tpl-a__track">
+                  ${productos.map((p) => renderTarjetaA(p, cat.sello || "Productos Home Verde")).join("")}
+                </div>
+              </div>
+              <div class="cat-tpl-a__controls">
+                <button class="cat-tpl-a__arrow" type="button" data-dir="prev" aria-label="Producto anterior">${ICONS.prev}</button>
+                <div class="cat-tpl-a__dots">
+                  ${productos.map((p, i) => `
+                    <button class="cat-tpl-a__dot" type="button" data-index="${i}"
+                            aria-label="Ir al producto ${i + 1} de ${productos.length}"></button>`).join("")}
+                </div>
+                <button class="cat-tpl-a__arrow" type="button" data-dir="next" aria-label="Producto siguiente">${ICONS.next}</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>`);
+
+    // Los botones aún no hacen nada: quedan listos (data-*) para conectar navegación y carrito.
+    section.querySelectorAll(".cat-tpl-a__banner, .cat-tpl-a__fav, .cat-tpl-a__cart").forEach(addTouchFeedback);
+    return section;
+  };
+
+
+  /* --- D) Diseño A: carrusel ---
+     Bucle continuo de 1 en 1. A cada lado de las tarjetas reales se ponen copias
+     (tantas como tarjetas visibles); al llegar a una copia, la pista salta sin animación
+     a la tarjeta real equivalente, así el giro nunca se nota. */
+  const initCarruselA = (section) => {
+    const carousel = section.querySelector(".cat-tpl-a__carousel");
+    const viewport = carousel.querySelector(".cat-tpl-a__viewport");
+    const track = carousel.querySelector(".cat-tpl-a__track");
+    const dots = [...carousel.querySelectorAll(".cat-tpl-a__dot")];
+    const originals = [...track.children];
+    const total = originals.length;
+    if (!total) return;
+
+    const interval = toMs(getComputedStyle(section).getPropertyValue("--cat-tpl-a-interval") || "3s");
+
+    let visible = 0;      // tarjetas visibles (3 en PC, 2 en celular: lo decide style.css)
+    let pos = 0;          // posición en la pista, contando las copias del inicio
+    let offset = 0;       // desplazamiento actual en px
+    let busy = false;     // hay un deslizamiento en curso
+    let timer = null;
+    let inView = false, hoverPaused = false, touchPaused = false, focusPaused = false, dragging = false;
+
+    const readVisible = () => parseInt(getComputedStyle(section).getPropertyValue("--cat-tpl-a-visible"), 10) || 3;
+    const stepWidth = () => originals[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0);
+    const isStatic = () => total <= visible;
+    const realIndex = () => (((pos - visible) % total) + total) % total;
+
+    const setOffset = (px) => {
+      offset = px;
+      track.style.transform = `translate3d(${px}px, 0, 0)`;
+    };
+
+    // Aplica un cambio sin animación.
+    const jump = (fn) => {
+      track.classList.add("is-jumping");
+      fn();
+      void track.offsetWidth;
+      track.classList.remove("is-jumping");
+    };
+
+    const place = () => jump(() => setOffset(isStatic() ? 0 : -pos * stepWidth()));
+
+    // Desliza hasta "px" y luego ejecuta "done" (con respaldo por si no llega transitionend).
+    const animateTo = (px, done) => {
+      const animates = parseFloat(getComputedStyle(track).transitionDuration) > 0;
+      if (!animates || Math.abs(offset - px) < 0.5) {
+        setOffset(px);
+        done();
+        return;
+      }
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        track.removeEventListener("transitionend", onEnd);
+        clearTimeout(fallback);
+        done();
+      };
+      const onEnd = (event) => {
+        if (event.target === track && event.propertyName === "transform") finish();
+      };
+      const fallback = setTimeout(finish, toMs(getComputedStyle(section).getPropertyValue("--cat-tpl-a-speed") || "600ms") + 200);
+      track.addEventListener("transitionend", onEnd);
+      setOffset(px);
+    };
+
+    // Si quedó sobre una copia, salta a la tarjeta real equivalente.
+    const normalize = () => {
+      if (pos >= total + visible) pos -= total;
+      else if (pos < visible) pos += total;
+      place();
+    };
+
+    const updateDots = () => {
+      const current = realIndex();
+      dots.forEach((dot, i) => {
+        if (i === current) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+    };
+
+    const goTo = (newPos) => {
+      if (busy || isStatic()) return;
+      busy = true;
+      pos = newPos;
+      updateDots();
+      animateTo(-pos * stepWidth(), () => {
+        normalize();
+        busy = false;
+      });
+    };
+
+    const next = () => goTo(pos + 1);
+    const prev = () => goTo(pos - 1);
+
+    // Copias decorativas: no se leen ni se pueden enfocar (inert).
+    const makeClone = (card) => {
+      const clone = card.cloneNode(true);
+      clone.classList.add("is-clone");
+      clone.setAttribute("aria-hidden", "true");
+      clone.inert = true;
+      return clone;
+    };
+
+    // (Re)arma las copias según cuántas tarjetas se ven (cambia al girar o redimensionar).
+    const build = () => {
+      const index = visible ? realIndex() : 0;
+      visible = readVisible();
+      track.querySelectorAll(".is-clone").forEach((clone) => clone.remove());
+      carousel.classList.toggle("is-static", isStatic());
+      if (!isStatic()) {
+        track.prepend(...originals.slice(-visible).map(makeClone));
+        track.append(...originals.slice(0, visible).map(makeClone));
+      }
+      pos = visible + index;
+      place();
+      updateDots();
+    };
+
+    /* Rotación automática cada 3 s: se pausa con el cursor encima, al tocar, al arrastrar,
+       al navegar con teclado, fuera de pantalla o con la pestaña oculta.
+       Con "reducir movimiento" no gira sola (las flechas y puntitos siguen funcionando). */
+    const canRotate = () => !reduceMotion && !isStatic() && inView && !hoverPaused &&
+      !touchPaused && !focusPaused && !dragging && !document.hidden;
+
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!canRotate()) return;
+      timer = setTimeout(() => {
+        next();
+        schedule();
+      }, interval);
+    };
+
+    // Flechas y puntitos (reinician la cuenta de 3 s).
+    carousel.querySelectorAll(".cat-tpl-a__arrow").forEach((arrow) => {
+      arrow.addEventListener("click", () => {
+        if (arrow.dataset.dir === "next") next();
+        else prev();
+        schedule();
+      });
+    });
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener("click", () => {
+        goTo(visible + i);
+        schedule();
+      });
+    });
+
+    // Pausa con el cursor encima.
+    carousel.addEventListener("mouseenter", () => { hoverPaused = true; clearTimeout(timer); });
+    carousel.addEventListener("mouseleave", () => { hoverPaused = false; schedule(); });
+
+    // Pausa al navegar con teclado dentro del carrusel.
+    carousel.addEventListener("focusin", (event) => {
+      if (event.target.matches(":focus-visible")) {
+        focusPaused = true;
+        clearTimeout(timer);
+      }
+    });
+    carousel.addEventListener("focusout", (event) => {
+      if (focusPaused && !carousel.contains(event.relatedTarget)) {
+        focusPaused = false;
+        schedule();
+      }
+    });
+
+    // Solo gira cuando está en pantalla y la pestaña está visible.
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      schedule();
+    }, { threshold: 0.3 }).observe(viewport);
+    document.addEventListener("visibilitychange", schedule);
+
+    // Deslizamiento con el dedo: la pista sigue al dedo y al soltar avanza o vuelve.
+    let sx = 0, sy = 0, dx = 0, axis = null;
+
+    viewport.addEventListener("touchstart", (event) => {
+      touchPaused = true;
+      clearTimeout(timer);
+      const t = event.touches[0];
+      sx = t.clientX;
+      sy = t.clientY;
+      dx = 0;
+      axis = null;
+    }, { passive: true });
+
+    viewport.addEventListener("touchmove", (event) => {
+      if (isStatic() || (busy && !dragging)) return;
+      const t = event.touches[0];
+      const mx = t.clientX - sx;
+      const my = t.clientY - sy;
+
+      if (!axis && (Math.abs(mx) > 8 || Math.abs(my) > 8)) {
+        axis = Math.abs(mx) > Math.abs(my) ? "x" : "y";
+        if (axis === "x") {
+          dragging = true;
+          track.classList.add("is-dragging");
+        }
+      }
+
+      if (dragging) {
+        const limit = stepWidth() * visible - 1; // nunca deja ver un hueco vacío
+        dx = Math.max(-limit, Math.min(limit, mx));
+        setOffset(-pos * stepWidth() + dx);
+      }
+    }, { passive: true });
+
+    const endTouch = () => {
+      touchPaused = false;
+      if (dragging) {
+        dragging = false;
+        track.classList.remove("is-dragging");
+        const step = stepWidth();
+        // Basta con arrastrar el 20% de una tarjeta para cambiar; un arrastre largo salta varias.
+        const steps = Math.abs(dx) > step * 0.2 ? Math.max(1, Math.round(Math.abs(dx) / step)) : 0;
+        busy = true;
+        pos -= Math.sign(dx) * steps;
+        updateDots();
+        animateTo(-pos * step, () => {
+          normalize();
+          busy = false;
+        });
+      }
+      schedule();
+    };
+
+    viewport.addEventListener("touchend", endTouch);
+    viewport.addEventListener("touchcancel", endTouch);
+
+    // Al cambiar el tamaño de la ventana: recalcula copias (2 ↔ 3 visibles) y la posición.
+    let resizeFrame = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        if (busy || dragging) return;
+        if (readVisible() !== visible) build();
+        else place();
+      });
+    }).observe(viewport);
+
+    build();
+  };
+
+
+  /* --- E) Despachador de plantillas ---
+     Cada plantilla define cómo se dibuja (render) y qué comportamiento tiene (init).
+     Para crear el Diseño B o C: escribir sus funciones y registrarlas aquí;
+     luego basta con poner plantilla: "B" o "C" en la configuración de la categoría. */
+  const PLANTILLAS = {
+    A: { render: renderPlantillaA, init: initCarruselA },
+    B: null, // pendiente: Diseño B
+    C: null, // pendiente: Diseño C
+  };
+
+  const catHost = home.querySelector("#hv-cat-templates");
+
+  if (catHost) {
+    [...CATEGORIAS_DESTACADAS]
+      .sort((a, b) => (a.orden || 0) - (b.orden || 0))
+      .forEach((cat) => {
+        const plantilla = PLANTILLAS[cat.plantilla];
+        if (!plantilla) {
+          console.warn(`HOMEVERDE: la plantilla "${cat.plantilla}" de la categoría "${cat.id}" todavía no existe.`);
+          return;
+        }
+        const section = plantilla.render(cat);
+        catHost.appendChild(section); // primero en la página, para poder medir las tarjetas
+        plantilla.init?.(section);
+      });
   }
 })();
