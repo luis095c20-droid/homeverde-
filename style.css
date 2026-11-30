@@ -19,7 +19,7 @@
         9.7 Carrusel principal: 5 botones-imagen con barritas (Fase 4)
         9.8 Banner 2: imagen fija "QUIERO SER #TEAM"
         9.9 Contador de promociones: reloj y 4 tarjetas con borde neón (Fase 5)
-        9.10 Explora nuestras categorías: botones circulares con objetos 3D (Fase 6)
+        9.10 Explora nuestras categorías: íconos 2D animados sueltos (Fase 6)
         9.11 Banner 3 con video central y botones-imagen (Fase 7)
     10. Celular y tablet
     11. Movimiento reducido
@@ -1798,7 +1798,8 @@ body.is-intro {
 
 
 /* ===== 9.10 Explora nuestras categorías (Fase 6) =====
-   Botones circulares con un objeto 3D animado dentro (Three.js, app.js sección 10).
+   Botones de ícono suelto (sin círculo de fondo): ícono 2D plano en negro sólido que se mueve
+   (solo CSS) y el nombre debajo. Todo el ícono y su nombre son el área para hacer clic.
    Sobre el fondo marfil con estrellitas; la cuadrícula acepta más categorías sin cambios. */
 
 /* Contenedor de la sección */
@@ -1831,12 +1832,12 @@ body.is-intro {
   list-style: none;
 }
 
-/* Botón completo: círculo + nombre de la categoría */
+/* Botón completo: ícono + nombre de la categoría */
 .hv-cat-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   width: 100%;
   padding: 0;
   border: 0;
@@ -1845,62 +1846,150 @@ body.is-intro {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Círculo: Gris Hielo con borde fino que cambia a verde lima en hover / toque, y sombra suave en 3D:
-   - Fuera: sombra difusa desplazada hacia abajo y a la derecha, como si el círculo flotara.
-   - Dentro: el borde inferior derecho se oscurece apenas y el superior izquierdo se aclara,
-     dando volumen. Sin contorno de color. En hover / toque se eleva y la sombra crece. */
-.hv-cat-circle {
+/* Caja del ícono: cuadrada y transparente (sin fondo, borde ni sombra).
+   Solo reserva el espacio del ícono; en hover / toque sube un poco. */
+.hv-cat-iconbox {
   position: relative;
   display: block;
   width: 100%;
-  max-width: 200px;
+  max-width: 120px;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 2px solid var(--hv-border);
-  background: radial-gradient(circle at 38% 32%,
-    var(--hv-white) 0%,
-    var(--hv-bg-base) 55%,
-    var(--hv-border) 100%);
-  box-shadow:
-    inset -6px -8px 14px rgba(0, 0, 0, 0.05),       /* sombra interna: borde inferior derecho */
-    7px 9px 16px rgba(40, 55, 70, 0.2),             /* sombra exterior principal */
-    2px 3px 5px rgba(40, 55, 70, 0.1);              /* sombra de contacto, más corta */
-  transition: transform 350ms var(--ease-out), box-shadow 350ms var(--ease-out), border-color 250ms ease;
+  border-radius: 14px;                         /* solo da forma al contorno de foco del teclado */
+  transition: transform 350ms var(--ease-out);
 }
 
-/* Lienzo 3D: lo crea app.js y aparece con un fundido cuando la escena está lista */
-.hv-cat-canvas {
+/* ----- Íconos 2D de las categorías -----
+   SVG plano en negro sólido (#000000), sin degradados ni sombras. Llena su caja.
+   Cada parte se anima con transform, que es lo más liviano para el navegador (60 fps). */
+.hv-cat-icon {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  transition: opacity 600ms var(--ease-out);
+  fill: #000000;
+  overflow: visible;                          /* los saltos no se cortan en el borde del dibujo */
+  transition: transform 300ms var(--ease-out);
 }
 
-.hv-cat-circle.is-ready .hv-cat-canvas {
-  opacity: 1;
+/* Todas las piezas animadas giran / escalan desde su propio centro o base */
+.hv-cat-icon * {
+  transform-box: fill-box;
 }
 
-/* Ícono de respaldo: visible mientras carga el 3D o si el navegador no puede mostrarlo */
-.hv-cat-fallback {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 46%;
-  height: 46%;
-  transform: translate(-50%, -50%);
+/* 1. Sonido y audio: el cuerpo late y las 3 ondas se encienden una tras otra hacia afuera */
+.hv-ico-speaker-body {
+  stroke: #000000;
+  stroke-width: 2.5;
+  stroke-linejoin: round;                     /* esquinas suaves como en la referencia */
+  transform-origin: 100% 50%;
+  animation: hv-ico-speaker-pulse 1.4s var(--ease-out) infinite;
+}
+
+.hv-ico-wave {
   fill: none;
-  stroke: var(--hv-deep);
-  stroke-width: 2.4;
+  stroke: #000000;
+  stroke-width: 4;
   stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: opacity 400ms ease;
+  transform-origin: 0% 50%;
+  animation: hv-ico-wave 1.4s ease-out infinite;
 }
 
-.hv-cat-circle.is-ready .hv-cat-fallback {
-  opacity: 0;
+.hv-ico-wave--2 { animation-delay: 0.18s; }
+.hv-ico-wave--3 { animation-delay: 0.36s; }
+
+@keyframes hv-ico-speaker-pulse {
+  0%, 100% { transform: scale(1); }
+  12%      { transform: scale(1.07); }
+  30%      { transform: scale(0.98); }
+  45%      { transform: scale(1); }
+}
+
+@keyframes hv-ico-wave {
+  0%       { opacity: 0.12; transform: translateX(-2px) scale(0.9); }
+  25%      { opacity: 1;    transform: translateX(0) scale(1); }
+  60%      { opacity: 1;    transform: translateX(1px) scale(1.04); }
+  100%     { opacity: 0.12; transform: translateX(2px) scale(1.06); }
+}
+
+/* 2. Televisores: televisor y control saltan con ritmo elástico, el control un poco después */
+.hv-ico-tv,
+.hv-ico-remote {
+  transform-origin: 50% 100%;                 /* se aplastan contra el "piso" al aterrizar */
+  animation: hv-ico-hop 1.6s infinite;
+}
+
+.hv-ico-remote {
+  animation-delay: 0.22s;
+}
+
+@keyframes hv-ico-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1);           animation-timing-function: ease-out; }
+  10%      { transform: translateY(0) scale(1.04, 0.95);     animation-timing-function: ease-out; }
+  32%      { transform: translateY(-5px) scale(0.98, 1.03);  animation-timing-function: ease-in; }
+  52%      { transform: translateY(0) scale(1.04, 0.96);     animation-timing-function: ease-out; }
+  64%      { transform: translateY(0) scale(1, 1); }
+}
+
+/* 3. Línea blanca: el refrigerador toma impulso, salta y rebota (squash & stretch sutil) */
+.hv-ico-fridge {
+  transform-origin: 50% 100%;
+  animation: hv-ico-fridge-jump 1.8s infinite;
+}
+
+@keyframes hv-ico-fridge-jump {
+  0%, 100% { transform: translateY(0) scale(1, 1);           animation-timing-function: ease-out; }
+  12%      { transform: translateY(0) scale(1.06, 0.93);     animation-timing-function: ease-out; }
+  34%      { transform: translateY(-6px) scale(0.96, 1.05);  animation-timing-function: ease-in; }
+  52%      { transform: translateY(0) scale(1.07, 0.93);     animation-timing-function: ease-out; }
+  64%      { transform: translateY(0) scale(0.98, 1.02); }
+  74%      { transform: translateY(0) scale(1, 1); }
+}
+
+/* 4. Electrodomésticos: la lavadora se balancea y da saltitos; el tambor gira sin parar */
+.hv-ico-washer {
+  transform-origin: 50% 100%;
+  animation: hv-ico-washer-rock 1.2s ease-in-out infinite;
+}
+
+.hv-ico-drum {
+  transform-origin: 50% 50%;                  /* el centro del disco: gira sobre su eje */
+  animation: hv-ico-spin 1.6s linear infinite;
+}
+
+@keyframes hv-ico-washer-rock {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  20%      { transform: translateY(-2px) rotate(-2deg); }
+  45%      { transform: translateY(0) rotate(0deg); }
+  70%      { transform: translateY(-2px) rotate(2deg); }
+}
+
+@keyframes hv-ico-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Hover (mouse) y toque (celular): el ícono sube y crece un poco */
+@media (hover: hover) and (pointer: fine) {
+  .hv-cat-btn:hover .hv-cat-iconbox {
+    transform: translateY(-6px);
+  }
+
+  .hv-cat-btn:hover .hv-cat-icon {
+    transform: scale(1.08);
+  }
+}
+
+.hv-cat-btn.is-touched .hv-cat-iconbox {
+  transform: translateY(-6px);
+}
+
+.hv-cat-btn.is-touched .hv-cat-icon {
+  transform: scale(1.08);
+}
+
+/* Clic / toque (active): respuesta rápida de presión 2D */
+.hv-cat-btn:active .hv-cat-icon {
+  transform: scale(0.92);
+  transition-duration: 90ms;
 }
 
 /* Nombre de la categoría: mayúsculas con contraste de pesos (estilo Paris.cl) */
@@ -1917,37 +2006,12 @@ body.is-intro {
   color: var(--hv-primary-mid);              /* palabra clave en verde esmeralda */
 }
 
-/* Hover (mouse) y toque (celular): el círculo se eleva y su sombra crece.
-   app.js además aumenta la energía de la animación 3D. */
-@media (hover: hover) and (pointer: fine) {
-  .hv-cat-btn:hover .hv-cat-circle {
-    transform: translateY(-8px);
-    border-color: var(--hv-cta-lime);   /* borde fino en verde lima al seleccionar */
-    box-shadow:
-      inset -6px -8px 14px rgba(0, 0, 0, 0.05),
-      10px 16px 26px rgba(40, 55, 70, 0.24),
-      3px 5px 8px rgba(40, 55, 70, 0.1);
-  }
-}
-
-.hv-cat-btn.is-touched .hv-cat-circle {
-  transform: translateY(-8px);
-  border-color: var(--hv-cta-lime);
-  box-shadow:
-    inset -6px -8px 14px rgba(0, 0, 0, 0.05),
-    10px 16px 26px rgba(40, 55, 70, 0.24),
-    3px 5px 8px rgba(40, 55, 70, 0.1);
-}
-
-.hv-cat-btn:active .hv-cat-circle {
-  transform: translateY(-4px) scale(0.98);
-}
-
 .hv-cat-btn:focus-visible {
   outline: none;
 }
 
-.hv-cat-btn:focus-visible .hv-cat-circle {
+/* Foco con teclado: contorno alrededor del ícono */
+.hv-cat-btn:focus-visible .hv-cat-iconbox {
   outline: 3px solid var(--hv-deep);
   outline-offset: 4px;
 }
@@ -2294,6 +2358,10 @@ body.is-intro {
     gap: 28px 18px;
   }
 
+  .hv-cat-iconbox {
+    max-width: 104px;
+  }
+
   .hv-cat-label {
     font-size: 12px;
   }
@@ -2472,10 +2540,16 @@ body.is-intro {
     transform: none;
   }
 
-  /* Categorías: sin elevación (app.js muestra los objetos 3D quietos) */
-  .hv-cat-btn:hover .hv-cat-circle,
-  .hv-cat-btn.is-touched .hv-cat-circle,
-  .hv-cat-btn:active .hv-cat-circle {
+  /* Categorías: íconos 2D quietos, sin subir ni crecer */
+  .hv-cat-icon * {
+    animation: none;
+  }
+
+  .hv-cat-btn:hover .hv-cat-iconbox,
+  .hv-cat-btn.is-touched .hv-cat-iconbox,
+  .hv-cat-btn:hover .hv-cat-icon,
+  .hv-cat-btn.is-touched .hv-cat-icon,
+  .hv-cat-btn:active .hv-cat-icon {
     transform: none;
   }
 
