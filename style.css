@@ -3061,9 +3061,9 @@ body.is-intro {
 /* Sección y ajustes editables (el fondo es el mismo de la página: sin color propio) */
 .marcas-sec {
   --marcas-cols: 4;                    /* tarjetas por fila (2 en celular) */
-  --marca-card-w: 200px;               /* ancho máximo de cada tarjeta */
-  --marcas-gap-y: 32px;                /* separación vertical entre filas */
-  --marcas-gap-x: 36px;                /* separación horizontal entre tarjetas */
+  --marca-card-w: 170px;               /* ancho máximo de cada tarjeta */
+  --marcas-gap-y: 44px;                /* separación vertical entre filas */
+  --marcas-gap-x: 52px;                /* separación horizontal entre tarjetas */
   position: relative;                  /* por encima del fondo de estrellas, como .cat-tpl-host */
   z-index: 1;
   padding: 24px 20px 72px;
@@ -3119,10 +3119,10 @@ body.is-intro {
    y las exteriores en capas la hacen flotar. Las medidas de las sombras y del
    redondeo son variables para poder reducirlas en celular sin perder el acabado. */
 .marca-card {
-  --marca-radius: 50px;
-  --marca-in-1: -23px;                 /* sombras interiores (de la más corta a la más larga) */
-  --marca-in-2: -36px;
-  --marca-in-3: -79px;
+  --marca-radius: 43px;
+  --marca-in-1: -20px;                 /* sombras interiores (de la más corta a la más larga) */
+  --marca-in-2: -31px;
+  --marca-in-3: -67px;
   --marca-lift: 0px;                   /* elevación: cambia en hover y al presionar */
   --marca-out: 1;                      /* intensidad de las sombras exteriores */
   display: flex;                       /* logo centrado horizontal y verticalmente */
@@ -3750,8 +3750,8 @@ body.is-intro {
 /* Marcas · tablet (≤ 900 px): 4 por fila todavía, con menos separación */
 @media (max-width: 900px) {
   .marcas-sec {
-    --marcas-gap-y: 24px;
-    --marcas-gap-x: 20px;
+    --marcas-gap-y: 36px;
+    --marcas-gap-x: 36px;
   }
 
   .marca-card {
@@ -3767,9 +3767,9 @@ body.is-intro {
 @media (max-width: 640px) {
   .marcas-sec {
     --marcas-cols: 2;
-    --marca-card-w: 170px;
-    --marcas-gap-y: 20px;
-    --marcas-gap-x: 18px;
+    --marca-card-w: 140px;
+    --marcas-gap-y: 30px;
+    --marcas-gap-x: 30px;
     padding: 16px 14px 48px;
   }
 
@@ -3778,10 +3778,10 @@ body.is-intro {
   }
 
   .marca-card {
-    --marca-radius: 36px;
-    --marca-in-1: -16px;
-    --marca-in-2: -25px;
-    --marca-in-3: -54px;
+    --marca-radius: 32px;
+    --marca-in-1: -14px;
+    --marca-in-2: -22px;
+    --marca-in-3: -47px;
   }
 }
 
