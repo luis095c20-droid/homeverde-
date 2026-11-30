@@ -1044,24 +1044,24 @@ body.is-intro {
   outline-offset: 3px;
 }
 
-/* Variante destacada: naranja cálido para el acceso principal ("Todas las categorías").
-   Es el único botón naranja del encabezado, así la mirada va primero ahí. */
+/* Variante destacada: amarillo oro para el acceso principal ("Todas las categorías").
+   Es el único botón amarillo de la franja, así la mirada va primero ahí. */
 .hv-pill-btn--accent {
-  background-color: var(--hv-accent-orange);
+  background-color: var(--hv-accent-gold);
   border-color: rgba(255, 255, 255, 0.35);
   color: var(--hv-white);
 }
 
-/* En hover / toque se oscurece levemente en lugar de cambiar a lima */
+/* En hover / toque el amarillo se oscurece levemente en lugar de cambiar a lima */
 @media (hover: hover) and (pointer: fine) {
   .hv-pill-btn--accent:hover {
-    background-color: #CF6514;
+    background-color: #E6AE00;  /* amarillo oro un poco más oscuro */
     color: var(--hv-white);
   }
 }
 
 .hv-pill-btn--accent.is-touched {
-  background-color: #CF6514;
+  background-color: #E6AE00;  /* amarillo oro un poco más oscuro */
   color: var(--hv-white);
 }
 
