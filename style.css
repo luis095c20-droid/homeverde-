@@ -21,6 +21,7 @@
         9.9 Contador de promociones: reloj y 4 tarjetas con borde neón (Fase 5)
         9.10 Explora nuestras categorías: íconos 2D animados sueltos (Fase 6)
         9.11 Banner 3 con video central y botones-imagen (Fase 7)
+        9.12 Categorías con plantillas: Diseño A (Fase 8)
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -119,6 +120,19 @@ body {
 /* Mientras se ve la bienvenida no se puede hacer scroll */
 body.is-intro {
   overflow: hidden;
+}
+
+/* Texto solo para lectores de pantalla (invisible en pantalla) */
+.hv-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 
@@ -2108,6 +2122,509 @@ body.is-intro {
 }
 
 
+/* ===== 9.12 Categorías con plantillas: Diseño A (Fase 8) =====
+   app.js (sección 11) genera estas secciones a partir de su configuración.
+   Todas las clases del Diseño A usan el prefijo .cat-tpl-a__* para no chocar
+   con los futuros Diseños B (.cat-tpl-b__*) y C (.cat-tpl-c__*).
+   Layout (inspirado en Dismac): banner-botón de la categoría a la izquierda (~31%)
+   y carrusel "Los destacados de esta semana" a la derecha (~69%). */
+
+/* Contenedor donde app.js inserta las secciones (por encima del fondo de estrellas) */
+.cat-tpl-host {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sección del Diseño A y sus ajustes editables */
+.cat-tpl-a {
+  --cat-tpl-a-visible: 3;              /* tarjetas visibles a la vez (2 en celular, ver sección 10) */
+  --cat-tpl-a-gap: 16px;               /* separación entre tarjetas */
+  --cat-tpl-a-interval: 3s;            /* rotación automática del carrusel (app.js la lee) */
+  --cat-tpl-a-speed: 600ms;            /* duración del deslizamiento */
+  overflow-x: hidden;                  /* nunca genera scroll horizontal */
+  padding: 56px 20px;
+}
+
+/* Dos columnas: banner (31%) + productos (69%) */
+.cat-tpl-a__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 31fr) minmax(0, 69fr);
+  gap: 24px;
+  max-width: 1240px;
+  margin: 0 auto;
+  align-items: stretch;                /* el banner toma el mismo alto que el carrusel */
+}
+
+/* --- Bloque izquierdo: banner-botón de la categoría ---
+   Toda la imagen es un único botón (incluye el "Ver más"). */
+.cat-tpl-a__banner {
+  position: relative;
+  display: block;
+  min-height: 420px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--hv-primary-dark);  /* color de respaldo mientras carga la foto */
+  color: var(--hv-white);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(20, 58, 41, 0.18);
+  transition: transform 320ms var(--ease-out), box-shadow 320ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Imagen de fondo: PC o celular según el ancho (elemento <picture> de app.js) */
+.cat-tpl-a__banner-media,
+.cat-tpl-a__banner-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cat-tpl-a__banner-img {
+  object-fit: cover;
+  object-position: center bottom;      /* prioriza los productos de la parte inferior */
+  transition: transform 600ms var(--ease-out);
+}
+
+/* Degradado oscuro arriba: el texto se lee bien con cualquier foto futura */
+.cat-tpl-a__banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.18) 38%, rgba(0, 0, 0, 0) 60%);
+  pointer-events: none;
+}
+
+/* Textos superpuestos arriba a la izquierda */
+.cat-tpl-a__banner-text {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 30px 28px;
+}
+
+.cat-tpl-a__banner-title {
+  font: 800 clamp(24px, 2.3vw, 32px)/1.1 "Helvetica Neue", Arial, sans-serif;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.cat-tpl-a__banner-sub {
+  max-width: 26ch;
+  font-size: clamp(15px, 1.3vw, 18px);
+  line-height: 1.35;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* "Ver más": rectángulo amarillo oro (acento de banners promo) */
+.cat-tpl-a__banner-cta {
+  margin-top: 8px;
+  padding: 11px 26px;
+  border-radius: 6px;
+  background: var(--hv-accent-gold);
+  color: var(--hv-text);
+  font-weight: 800;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: background-color 200ms ease, transform 200ms var(--ease-out);
+}
+
+/* Hover (solo con mouse) y su equivalente al tocar en celular (.is-touched) */
+@media (hover: hover) and (pointer: fine) {
+  .cat-tpl-a__banner:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 34px rgba(20, 58, 41, 0.28);
+  }
+
+  .cat-tpl-a__banner:hover .cat-tpl-a__banner-img {
+    transform: scale(1.05);
+  }
+
+  .cat-tpl-a__banner:hover .cat-tpl-a__banner-cta {
+    background: #FFD24A;
+    transform: translateY(-2px);
+  }
+}
+
+.cat-tpl-a__banner.is-touched .cat-tpl-a__banner-img {
+  transform: scale(1.04);
+}
+
+.cat-tpl-a__banner.is-touched .cat-tpl-a__banner-cta {
+  background: #FFD24A;
+}
+
+.cat-tpl-a__banner:focus-visible {
+  outline: 3px solid var(--hv-cta-lime);
+  outline-offset: 4px;
+}
+
+/* --- Columna derecha: encabezado + carrusel --- */
+.cat-tpl-a__products {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cat-tpl-a__heading {
+  margin: 0 0 12px;
+  font: 800 clamp(20px, 2vw, 26px)/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-dark);
+}
+
+/* Ventana del carrusel: recorta las tarjetas que quedan fuera.
+   El relleno deja ver la sombra y la elevación de las tarjetas. */
+.cat-tpl-a__viewport {
+  overflow: hidden;
+  padding: 8px 0 16px;
+  touch-action: pan-y;                 /* el dedo en horizontal mueve el carrusel, no la página */
+}
+
+/* Pista: se desplaza con transform (60 fps, sin recalcular el diseño) */
+.cat-tpl-a__track {
+  display: flex;
+  gap: var(--cat-tpl-a-gap);
+  transition: transform var(--cat-tpl-a-speed) cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+
+/* Saltos invisibles del bucle y arrastre con el dedo: sin animación */
+.cat-tpl-a__track.is-jumping,
+.cat-tpl-a__track.is-dragging {
+  transition: none;
+}
+
+/* --- Tarjeta de producto ---
+   Estilo de la tarjeta de Uiverse.io (Referencia 7) convertido a CSS puro.
+   3 capas: contenedor exterior → resplandor blanco difuminado → capa interior con el contenido. */
+/* From Uiverse.io by 05akalan57 - https://uiverse.io/05akalan57/thin-sloth-31 */
+/* MIT License, Copyright (c) 05akalan57 (Muhammet Emin Akalan) */
+
+/* Capa 1 · contenedor exterior: su color asoma como borde iluminado de 2 px.
+   El ancho se calcula para que entren exactamente N tarjetas (--cat-tpl-a-visible). */
+.cat-tpl-a__card {
+  position: relative;
+  display: flex;
+  flex: 0 0 calc((100% - (var(--cat-tpl-a-visible) - 1) * var(--cat-tpl-a-gap)) / var(--cat-tpl-a-visible));
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #3d3c3d;
+  filter: drop-shadow(0 20px 13px rgba(0, 0, 0, 0.03)) drop-shadow(0 8px 5px rgba(0, 0, 0, 0.08));
+  transition: transform 300ms var(--ease-out);
+}
+
+/* Capa 2 · resplandor blanco difuminado en la esquina superior izquierda */
+.cat-tpl-a__card-glow {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 117%;                         /* proporción original: w-56 sobre una tarjeta w-48 */
+  height: 75%;                         /* proporción original: h-48 sobre una tarjeta h-64 */
+  background: var(--hv-white);
+  filter: blur(50px);
+  pointer-events: none;
+}
+
+/* Capa 3 · interior oscuro (equivale a inset: 2px) que aloja el contenido */
+.cat-tpl-a__card-inner {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 2px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #323132;
+  opacity: 0.95;
+}
+
+/* Botón de favoritos (solo visual por ahora) */
+.cat-tpl-a__fav {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--hv-white);
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, transform 200ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cat-tpl-a__fav svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: fill 200ms ease;
+}
+
+/* Imagen del producto sobre un fondo un poco más claro para que destaque */
+.cat-tpl-a__media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 6 / 5;
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 70%);
+}
+
+.cat-tpl-a__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+  transition: transform 400ms var(--ease-out);
+}
+
+/* Sello de tienda con ícono de verificación */
+.cat-tpl-a__seal {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #D5D9D7;
+}
+
+.cat-tpl-a__seal svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* Nombre: negrita, máximo 2 líneas */
+.cat-tpl-a__name {
+  display: -webkit-box;
+  min-height: 2.6em;                   /* reserva 2 líneas: todas las tarjetas quedan alineadas */
+  margin: 0 0 4px;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--hv-white);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* Código del producto */
+.cat-tpl-a__code {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #A9ADAB;
+}
+
+/* Precios (Bs): antes tachado y actual grande; se empujan hacia abajo */
+.cat-tpl-a__prices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cat-tpl-a__price-old {
+  font-size: 13px;
+  color: #B3B7B5;
+}
+
+.cat-tpl-a__price {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--hv-white);
+}
+
+.cat-tpl-a__price small {
+  font-size: 0.6em;
+  font-weight: 700;
+}
+
+/* Botón "Agregar al carrito": verde lima con texto blanco (CTA de HOME VERDE) */
+.cat-tpl-a__cart {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--hv-cta-lime);
+  color: var(--hv-cta-text);
+  font: 700 14px/1.2 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  transition: background-color 200ms ease, transform 200ms var(--ease-out), box-shadow 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cat-tpl-a__card:hover {
+    transform: translateY(-4px);
+  }
+
+  .cat-tpl-a__card:hover .cat-tpl-a__img {
+    transform: scale(1.05);
+  }
+
+  .cat-tpl-a__fav:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #FF6B7D;
+    transform: scale(1.08);
+  }
+
+  .cat-tpl-a__fav:hover svg {
+    fill: currentColor;
+  }
+
+  .cat-tpl-a__cart:hover {
+    background: #79B12F;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(140, 198, 63, 0.35);
+  }
+}
+
+.cat-tpl-a__fav.is-touched {
+  color: #FF6B7D;
+}
+
+.cat-tpl-a__fav.is-touched svg {
+  fill: currentColor;
+}
+
+.cat-tpl-a__cart.is-touched {
+  background: #79B12F;
+}
+
+.cat-tpl-a__fav:focus-visible,
+.cat-tpl-a__cart:focus-visible {
+  outline: 2px solid var(--hv-accent-gold);
+  outline-offset: 2px;
+}
+
+/* --- Controles inferiores: flechas y puntitos --- */
+.cat-tpl-a__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+/* Con pocas tarjetas (todas visibles) no hace falta mover nada */
+.cat-tpl-a__carousel.is-static .cat-tpl-a__controls {
+  display: none;
+}
+
+.cat-tpl-a__arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--hv-border);
+  border-radius: 50%;
+  background: var(--hv-white);
+  color: var(--hv-primary-dark);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: background-color 200ms ease, color 200ms ease, transform 200ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cat-tpl-a__arrow svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cat-tpl-a__arrow:active {
+  transform: scale(0.94);
+}
+
+/* Puntitos: área táctil de 20 px con el punto dibujado en ::before */
+.cat-tpl-a__dots {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.cat-tpl-a__dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cat-tpl-a__dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: #C5CCC8;
+  transition: width 300ms var(--ease-out), background-color 300ms ease;
+}
+
+/* Puntito activo: píldora alargada verde */
+.cat-tpl-a__dot[aria-current="true"] {
+  width: 32px;
+}
+
+.cat-tpl-a__dot[aria-current="true"]::before {
+  width: 24px;
+  background: var(--hv-primary-dark);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cat-tpl-a__arrow:hover {
+    background: var(--hv-primary-dark);
+    color: var(--hv-white);
+  }
+
+  .cat-tpl-a__dot:hover::before {
+    background: var(--hv-primary-mid);
+  }
+}
+
+.cat-tpl-a__arrow:focus-visible,
+.cat-tpl-a__dot:focus-visible {
+  outline: 2px solid var(--hv-primary-mid);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+
 /* ---------- 10. Celular y tablet ---------- */
 
 /* Bienvenida en celular */
@@ -2472,6 +2989,108 @@ body.is-intro {
 }
 
 
+/* Categorías Diseño A · tablet (≤ 900 px): banner arriba a todo el ancho y carrusel debajo (3 visibles) */
+@media (max-width: 900px) {
+  .cat-tpl-a {
+    padding: 44px 18px;
+  }
+
+  .cat-tpl-a__inner {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .cat-tpl-a__banner {
+    min-height: 0;
+    aspect-ratio: 16 / 9;              /* imagen de celular (prod_blmovil.jpg) recortada a lo ancho */
+  }
+}
+
+/* Categorías Diseño A · celular (≤ 640 px): 2 tarjetas visibles, textos y márgenes más compactos */
+@media (max-width: 640px) {
+  .cat-tpl-a {
+    --cat-tpl-a-visible: 2;
+    --cat-tpl-a-gap: 10px;
+    padding: 36px 14px;
+  }
+
+  .cat-tpl-a__banner {
+    aspect-ratio: 5 / 4;
+    border-radius: 14px;
+  }
+
+  .cat-tpl-a__banner-text {
+    gap: 6px;
+    padding: 22px 20px;
+  }
+
+  .cat-tpl-a__banner-cta {
+    margin-top: 6px;
+    padding: 9px 22px;
+    font-size: 14px;
+  }
+
+  .cat-tpl-a__card-inner {
+    padding: 10px;
+  }
+
+  .cat-tpl-a__fav {
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .cat-tpl-a__fav svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .cat-tpl-a__media {
+    margin-bottom: 8px;
+    padding: 8px;
+  }
+
+  .cat-tpl-a__seal {
+    gap: 4px;
+    margin-bottom: 4px;
+    font-size: 10.5px;
+  }
+
+  .cat-tpl-a__seal svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .cat-tpl-a__name {
+    font-size: 13px;
+  }
+
+  .cat-tpl-a__code {
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+
+  .cat-tpl-a__prices {
+    padding-top: 8px;
+  }
+
+  .cat-tpl-a__price-old {
+    font-size: 11.5px;
+  }
+
+  .cat-tpl-a__price {
+    font-size: 17px;
+  }
+
+  .cat-tpl-a__cart {
+    margin-top: 10px;
+    padding: 9px 6px;
+    font-size: 12.5px;
+  }
+}
+
+
 /* ---------- 11. Movimiento reducido ----------
    Sin desplazamientos ni rebotes: solo estado crema fijo y fundidos de opacidad.
    app.js tampoco inicia la alternancia de color en este caso. */
@@ -2557,6 +3176,23 @@ body.is-intro {
   .hv-banner3-btn:hover,
   .hv-banner3-btn.is-touched {
     filter: none;
+  }
+
+  /* Categorías Diseño A: cambio de tarjeta sin deslizamiento y sin elevaciones ni zoom
+     (app.js además desactiva la rotación automática) */
+  .cat-tpl-a__track {
+    transition: none;
+  }
+
+  .cat-tpl-a__banner:hover,
+  .cat-tpl-a__card:hover,
+  .cat-tpl-a__cart:hover,
+  .cat-tpl-a__fav:hover,
+  .cat-tpl-a__banner-cta,
+  .cat-tpl-a__banner:hover .cat-tpl-a__banner-img,
+  .cat-tpl-a__banner.is-touched .cat-tpl-a__banner-img,
+  .cat-tpl-a__card:hover .cat-tpl-a__img {
+    transform: none !important;
   }
 
   /* Fondo: estrellitas fijas (sin parpadeo) y sin estrellas fugaces */
