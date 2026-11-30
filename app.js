@@ -114,7 +114,7 @@
     intro.dataset.phase = phase;
     // Ajusta el color de la barra del navegador en el celular.
     document.querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", phase === "green" ? "#0C2A20" : "#F4F2E9");
+      ?.setAttribute("content", phase === "green" ? "#0E2A1D" : "#F2F4F3");
   };
 
   // Programa el siguiente cambio. La espera cuenta desde que termina la transición anterior.
@@ -156,7 +156,7 @@
       document.body.classList.remove("is-intro");
       setPhase("cream");
       // Barra del navegador del celular en verde bosque, igual que el panel superior
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#053824");
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#FFFFFF");
       header.focus({ preventScroll: true }); // lleva el foco al panel para lectores de pantalla y teclado
     }, LEAVE_TOTAL);
   }, { once: true });
