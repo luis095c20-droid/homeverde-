@@ -10,7 +10,7 @@
    8. Carrusel principal (Fase 4): rotación, bucle, barritas y deslizamiento táctil
    9. Contador de promociones (Fase 5): cuenta regresiva y carrusel de 4 tarjetas
   10. Banner 3 con video (Fase 7): reproducción en bucle y pausa fuera de pantalla
-  11. Categorías con plantillas (Fase 8): configuración, Diseño A y despachador A/B/C
+  11. Categorías con plantillas (Fases 8 y 9): configuración, Diseños A y B y despachador A/B/C
    ============================================================= */
 
 (() => {
@@ -818,19 +818,22 @@
   }
 
 
-  /* ---------- 11. Categorías con plantillas (Fase 8): Diseño A, B y C ----------
+  /* ---------- 11. Categorías con plantillas (Fases 8 y 9): Diseño A, B y C ----------
      A) CONFIGURACIÓN: una entrada por categoría. Es lo único que se edita para
         agregar categorías o productos (a futuro, estos datos vendrán de la base de datos
         con exactamente los mismos campos).
      B) Utilidades: textos seguros y formato de precios en Bs.
      C) Diseño A: genera el HTML (banner-botón + carrusel de tarjetas).
      D) Diseño A: carrusel automático (3 s) + flechas + puntitos + deslizamiento táctil.
+     F) Diseño B: genera el HTML (encabezado + cupón, banner horizontal y tarjetas estilo paris.cl).
+     G) Diseño B: carrusel (PC de 1 en 1; celular en bloques 2×2 de 4 en 4).
      E) Despachador: elige la plantilla de cada categoría ("A", "B" o "C") y la dibuja.
      Los botones solo llevan atributos data-* (data-categoria, data-action, data-producto-id):
      todavía no navegan ni agregan al carrito. */
 
   // ▼▼▼ A) CONFIGURACIÓN DE CATEGORÍAS ▼▼▼
   // Campos de cada producto: id, nombre, marca, codigo, precioAntes, precio, imagen, categoria, ventas.
+  // Opcional: detalle (dato corto que el Diseño B muestra junto a la marca, ej. el tamaño 32").
   // El carrusel muestra los más vendidos primero ("ventas" de mayor a menor), hasta MAX_DESTACADOS.
   const MAX_DESTACADOS = 15;
 
@@ -893,8 +896,81 @@
         },
       ],
     },
+    {
+      id: "linea_negra",
+      plantilla: "B",                                   // "A", "B" o "C"
+      orden: 2,                                         // debajo de Línea Blanca
+      titulo: "Línea Negra",
+      // Encabezado del Diseño B: parte en negrita + parte en peso regular
+      encabezadoNegrita: "Equípate",
+      encabezado: "con nuestra línea de televisores",
+      textoBoton: "Ver más",                            // texto del botón cupón
+      imagenPc: "assets/categorias/linea_negra/prod_lnpc.jpg",
+      imagenMovil: "assets/categorias/linea_negra/prod_lnmovil.jpg",
+      // Valores ficticios de referencia (a futuro vendrán de la base de datos)
+      productos: [
+        {
+          id: 101,
+          nombre: "Televisor 43 pulgadas LG Smart TV Full HD webOS",
+          marca: "lg",
+          detalle: '43"',
+          codigo: "HV-LN-001",
+          precioAntes: 2999,
+          precio: 2499,
+          imagen: "assets/categorias/linea_negra/prod_ln1.png",
+          categoria: "linea_negra",
+          ventas: 140,
+        },
+        {
+          id: 102,
+          nombre: "Televisor 55 pulgadas Samsung Crystal UHD 4K",
+          marca: "samsung",
+          detalle: '55"',
+          codigo: "HV-LN-002",
+          precioAntes: 5499,
+          precio: 4699,
+          imagen: "assets/categorias/linea_negra/prod_ln2.png",
+          categoria: "linea_negra",
+          ventas: 118,
+        },
+        {
+          id: 103,
+          nombre: "Televisor 65 pulgadas Xiaomi A Pro QLED 4K Google TV",
+          marca: "xiaomi",
+          detalle: '65"',
+          codigo: "HV-LN-003",
+          precioAntes: 7999,
+          precio: 6799,
+          imagen: "assets/categorias/linea_negra/prod_ln3.png",
+          categoria: "linea_negra",
+          ventas: 97,
+        },
+        {
+          id: 104,
+          nombre: "Televisor 32 pulgadas JVC HD Android TV",
+          marca: "jvc",
+          detalle: '32"',
+          codigo: "HV-LN-004",
+          precioAntes: 1899,
+          precio: 1499,
+          imagen: "assets/categorias/linea_negra/prod_ln4.png",
+          categoria: "linea_negra",
+          ventas: 85,
+        },
+      ],
+    },
   ];
   // ▲▲▲ A) CONFIGURACIÓN DE CATEGORÍAS ▲▲▲
+
+  // Nombre visible de cada marca (a futuro: marcas.json / base de datos con id, nombre, logo).
+  const MARCAS = {
+    generica: "Home Verde",
+    lg: "LG",
+    samsung: "Samsung",
+    xiaomi: "Xiaomi",
+    jvc: "JVC",
+  };
+  const nombreMarca = (id) => MARCAS[id] || String(id ?? "");
 
 
   /* --- B) Utilidades --- */
@@ -1283,13 +1359,357 @@
   };
 
 
+  /* --- F) Diseño B: estructura HTML ---
+     Encabezado (negrita + regular) con botón cupón "Ver más", banner horizontal-botón
+     y tarjetas: franja verde (marca | detalle), imagen con rayo de luz y textos superpuestos. */
+
+  const renderTarjetaB = (producto) => {
+    const marca = nombreMarca(producto.marca);
+    return `
+    <article class="cat-tpl-b__card" data-producto-id="${escapeHtml(producto.id)}">
+      <button class="cat-tpl-b__link" type="button" data-action="ver-producto"
+              data-producto-id="${escapeHtml(producto.id)}"
+              aria-label="Ver ${escapeHtml(producto.nombre)}"></button>
+      <p class="cat-tpl-b__strip">
+        <span>${escapeHtml(marca)}</span>
+        ${producto.detalle
+          ? `<span class="cat-tpl-b__strip-sep" aria-hidden="true">|</span><span>${escapeHtml(producto.detalle)}</span>`
+          : ""}
+      </p>
+      <div class="cat-tpl-b__frame">
+        <div class="cat-tpl-b__media">
+          <img class="cat-tpl-b__img" src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}"
+               loading="lazy" decoding="async">
+          <div class="cat-tpl-b__info">
+            <h3 class="cat-tpl-b__name" title="${escapeHtml(producto.nombre)}">${escapeHtml(producto.nombre)}</h3>
+            ${producto.precioAntes > producto.precio
+              ? `<s class="cat-tpl-b__price-old"><span class="hv-sr-only">Antes: </span>${priceText(producto.precioAntes)}</s>`
+              : ""}
+            <strong class="cat-tpl-b__price"><span class="hv-sr-only">Precio: </span>${priceHtml(producto.precio)}</strong>
+            <button class="cat-tpl-b__cart" type="button" data-action="agregar-carrito"
+                    data-producto-id="${escapeHtml(producto.id)}">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  };
+
+  // Sección completa del Diseño B para una categoría.
+  const renderPlantillaB = (cat) => {
+    const productos = topVendidos(cat.productos);
+    const headingId = `cat-tpl-b-title-${escapeHtml(cat.id)}`;
+    const textoBoton = cat.textoBoton || "Ver más";
+
+    const section = htmlToElement(`
+      <section class="cat-tpl cat-tpl-b" data-plantilla="B" data-categoria="${escapeHtml(cat.id)}"
+               aria-labelledby="${headingId}">
+        <div class="cat-tpl-b__inner">
+
+          <header class="cat-tpl-b__header">
+            <h2 class="cat-tpl-b__heading" id="${headingId}">
+              ${cat.encabezadoNegrita ? `<strong>${escapeHtml(cat.encabezadoNegrita)}</strong> ` : ""}${escapeHtml(cat.encabezado)}
+            </h2>
+            <button class="cat-tpl-b__coupon" type="button" data-action="ver-categoria"
+                    data-categoria="${escapeHtml(cat.id)}"
+                    aria-label="${escapeHtml(textoBoton)}: ${escapeHtml(cat.titulo)}">
+              <span class="cat-tpl-b__coupon-body">${escapeHtml(textoBoton)}</span>
+            </button>
+          </header>
+
+          <button class="cat-tpl-b__banner" type="button" data-action="ver-categoria"
+                  data-categoria="${escapeHtml(cat.id)}" aria-label="Ver toda la categoría ${escapeHtml(cat.titulo)}">
+            <picture class="cat-tpl-b__banner-media">
+              <source media="(max-width: 640px)" srcset="${escapeHtml(cat.imagenMovil)}">
+              <img class="cat-tpl-b__banner-img" src="${escapeHtml(cat.imagenPc)}" alt=""
+                   loading="lazy" decoding="async">
+            </picture>
+          </button>
+
+          <div class="cat-tpl-b__carousel" role="region" aria-roledescription="carrusel"
+               aria-label="Productos de ${escapeHtml(cat.titulo)}">
+            <button class="cat-tpl-b__arrow" type="button" data-dir="prev" aria-label="Producto anterior">${ICONS.prev}</button>
+            <div class="cat-tpl-b__viewport">
+              <div class="cat-tpl-b__track">
+                ${productos.map(renderTarjetaB).join("")}
+              </div>
+            </div>
+            <button class="cat-tpl-b__arrow" type="button" data-dir="next" aria-label="Producto siguiente">${ICONS.next}</button>
+          </div>
+
+        </div>
+      </section>`);
+
+    // Los botones aún no hacen nada: quedan listos (data-*) para conectar navegación y carrito.
+    section.querySelectorAll(".cat-tpl-b__coupon, .cat-tpl-b__banner, .cat-tpl-b__link, .cat-tpl-b__cart")
+      .forEach(addTouchFeedback);
+    return section;
+  };
+
+
+  /* --- G) Diseño B: carrusel ---
+     PC/tablet: tarjetas en fila (4 o 3, lo decide style.css) que avanzan de 1 en 1 en bucle
+     continuo, también con exactamente 4 productos (1 → 2 → 3 → 4 → 1).
+     Celular: se agrupan las tarjetas en bloques de 4 (cuadrícula 2×2). Con 4 productos o
+     menos queda fija; con más, rota de bloque en bloque cada 3 s y se puede deslizar.
+     El bucle usa copias a cada lado, igual que el Diseño A. */
+  const initCarruselB = (section) => {
+    const carousel = section.querySelector(".cat-tpl-b__carousel");
+    const viewport = carousel.querySelector(".cat-tpl-b__viewport");
+    const track = carousel.querySelector(".cat-tpl-b__track");
+    const cards = [...track.children];
+    if (!cards.length) return;
+
+    const sectionVar = (name, fallback) => getComputedStyle(section).getPropertyValue(name).trim() || fallback;
+    const interval = toMs(sectionVar("--cat-tpl-b-interval", "3s"));
+    const speed = () => toMs(sectionVar("--cat-tpl-b-speed", "600ms"));
+
+    let slides = [];      // lo que se desliza: tarjetas (PC) o bloques 2×2 (celular)
+    let mode = "";        // "fila" o "bloques-N"
+    let visible = 0;      // diapositivas visibles a la vez
+    let pos = 0;          // posición en la pista, contando las copias del inicio
+    let offset = 0;       // desplazamiento actual en px
+    let busy = false;     // hay un deslizamiento en curso
+    let timer = null;
+    let inView = false, hoverPaused = false, touchPaused = false, focusPaused = false, dragging = false;
+
+    const readAgrupar = () => parseInt(sectionVar("--cat-tpl-b-agrupar", "0"), 10) || 0;
+    const readVisible = () => parseInt(sectionVar("--cat-tpl-b-visible", "4"), 10) || 4;
+    const readMode = () => (readAgrupar() > 0 ? `bloques-${readAgrupar()}` : "fila");
+    const total = () => slides.length;
+    // En fila se mueve aunque haya justo 4 (lo pide el diseño); en bloques, solo con más de 1 bloque.
+    const isStatic = () => (mode === "fila" ? total() < visible : total() <= 1);
+    const stepWidth = () => slides[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0);
+    const realIndex = () => (((pos - visible) % total()) + total()) % total();
+
+    const setOffset = (px) => {
+      offset = px;
+      track.style.transform = `translate3d(${px}px, 0, 0)`;
+    };
+
+    // Aplica un cambio sin animación.
+    const jump = (fn) => {
+      track.classList.add("is-jumping");
+      fn();
+      void track.offsetWidth;
+      track.classList.remove("is-jumping");
+    };
+
+    const place = () => jump(() => setOffset(isStatic() ? 0 : -pos * stepWidth()));
+
+    // Desliza hasta "px" y luego ejecuta "done" (con respaldo por si no llega transitionend).
+    const animateTo = (px, done) => {
+      const animates = parseFloat(getComputedStyle(track).transitionDuration) > 0;
+      if (!animates || Math.abs(offset - px) < 0.5) {
+        setOffset(px);
+        done();
+        return;
+      }
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        track.removeEventListener("transitionend", onEnd);
+        clearTimeout(fallback);
+        done();
+      };
+      const onEnd = (event) => {
+        if (event.target === track && event.propertyName === "transform") finish();
+      };
+      const fallback = setTimeout(finish, speed() + 200);
+      track.addEventListener("transitionend", onEnd);
+      setOffset(px);
+    };
+
+    // Si quedó sobre una copia, salta a la diapositiva real equivalente.
+    const normalize = () => {
+      if (pos >= total() + visible) pos -= total();
+      else if (pos < visible) pos += total();
+      place();
+    };
+
+    const goTo = (newPos) => {
+      if (busy || isStatic()) return;
+      busy = true;
+      pos = newPos;
+      animateTo(-pos * stepWidth(), () => {
+        normalize();
+        busy = false;
+      });
+    };
+
+    const next = () => goTo(pos + 1);
+    const prev = () => goTo(pos - 1);
+
+    // Copias decorativas: no se leen ni se pueden enfocar (inert).
+    const makeClone = (node) => {
+      const clone = node.cloneNode(true);
+      clone.classList.add("is-clone");
+      clone.setAttribute("aria-hidden", "true");
+      clone.inert = true;
+      return clone;
+    };
+
+    // (Re)arma la pista según el modo: fila de tarjetas o bloques 2×2.
+    const build = () => {
+      const agrupar = readAgrupar();
+      const newMode = readMode();
+      const keepIndex = newMode === mode && slides.length ? realIndex() : 0;
+
+      // Limpia: quita copias y deshace los bloques (las tarjetas vuelven a la pista en orden).
+      track.querySelectorAll(".is-clone").forEach((clone) => clone.remove());
+      track.append(...cards);
+      track.querySelectorAll(".cat-tpl-b__page").forEach((page) => page.remove());
+
+      if (agrupar > 0) {
+        slides = [];
+        for (let i = 0; i < cards.length; i += agrupar) {
+          const page = document.createElement("div");
+          page.className = "cat-tpl-b__page";
+          page.append(...cards.slice(i, i + agrupar));
+          slides.push(page);
+        }
+        track.append(...slides);
+      } else {
+        slides = cards;
+      }
+
+      mode = newMode;
+      visible = agrupar > 0 ? 1 : readVisible();
+      carousel.classList.toggle("is-static", isStatic());
+      if (!isStatic()) {
+        track.prepend(...slides.slice(-visible).map(makeClone));
+        track.append(...slides.slice(0, visible).map(makeClone));
+      }
+      pos = visible + keepIndex;
+      place();
+    };
+
+    /* Rotación automática cada 3 s: se pausa con el cursor encima, al tocar, al arrastrar,
+       al navegar con teclado, fuera de pantalla o con la pestaña oculta.
+       Con "reducir movimiento" no gira sola (las flechas y el deslizamiento siguen funcionando). */
+    const canRotate = () => !reduceMotion && !isStatic() && inView && !hoverPaused &&
+      !touchPaused && !focusPaused && !dragging && !document.hidden;
+
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!canRotate()) return;
+      timer = setTimeout(() => {
+        next();
+        schedule();
+      }, interval);
+    };
+
+    // Control manual con flechas (reinician la cuenta de 3 s).
+    carousel.querySelectorAll(".cat-tpl-b__arrow").forEach((arrow) => {
+      arrow.addEventListener("click", () => {
+        if (arrow.dataset.dir === "next") next();
+        else prev();
+        schedule();
+      });
+    });
+
+    // Pausa con el cursor encima.
+    carousel.addEventListener("mouseenter", () => { hoverPaused = true; clearTimeout(timer); });
+    carousel.addEventListener("mouseleave", () => { hoverPaused = false; schedule(); });
+
+    // Pausa al navegar con teclado dentro del carrusel.
+    carousel.addEventListener("focusin", (event) => {
+      if (event.target.matches(":focus-visible")) {
+        focusPaused = true;
+        clearTimeout(timer);
+      }
+    });
+    carousel.addEventListener("focusout", (event) => {
+      if (focusPaused && !carousel.contains(event.relatedTarget)) {
+        focusPaused = false;
+        schedule();
+      }
+    });
+
+    // Solo gira cuando está en pantalla y la pestaña está visible.
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      schedule();
+    }, { threshold: 0.3 }).observe(viewport);
+    document.addEventListener("visibilitychange", schedule);
+
+    // Deslizamiento con el dedo (swipe): la pista sigue al dedo y al soltar avanza o vuelve.
+    let sx = 0, sy = 0, dx = 0, axis = null;
+
+    viewport.addEventListener("touchstart", (event) => {
+      touchPaused = true;
+      clearTimeout(timer);
+      const t = event.touches[0];
+      sx = t.clientX;
+      sy = t.clientY;
+      dx = 0;
+      axis = null;
+    }, { passive: true });
+
+    viewport.addEventListener("touchmove", (event) => {
+      if (isStatic() || (busy && !dragging)) return;
+      const t = event.touches[0];
+      const mx = t.clientX - sx;
+      const my = t.clientY - sy;
+
+      if (!axis && (Math.abs(mx) > 8 || Math.abs(my) > 8)) {
+        axis = Math.abs(mx) > Math.abs(my) ? "x" : "y";
+        if (axis === "x") {
+          dragging = true;
+          track.classList.add("is-dragging");
+        }
+      }
+
+      if (dragging) {
+        const limit = stepWidth() * visible - 1; // nunca deja ver un hueco vacío
+        dx = Math.max(-limit, Math.min(limit, mx));
+        setOffset(-pos * stepWidth() + dx);
+      }
+    }, { passive: true });
+
+    const endTouch = () => {
+      touchPaused = false;
+      if (dragging) {
+        dragging = false;
+        track.classList.remove("is-dragging");
+        const step = stepWidth();
+        // Basta con arrastrar el 20% de una diapositiva para cambiar.
+        const steps = Math.abs(dx) > step * 0.2 ? Math.max(1, Math.round(Math.abs(dx) / step)) : 0;
+        busy = true;
+        pos -= Math.sign(dx) * steps;
+        animateTo(-pos * step, () => {
+          normalize();
+          busy = false;
+        });
+      }
+      schedule();
+    };
+
+    viewport.addEventListener("touchend", endTouch);
+    viewport.addEventListener("touchcancel", endTouch);
+
+    // Al cambiar el tamaño: si cambia el modo (fila ↔ bloques) o las visibles, rearma la pista.
+    let resizeFrame = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        if (busy || dragging) return;
+        if (readMode() !== mode || (mode === "fila" && readVisible() !== visible)) build();
+        else place();
+      });
+    }).observe(viewport);
+
+    build();
+  };
+
+
   /* --- E) Despachador de plantillas ---
      Cada plantilla define cómo se dibuja (render) y qué comportamiento tiene (init).
      Para crear el Diseño B o C: escribir sus funciones y registrarlas aquí;
      luego basta con poner plantilla: "B" o "C" en la configuración de la categoría. */
   const PLANTILLAS = {
     A: { render: renderPlantillaA, init: initCarruselA },
-    B: null, // pendiente: Diseño B
+    B: { render: renderPlantillaB, init: initCarruselB },
     C: null, // pendiente: Diseño C
   };
 
