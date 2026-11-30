@@ -1504,10 +1504,10 @@ body.is-intro {
   initial-value: 0deg;
 }
 
-/* Contenedor de ancho completo: degradado verde bosque → esmeralda con un brillo violeta
-   (paleta oficial; reemplaza al antiguo fondo verde lima). Las imágenes
-   assets/contador/contador_fondopc.jpg y contador_fondomovil.jpg quedan en la carpeta
-   por si se quieren volver a usar. */
+/* Contenedor de ancho completo con la imagen de fondo del contador:
+   assets/contador/contador_fondopc.jpg en computadora (en celular cambia a
+   contador_fondomovil.jpg, ver el bloque "Contador · celular" más abajo).
+   El color verde bosque de detrás solo se ve mientras la imagen carga o si falta. */
 .hv-countdown-section {
   --hv-countdown-interval: 3000ms;   /* tiempo entre un giro y el siguiente del carrusel */
   --hv-countdown-speed: 650ms;       /* duración del desplazamiento de las tarjetas */
@@ -1520,10 +1520,7 @@ body.is-intro {
   width: 100%;
   overflow-x: hidden;                /* nunca genera scroll horizontal */
   padding: 34px 0 30px;
-  background:
-    radial-gradient(ellipse 55% 80% at 85% 10%, rgba(255, 194, 14, 0.32) 0%, rgba(255, 194, 14, 0) 70%),
-    radial-gradient(ellipse 50% 70% at 10% 100%, rgba(140, 198, 63, 0.16) 0%, rgba(140, 198, 63, 0) 70%),
-    linear-gradient(135deg, var(--hv-primary-dark) 0%, var(--hv-primary-mid) 100%);
+  background: var(--hv-primary-dark) url("assets/contador/contador_fondopc.jpg") center / cover no-repeat;
   color: var(--hv-white);
 }
 
@@ -2239,6 +2236,8 @@ body.is-intro {
     --hv-cd-visible: 1.35;
     --hv-cd-gap: 16px;
     padding: 26px 0 20px;
+    /* Fondo vertical para celular */
+    background-image: url("assets/contador/contador_fondomovil.jpg");
   }
 
   .hv-countdown-header {
