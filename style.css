@@ -51,6 +51,13 @@
   --hv-text-muted: #555555;     /* Gris — textos secundarios y especificaciones */
   --hv-cta-text: var(--hv-white); /* Texto de los botones lima: blanco en negrita */
 
+  /* Panel superior (nivel 1): conserva el diseño original verde oscuro de HOME VERDE */
+  --hv-hdr-bg: #053824;         /* fondo verde bosque profundo */
+  --hv-hdr-text: #F8FAF0;       /* logo, textos y campo del buscador en crema */
+  --hv-hdr-accent: #5CE682;     /* íconos y lupa en verde menta */
+  --hv-hdr-hover: #0B6623;      /* hover de la lupa y opción elegida */
+  --hv-hdr-soft: #E5EFE7;       /* resaltado de opciones del desplegable */
+
   /* Nombres anteriores: se conservan para no romper reglas existentes,
      pero ahora apuntan a la paleta nueva. */
   --hv-surface: var(--hv-bg-base);
@@ -597,14 +604,14 @@ body.is-intro {
   color: var(--hv-charcoal);
 }
 
-/* Panel superior: fondo blanco puro con línea sutil, fijo arriba al hacer scroll */
+/* Panel superior: fondo sólido verde bosque profundo (identidad de marca), fijo arriba al hacer scroll */
 .hv-header {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: var(--hv-white);
-  color: var(--hv-text);
-  box-shadow: 0 10px 30px -22px rgba(20, 58, 41, 0.45);
+  background: var(--hv-hdr-bg);
+  color: var(--hv-hdr-text);
+  box-shadow: 0 10px 30px -22px rgba(5, 56, 36, 0.45);
   outline: none;
 }
 
@@ -657,14 +664,14 @@ body.is-intro {
   gap: 18px;
 }
 
-/* 1. Logotipo: el PNG original se usa como máscara y se pinta en el verde exacto
-   del logo (#143A29), así se integra sobre el fondo blanco sin recuadros */
+/* 1. Logotipo: el PNG original se usa como máscara y se pinta en crema,
+   así se lee sobre el panel oscuro conservando su forma exacta */
 .hv-logo__mark {
   display: block;
   height: 38px;
   width: auto;
   aspect-ratio: 1900 / 352;
-  background-color: var(--hv-primary-dark);
+  background-color: var(--hv-hdr-text);
   -webkit-mask: url("assets/homeverde-logo.png") center / contain no-repeat;
   mask: url("assets/homeverde-logo.png") center / contain no-repeat;
 }
@@ -675,10 +682,10 @@ body.is-intro {
   align-items: center;
   gap: 8px;
   padding: 9px 14px;
-  border: 1px solid var(--hv-border);
+  border: 1px solid rgba(248, 250, 240, 0.35);
   border-radius: 9999px;
   background: transparent;
-  color: var(--hv-text);
+  color: var(--hv-hdr-text);
   font: 500 14px/1 "Helvetica Neue", Arial, sans-serif;
   white-space: nowrap;
   cursor: pointer;
@@ -687,7 +694,7 @@ body.is-intro {
 }
 
 .hv-location .hv-icon {
-  color: var(--hv-primary-mid);
+  color: var(--hv-hdr-accent);
 }
 
 .hv-location__chevron {
@@ -713,12 +720,12 @@ body.is-intro {
   margin: 0;
   padding: 6px;
   list-style: none;
-  background: var(--hv-white);
-  border: 1px solid var(--hv-border);
+  background: var(--hv-hdr-text);
+  border: 1px solid rgba(5, 56, 36, 0.16);
   border-radius: 16px;
   box-shadow:
-    0 18px 40px -18px rgba(20, 58, 41, 0.45),
-    0 2px 6px rgba(20, 58, 41, 0.08);
+    0 18px 40px -18px rgba(5, 56, 36, 0.45),
+    0 2px 6px rgba(5, 56, 36, 0.08);
   transform-origin: top left;
   /* Cerrado: invisible y fuera del orden de tabulación */
   opacity: 0;
@@ -755,7 +762,7 @@ body.is-intro {
   padding: 10px 14px;
   border-radius: 10px;
   font: 500 14px/1.2 "Helvetica Neue", Arial, sans-serif;
-  color: var(--hv-charcoal);
+  color: var(--hv-hdr-bg);
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -765,18 +772,18 @@ body.is-intro {
 /* Opción enfocada con teclado o tocada */
 .hv-location-menu__option:focus-visible,
 .hv-location-menu__option.is-touched {
-  background-color: var(--hv-light);
+  background-color: var(--hv-hdr-soft);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .hv-location-menu__option:hover {
-    background-color: var(--hv-light);
+    background-color: var(--hv-hdr-soft);
   }
 }
 
 /* Departamento elegido: texto verde y una marca de verificación */
 .hv-location-menu__option[aria-selected="true"] {
-  color: var(--hv-green);
+  color: var(--hv-hdr-hover);
   font-weight: 700;
 }
 
@@ -785,12 +792,12 @@ body.is-intro {
   width: 6px;
   height: 11px;
   margin-right: 2px;
-  border: solid var(--hv-green);
+  border: solid var(--hv-hdr-hover);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg) translateY(-2px);
 }
 
-/* 3. Buscador: campo gris hielo con borde sutil (se distingue sobre el encabezado blanco) */
+/* 3. Buscador: campo marfil intenso con borde verde sutil (destaca sobre el panel crema) */
 .hv-search {
   flex: 1;
   min-width: 0;
@@ -798,16 +805,16 @@ body.is-intro {
   align-items: center;
   height: 46px;
   padding: 4px 4px 4px 20px;
-  background: var(--hv-bg-base);
-  border: 1px solid var(--hv-border);
+  background: var(--hv-hdr-text);
+  border: 1px solid transparent;
   border-radius: 9999px;
   transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
 /* Al escribir, el borde se refuerza con el verde de marca */
 .hv-search:focus-within {
-  border-color: var(--hv-primary-mid);
-  box-shadow: 0 0 0 4px rgba(140, 198, 63, 0.35);
+  border-color: var(--hv-hdr-hover);
+  box-shadow: 0 0 0 4px rgba(92, 230, 130, 0.35);
 }
 
 .hv-search__input {
@@ -816,15 +823,15 @@ body.is-intro {
   border: 0;
   background: transparent;
   font: 400 15px/1.2 "Helvetica Neue", Arial, sans-serif;
-  color: var(--hv-charcoal);
+  color: var(--hv-hdr-bg);
   outline: none;
 }
 
 .hv-search__input::placeholder {
-  color: rgba(85, 85, 85, 0.8);
+  color: rgba(41, 45, 43, 0.55);
 }
 
-/* Botón de lupa en verde lima (acción principal) */
+/* Botón de lupa en verde profundo */
 .hv-search__btn {
   display: grid;
   place-items: center;
@@ -833,8 +840,8 @@ body.is-intro {
   flex: none;
   border: 0;
   border-radius: 50%;
-  background-color: var(--hv-cta-lime);      /* botón de búsqueda destacado (CTA) */
-  color: var(--hv-cta-text);
+  background-color: var(--hv-hdr-accent);      /* botón de búsqueda destacado (CTA) */
+  color: var(--hv-hdr-bg);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: background-color 200ms ease, transform 160ms var(--ease-out);
@@ -861,7 +868,7 @@ body.is-intro {
   border: 0;
   border-radius: 9999px;
   background: transparent;
-  color: var(--hv-text);
+  color: var(--hv-hdr-text);
   font: 500 14px/1 "Helvetica Neue", Arial, sans-serif;
   white-space: nowrap;
   cursor: pointer;
@@ -870,24 +877,24 @@ body.is-intro {
 }
 
 .hv-action .hv-icon {
-  color: var(--hv-primary-mid);
+  color: var(--hv-hdr-accent);
   transition: transform 400ms var(--ease-elastic);
 }
 
 /* Estados activos del Nivel 1.
    Hover solo con mouse; en celular, app.js aplica .is-touched al tocar. */
 @media (hover: hover) and (pointer: fine) {
-  .hv-location:hover { background-color: var(--hv-bg-base); border-color: var(--hv-primary-mid); }
+  .hv-location:hover { background-color: rgba(248, 250, 240, 0.12); border-color: rgba(248, 250, 240, 0.6); }
   .hv-location:hover .hv-location__chevron { transform: translateY(2px); }
-  .hv-search__btn:hover { background-color: var(--hv-primary-mid); color: var(--hv-white); }
-  .hv-action:hover { background-color: var(--hv-bg-base); }
+  .hv-search__btn:hover { background-color: var(--hv-hdr-hover); color: var(--hv-hdr-text); }
+  .hv-action:hover { background-color: rgba(248, 250, 240, 0.12); }
   .hv-action:hover .hv-icon { transform: translateY(-2px) scale(1.08); }
 }
 
-.hv-location.is-touched { background-color: var(--hv-bg-base); border-color: var(--hv-primary-mid); }
+.hv-location.is-touched { background-color: rgba(248, 250, 240, 0.12); border-color: rgba(248, 250, 240, 0.6); }
 .hv-location.is-touched .hv-location__chevron { transform: translateY(2px); }
-.hv-search__btn.is-touched { background-color: var(--hv-primary-mid); color: var(--hv-white); }
-.hv-action.is-touched { background-color: var(--hv-bg-base); }
+.hv-search__btn.is-touched { background-color: var(--hv-hdr-hover); color: var(--hv-hdr-text); }
+.hv-action.is-touched { background-color: rgba(248, 250, 240, 0.12); }
 .hv-action.is-touched .hv-icon { transform: translateY(-2px) scale(1.08); }
 
 /* Respuesta al presionar */
@@ -897,9 +904,8 @@ body.is-intro {
 /* Foco visible con teclado */
 .hv-location:focus-visible,
 .hv-search__btn:focus-visible,
-.hv-action:focus-visible,
-.hv-pill-btn:focus-visible {
-  outline: 2px solid var(--hv-primary-mid);
+.hv-action:focus-visible {
+  outline: 2px solid var(--hv-hdr-accent);
   outline-offset: 3px;
 }
 
@@ -913,11 +919,13 @@ body.is-intro {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 20px;
-  /* Franja continua en el verde del logo (barra de beneficios): el color se extiende de borde
-     a borde de la pantalla aunque el contenido quede centrado (sombra de 100vmax recortada) */
-  background: var(--hv-primary-dark);
-  box-shadow: 0 0 0 100vmax var(--hv-primary-dark);
-  color: var(--hv-white);
+  /* Franja continua en blanco puro: contrasta con el panel verde oscuro de arriba.
+     El color se extiende de borde a borde de la pantalla aunque el contenido quede
+     centrado (sombra de 100vmax recortada a los lados). */
+  background: var(--hv-white);
+  box-shadow: 0 0 0 100vmax var(--hv-white);
+  border-bottom: 1px solid var(--hv-border);
+  color: var(--hv-primary-dark);
   clip-path: inset(0 -100vmax);
 }
 
@@ -1030,6 +1038,12 @@ body.is-intro {
   transform: translateY(0) scale(0.98);
 }
 
+/* Foco con teclado de los botones píldora: anillo verde bosque, visible sobre la franja blanca */
+.hv-pill-btn:focus-visible {
+  outline: 2px solid var(--hv-primary-mid);
+  outline-offset: 3px;
+}
+
 /* Variante destacada: naranja cálido para el acceso principal ("Todas las categorías").
    Es el único botón naranja del encabezado, así la mirada va primero ahí. */
 .hv-pill-btn--accent {
@@ -1108,12 +1122,12 @@ body.is-intro {
   65%      { opacity: 0; }
 }
 
-/* Cada letra: crema sobre la franja esmeralda, se ilumina al pasar el haz */
+/* Cada letra: verde del logo sobre la franja blanca, se ilumina al pasar el haz */
 .hv-brand-sweep__letter {
   position: relative;
   z-index: 2;
   display: inline-block;
-  color: var(--hv-white);
+  color: var(--hv-primary-dark);
   opacity: 0.72;
   animation: hv-letter-glow 4s linear infinite;
 }
