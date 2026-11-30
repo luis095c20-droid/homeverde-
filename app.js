@@ -11,7 +11,6 @@
    9. Contador de promociones (Fase 5): cuenta regresiva y carrusel de 4 tarjetas
   10. Explora nuestras categorías (Fase 6): objetos 3D animados con Three.js
   11. Banner 3 con video (Fase 7): reproducción en bucle y pausa fuera de pantalla
-  12. Banner 2: ajuste del borde neón a la parte visible del PNG
    ============================================================= */
 
 (() => {
@@ -1215,83 +1214,5 @@
       if (document.hidden) banner3Video.pause();
       else if (banner3Visible) tryPlay();
     });
-  }
-
-
-  /* ---------- 12. Banner 2: borde neón ajustado al PNG ----------
-     El PNG del banner 2 puede traer zonas transparentes alrededor del recuadro.
-     Aquí se mide la parte visible (opaca) de la imagen que se está mostrando
-     (computadora o celular) y se pasa su posición y la curva de sus esquinas al CSS,
-     para que el marco luminoso abrace el recuadro aunque se cambie el archivo. */
-  const banner2Img = home.querySelector(".hv-banner2__img");
-  const banner2Glow = home.querySelector(".hv-banner2__glow");
-
-  const fitBanner2Glow = () => {
-    if (!banner2Img.naturalWidth) return;
-
-    // Se analiza una copia reducida (máx. 600 px de ancho): suficiente precisión y rápido.
-    const scale = Math.min(1, 600 / banner2Img.naturalWidth);
-    const w = Math.max(1, Math.round(banner2Img.naturalWidth * scale));
-    const h = Math.max(1, Math.round(banner2Img.naturalHeight * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(banner2Img, 0, 0, w, h);
-
-    let data;
-    try {
-      data = ctx.getImageData(0, 0, w, h).data;
-    } catch (err) {
-      return; // sin permiso para leer píxeles (p. ej. abriendo el archivo local): queda el respaldo del CSS
-    }
-
-    const opaque = (x, y) => data[(y * w + x) * 4 + 3] > 128;
-
-    // Recuadro que contiene todos los píxeles visibles
-    let top = h, bottom = -1, left = w, right = -1;
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        if (opaque(x, y)) {
-          if (y < top) top = y;
-          if (y > bottom) bottom = y;
-          if (x < left) left = x;
-          if (x > right) right = x;
-        }
-      }
-    }
-    if (bottom < 0) return; // imagen totalmente transparente
-
-    // Curva de las esquinas: filas desde arriba hasta que el borde izquierdo llega a su posición final
-    let radius = 0;
-    for (let y = top; y <= bottom; y++) {
-      let x = left;
-      while (x <= right && !opaque(x, y)) x++;
-      if (x - left <= 1) break;
-      radius = y - top + 1;
-    }
-
-    const pct = (value, total) => `${(value / total) * 100}%`;
-    banner2Glow.style.setProperty("--b2-top", pct(top, h));
-    banner2Glow.style.setProperty("--b2-bottom", pct(h - 1 - bottom, h));
-    banner2Glow.style.setProperty("--b2-left", pct(left, w));
-    banner2Glow.style.setProperty("--b2-right", pct(w - 1 - right, w));
-
-    // El radio se guarda como fracción del ancho y se vuelve a píxeles con el ancho real en pantalla
-    banner2Glow.dataset.radius = String(radius / w);
-    updateBanner2Radius();
-  };
-
-  const updateBanner2Radius = () => {
-    const ratio = parseFloat(banner2Glow.dataset.radius);
-    if (Number.isNaN(ratio)) return;
-    banner2Glow.style.setProperty("--b2-radius", `${ratio * banner2Img.clientWidth}px`);
-  };
-
-  if (banner2Img && banner2Glow) {
-    // "load" se repite cuando <picture> cambia entre la imagen de computadora y la de celular
-    banner2Img.addEventListener("load", fitBanner2Glow);
-    if (banner2Img.complete) fitBanner2Glow();
-    new ResizeObserver(updateBanner2Radius).observe(banner2Img);
   }
 })();

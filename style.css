@@ -1478,48 +1478,18 @@ body.is-intro {
   position: relative;
   z-index: 1;                    /* por encima del fondo animado */
   max-width: 1504px;             /* ancho máximo: imagen de hasta ~1376 px, proporción similar a Dismac */
-  margin: 40px auto 48px;        /* separación del carrusel (arriba) y de la siguiente sección (abajo) */
+  margin: 28px auto 36px;        /* separación del carrusel (arriba) y de la siguiente sección (abajo) */
   padding-inline: clamp(32px, 5vw, 64px); /* márgenes laterales simétricos que crecen con la pantalla */
   background: transparent;
 }
 
 /* La imagen escala con su proporción original, sin recortes ni deformación */
 .hv-banner2__img {
-  position: relative;
-  z-index: 1;                    /* encima del marco neón: tapa su interior */
   display: block;
   width: 100%;
   height: auto;
   user-select: none;
   -webkit-user-drag: none;
-}
-
-/* Escenario: referencia de posición para el marco neón */
-.hv-banner2__stage {
-  position: relative;
-}
-
-/* Marco neón alrededor del recuadro visible del PNG (mismo efecto que "SOLO X POCAS HORAS").
-   app.js calcula --b2-top/right/bottom/left (en %) y --b2-radius a partir de la transparencia
-   del PNG. Los valores de abajo son el respaldo si no se puede medir: el marco cubre toda la imagen. */
-.hv-banner2 .hv-banner2__glow {   /* más específico que .hv-neon (definido más abajo) */
-  --hv-neon: var(--hv-cta-lime);           /* destello lima, igual que en el contador */
-  --hv-neon-fill: var(--hv-primary-dark);  /* relleno oculto bajo la imagen */
-  position: absolute;
-  z-index: 0;
-  top: calc(var(--b2-top, 0%) - 2px);      /* -2px: el borde asoma justo por fuera del recuadro */
-  right: calc(var(--b2-right, 0%) - 2px);
-  bottom: calc(var(--b2-bottom, 0%) - 2px);
-  left: calc(var(--b2-left, 0%) - 2px);
-  border-radius: calc(var(--b2-radius, 24px) + 2px);
-  pointer-events: none;
-}
-
-/* Resplandor un poco más amplio que en la píldora, proporcional al tamaño del banner */
-.hv-banner2 .hv-banner2__glow::before {
-  inset: -5px;
-  filter: blur(14px);
-  opacity: 0.85;
 }
 
 
@@ -2377,7 +2347,7 @@ body.is-intro {
 /* Banner 2 · celular: menos separación y márgenes laterales más angostos */
 @media (max-width: 768px) {
   .hv-banner2 {
-    margin: 24px auto 32px;
+    margin: 18px auto 24px;
     padding-inline: 14px;
   }
 }
