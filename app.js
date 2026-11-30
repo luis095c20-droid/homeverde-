@@ -11,6 +11,7 @@
    9. Contador de promociones (Fase 5): cuenta regresiva y carrusel de 4 tarjetas
   10. Banner 3 con video (Fase 7): reproducción en bucle y pausa fuera de pantalla
   11. Categorías con plantillas (Fases 8 y 9): configuración, Diseños A y B y despachador A/B/C
+  12. Conoce las marcas (Fase 10): arreglo MARCAS y renderSeccionMarcas()
    ============================================================= */
 
 (() => {
@@ -1710,4 +1711,62 @@
         plantilla.init?.(section);
       });
   }
+
+
+  /* ---------- 12. Conoce las marcas (Fase 10) ----------
+     Cada marca es una tarjeta-botón acolchada con su logo centrado (estilos en style.css, sección 9.14).
+     Para sumar una marca basta con agregar un objeto al arreglo: la cuadrícula
+     la acomoda sola (4 por fila en PC, 2 en celular) sin tocar el HTML ni el CSS.
+     A futuro este arreglo vendrá de la base de datos / panel administrativo. */
+
+  /* --- A) Configuración de marcas ---
+     id:     identificador en minúsculas; se usa en data-marca (filtro futuro de productos)
+     nombre: nombre visible para lectores de pantalla y texto alternativo del logo
+     logo:   ruta del PNG en assets/logo_marcas/ */
+  const MARCAS = [
+    { id: "jbl",     nombre: "JBL",     logo: "assets/logo_marcas/jbl.png" },
+    { id: "jvc",     nombre: "JVC",     logo: "assets/logo_marcas/jvc.png" },
+    { id: "kenwood", nombre: "Kenwood", logo: "assets/logo_marcas/kenwood.png" },
+    { id: "lg",      nombre: "LG",      logo: "assets/logo_marcas/lg.png" },
+    { id: "master",  nombre: "Master",  logo: "assets/logo_marcas/master.png" },
+    { id: "rca",     nombre: "RCA",     logo: "assets/logo_marcas/rca.png" },
+    { id: "tcl",     nombre: "TCL",     logo: "assets/logo_marcas/tcl.png" },
+    { id: "xiaomi",  nombre: "Xiaomi",  logo: "assets/logo_marcas/xiaomi.png" },
+    // Novena marca lista para activar (el archivo pngwing.com.png es el logo de Samsung):
+    // { id: "samsung", nombre: "Samsung", logo: "assets/logo_marcas/pngwing.com.png" },
+  ];
+
+  /* --- B) Dibujo de la sección ---
+     Recibe cualquier lista de marcas { id, nombre, logo } y crea una tarjeta por cada una.
+     Por ahora los botones no navegan: llevan data-marca para que, más adelante,
+     un clic abra la vista filtrada con los productos de esa marca. */
+  function renderSeccionMarcas(listaMarcas) {
+    const grid = home.querySelector(".marcas-sec__grid");
+    if (!grid) return;
+
+    const items = listaMarcas.map((marca) => {
+      const li = document.createElement("li");
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "marca-card";
+      btn.dataset.marca = marca.id;
+      btn.setAttribute("aria-label", `Ver productos ${marca.nombre}`);
+
+      const img = document.createElement("img");
+      img.className = "marca-card__logo";
+      img.src = marca.logo;
+      img.alt = marca.nombre;
+      img.loading = "lazy";
+      img.decoding = "async";
+
+      btn.appendChild(img);
+      li.appendChild(btn);
+      return li;
+    });
+
+    grid.replaceChildren(...items); // reemplaza todo: sirve también para volver a dibujar
+  }
+
+  renderSeccionMarcas(MARCAS);
 })();

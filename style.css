@@ -23,6 +23,7 @@
         9.11 Banner 3 con video central y botones-imagen (Fase 7)
         9.12 Categorías con plantillas: Diseño A (Fase 8)
         9.13 Categorías con plantillas: Diseño B (Fase 9)
+        9.14 Conoce las marcas: cuadrícula de tarjetas acolchadas (Fase 10)
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -3050,6 +3051,125 @@ body.is-intro {
 }
 
 
+/* ===== 9.14 Conoce las marcas (Fase 10) =====
+   app.js (sección 12) crea una tarjeta-botón por cada marca del arreglo MARCAS.
+   Todas las clases usan el prefijo .marcas-sec__* o .marca-card para no chocar
+   con los Diseños A y B. La cuadrícula acomoda sola cualquier marca nueva:
+   4 por fila en PC y 2 por fila en celular (ver sección 10). */
+
+/* Sección y ajustes editables (el fondo es el mismo de la página: sin color propio) */
+.marcas-sec {
+  --marcas-cols: 4;                    /* tarjetas por fila (2 en celular) */
+  --marca-card-w: 200px;               /* ancho máximo de cada tarjeta */
+  --marcas-gap: 32px 36px;             /* separación vertical y horizontal */
+  position: relative;                  /* por encima del fondo de estrellas, como .cat-tpl-host */
+  z-index: 1;
+  padding: 24px 20px 72px;
+}
+
+.marcas-sec__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/* Título: misma tipografía que el encabezado del Diseño B (negrita + regular) */
+.marcas-sec__title {
+  margin: 0;
+  font: 400 clamp(20px, 2.1vw, 28px)/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-dark);
+  text-align: center;
+}
+
+.marcas-sec__title strong {
+  font-weight: 800;
+}
+
+/* Cuadrícula centrada: columnas de ancho fijo máximo, nunca más anchas que la pantalla */
+.marcas-sec__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--marcas-cols), minmax(0, var(--marca-card-w)));
+  justify-content: center;
+  gap: var(--marcas-gap);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/horrible-rabbit-39 */
+/* MIT License, Copyright (c) adamgiebl (Adam Giebl) */
+/* Tarjeta-botón acolchada (antes .card). Las sombras interiores dan el relieve
+   y las exteriores en capas la hacen flotar. Las medidas de las sombras y del
+   redondeo son variables para poder reducirlas en celular sin perder el acabado. */
+.marca-card {
+  --marca-radius: 50px;
+  --marca-in-1: -23px;                 /* sombras interiores (de la más corta a la más larga) */
+  --marca-in-2: -36px;
+  --marca-in-3: -79px;
+  --marca-lift: 0px;                   /* elevación: cambia en hover y al presionar */
+  --marca-out: 1;                      /* intensidad de las sombras exteriores */
+  display: flex;                       /* logo centrado horizontal y verticalmente */
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 190 / 254;             /* proporción original de la tarjeta */
+  padding: 0;
+  border: 0;
+  border-radius: var(--marca-radius);
+  background: rgb(223, 225, 235);
+  cursor: pointer;
+  transform: translateY(var(--marca-lift));
+  box-shadow:
+    rgba(0, 0, 0, 0.17) 0px var(--marca-in-1) 25px 0px inset,
+    rgba(0, 0, 0, 0.15) 0px var(--marca-in-2) 30px 0px inset,
+    rgba(0, 0, 0, 0.1) 0px var(--marca-in-3) 40px 0px inset,
+    rgba(0, 0, 0, calc(0.06 * var(--marca-out))) 0px 2px 1px,
+    rgba(0, 0, 0, calc(0.09 * var(--marca-out))) 0px 4px 2px,
+    rgba(0, 0, 0, calc(0.09 * var(--marca-out))) 0px 8px 4px,
+    rgba(0, 0, 0, calc(0.09 * var(--marca-out))) 0px 16px 8px,
+    rgba(0, 0, 0, calc(0.09 * var(--marca-out))) 0px 32px 16px;
+  transition:
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Logo PNG centrado; una sombra mínima da contorno a los logos blancos (Master-G) */
+.marca-card__logo {
+  display: block;
+  max-width: 72%;
+  max-height: 55%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.18));
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Elevación suave al pasar el mouse (solo en equipos con cursor) */
+@media (hover: hover) and (pointer: fine) {
+  .marca-card:hover {
+    --marca-lift: -6px;
+    --marca-out: 1.25;
+  }
+}
+
+/* Sensación de presión al hacer clic o tocar: baja y las sombras exteriores se acortan */
+.marca-card:active {
+  --marca-lift: 2px;
+  --marca-out: 0.45;
+  transition-duration: 90ms;
+}
+
+.marca-card:focus-visible {
+  outline: 3px solid var(--hv-accent-gold);
+  outline-offset: 4px;
+}
+
+
 /* ---------- 10. Celular y tablet ---------- */
 
 /* Bienvenida en celular */
@@ -3614,6 +3734,42 @@ body.is-intro {
 }
 
 
+/* Marcas · tablet (≤ 900 px): 4 por fila todavía, con menos separación */
+@media (max-width: 900px) {
+  .marcas-sec {
+    --marcas-gap: 24px 20px;
+  }
+
+  .marca-card {
+    --marca-radius: 40px;
+    --marca-in-1: -18px;
+    --marca-in-2: -28px;
+    --marca-in-3: -60px;
+  }
+}
+
+/* Marcas · celular (≤ 640 px): 2 por fila; redondeo y sombras interiores
+   reducidos en proporción para que la tarjeta chica conserve el acolchado */
+@media (max-width: 640px) {
+  .marcas-sec {
+    --marcas-cols: 2;
+    --marca-card-w: 170px;
+    --marcas-gap: 20px 18px;
+    padding: 16px 14px 48px;
+  }
+
+  .marcas-sec__inner {
+    gap: 22px;
+  }
+
+  .marca-card {
+    --marca-radius: 36px;
+    --marca-in-1: -16px;
+    --marca-in-2: -25px;
+    --marca-in-3: -54px;
+  }
+}
+
 /* ---------- 11. Movimiento reducido ----------
    Sin desplazamientos ni rebotes: solo estado crema fijo y fundidos de opacidad.
    app.js tampoco inicia la alternancia de color en este caso. */
@@ -3774,6 +3930,13 @@ body.is-intro {
   .hv-pill-btn.is-touched,
   .hv-action:hover .hv-icon,
   .hv-action.is-touched .hv-icon {
+    transform: none;
+  }
+
+  /* Marcas: sin elevación ni hundimiento; solo cambian las sombras */
+  .marca-card,
+  .marca-card:hover,
+  .marca-card:active {
     transform: none;
   }
 }
