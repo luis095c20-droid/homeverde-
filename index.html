@@ -626,6 +626,26 @@ h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"/>
            y assets/categorias/linea_negra/ (Diseño B)
            ===================================================== -->
       <div id="hv-cat-templates" class="cat-tpl-host"></div>
+
+      <!-- =====================================================
+           FASE 10 · CONOCE LAS MARCAS CON LAS QUE TRABAJAMOS
+           Va justo debajo de las categorías con plantillas (la última es Televisores, Diseño B).
+           El título se edita aquí. Las tarjetas NO se escriben en este HTML:
+           app.js (sección 12) las crea desde el arreglo MARCAS con renderSeccionMarcas().
+           Para sumar o quitar una marca solo se edita ese arreglo (a futuro, la base de datos).
+           Logos: assets/logo_marcas/
+           ===================================================== -->
+      <section id="marcas" class="marcas-sec" aria-labelledby="marcas-sec-title">
+        <div class="marcas-sec__inner">
+          <!-- Título centrado: primera parte en negrita, resto regular (igual que el Diseño B) -->
+          <h2 id="marcas-sec-title" class="marcas-sec__title">
+            <strong>Conoce las marcas</strong> con las que trabajamos
+          </h2>
+
+          <!-- Cuadrícula: 4 por fila en PC y 2 por fila en celular (se llena desde app.js) -->
+          <ul class="marcas-sec__grid" role="list"></ul>
+        </div>
+      </section>
     </main>
   </div>
 
