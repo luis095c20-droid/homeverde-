@@ -1347,7 +1347,7 @@
 
   /* --- F) Diseño B: estructura HTML ---
      Encabezado (negrita + regular) con botón cupón "Ver más", banner horizontal-botón
-     y tarjetas grises como las de Línea Blanca: corazón, imagen con rayo de luz y textos superpuestos. */
+     y tarjetas grises como las de Línea Blanca: corazón, imagen y textos superpuestos. */
 
   const renderTarjetaB = (producto) => `
     <article class="cat-tpl-b__card" data-producto-id="${escapeHtml(producto.id)}">
@@ -1359,19 +1359,17 @@
         <button class="cat-tpl-b__fav" type="button" data-action="favorito"
                 data-producto-id="${escapeHtml(producto.id)}"
                 aria-label="Agregar ${escapeHtml(producto.nombre)} a favoritos">${ICONS.heart}</button>
-        <div class="cat-tpl-b__frame">
-          <div class="cat-tpl-b__media">
-            <img class="cat-tpl-b__img" src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}"
-                 loading="lazy" decoding="async">
-            <div class="cat-tpl-b__info">
-              <h3 class="cat-tpl-b__name" title="${escapeHtml(producto.nombre)}">${escapeHtml(producto.nombre)}</h3>
-              ${producto.precioAntes > producto.precio
-                ? `<s class="cat-tpl-b__price-old"><span class="hv-sr-only">Antes: </span>${priceText(producto.precioAntes)}</s>`
-                : ""}
-              <strong class="cat-tpl-b__price"><span class="hv-sr-only">Precio: </span>${priceHtml(producto.precio)}</strong>
-              <button class="cat-tpl-b__cart" type="button" data-action="agregar-carrito"
-                      data-producto-id="${escapeHtml(producto.id)}">Agregar al carrito</button>
-            </div>
+        <div class="cat-tpl-b__media">
+          <img class="cat-tpl-b__img" src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}"
+               loading="lazy" decoding="async">
+          <div class="cat-tpl-b__info">
+            <h3 class="cat-tpl-b__name" title="${escapeHtml(producto.nombre)}">${escapeHtml(producto.nombre)}</h3>
+            ${producto.precioAntes > producto.precio
+              ? `<s class="cat-tpl-b__price-old"><span class="hv-sr-only">Antes: </span>${priceText(producto.precioAntes)}</s>`
+              : ""}
+            <strong class="cat-tpl-b__price"><span class="hv-sr-only">Precio: </span>${priceHtml(producto.precio)}</strong>
+            <button class="cat-tpl-b__cart" type="button" data-action="agregar-carrito"
+                    data-producto-id="${escapeHtml(producto.id)}">Agregar al carrito</button>
           </div>
         </div>
       </div>

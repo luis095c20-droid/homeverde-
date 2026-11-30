@@ -2647,13 +2647,6 @@ body.is-intro {
      3) carrusel de tarjetas: 4 en fila en PC (avanza de 1 en 1),
         3 en tablet y cuadrícula 2×2 en celular (rota de 4 en 4 si hay más de 4). */
 
-/* Ángulo del rayo de luz que recorre el contorno de la imagen de cada tarjeta */
-@property --cat-tpl-b-angle {
-  syntax: "<angle>";
-  inherits: true;
-  initial-value: 0deg;
-}
-
 /* Sección del Diseño B y sus ajustes editables */
 .cat-tpl-b {
   --cat-tpl-b-visible: 4;              /* tarjetas en fila (3 en tablet, ver sección 10) */
@@ -2661,7 +2654,6 @@ body.is-intro {
   --cat-tpl-b-gap: 16px;               /* separación entre tarjetas */
   --cat-tpl-b-interval: 3s;            /* rotación automática del carrusel (app.js la lee) */
   --cat-tpl-b-speed: 600ms;            /* duración del deslizamiento */
-  --cat-tpl-b-beam: 4.5s;              /* vuelta completa del rayo de luz */
   overflow-x: hidden;                  /* nunca genera scroll horizontal */
   padding: 24px 20px 56px;
 }
@@ -2808,7 +2800,7 @@ body.is-intro {
 /* --- Tarjeta de producto ---
    Mismo estilo gris de las tarjetas de Línea Blanca (Diseño A):
    contenedor gris → resplandor blanco difuminado → interior gris con el contenido.
-   Dentro: corazón, imagen con rayo de luz y textos superpuestos abajo. */
+   Dentro: corazón, imagen y textos superpuestos abajo. */
 .cat-tpl-b__card {
   position: relative;
   display: flex;
@@ -2854,70 +2846,15 @@ body.is-intro {
   z-index: 4;
 }
 
-/* 1. Marco de la imagen: su fondo cónico giratorio es el rayo de luz
-   que recorre todo el contorno (borde de 3 px visible alrededor de la imagen) */
-.cat-tpl-b__frame {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  padding: 3px;
-  border-radius: 12px;
-  background:
-    conic-gradient(from var(--cat-tpl-b-angle),
-      rgba(255, 255, 255, 0.12) 0deg,
-      rgba(255, 255, 255, 0.12) 230deg,
-      rgba(140, 198, 63, 0.95) 290deg,
-      #FFFFFF 330deg,
-      #FFFFFF 345deg,
-      rgba(255, 255, 255, 0.12) 360deg);
-  animation: cat-tpl-b-beam var(--cat-tpl-b-beam) linear infinite;
-}
-
-/* Halo difuminado del mismo rayo: lo hace brillar hacia afuera */
-.cat-tpl-b__frame::before {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  z-index: 0;
-  border-radius: 16px;
-  background: conic-gradient(from var(--cat-tpl-b-angle),
-    transparent 0deg, transparent 270deg,
-    rgba(196, 255, 214, 0.9) 320deg, #FFFFFF 340deg, transparent 360deg);
-  filter: blur(10px);
-  pointer-events: none;
-}
-
-/* Reflejo interior del rayo: la luz también entra unos píxeles sobre la imagen */
-.cat-tpl-b__frame::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  z-index: 2;
-  border-radius: 10px;
-  padding: 6px;
-  background: conic-gradient(from var(--cat-tpl-b-angle),
-    transparent 0deg, transparent 290deg,
-    rgba(255, 255, 255, 0.55) 338deg, transparent 360deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  filter: blur(3px);
-  pointer-events: none;
-}
-
-@keyframes cat-tpl-b-beam {
-  to { --cat-tpl-b-angle: 360deg; }
-}
-
-/* 2. Imagen del producto sobre el mismo fondo gris iluminado del Diseño A.
+/* 1. Imagen del producto sobre el mismo fondo gris iluminado del Diseño A.
    Columna: el televisor ocupa el espacio libre de arriba y los textos quedan abajo,
    así nunca se pisan aunque cambie el ancho de la tarjeta. */
 .cat-tpl-b__media {
   position: relative;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  height: 100%;
+  min-height: 0;
   overflow: hidden;
   border-radius: 10px;
   background:
@@ -2935,7 +2872,7 @@ body.is-intro {
   transition: transform 400ms var(--ease-out);
 }
 
-/* 3. Bloque de textos abajo a la izquierda, sobre un degradado gris
+/* 2. Bloque de textos abajo a la izquierda, sobre un degradado gris
    que garantiza la lectura (se funde con la parte baja de la imagen) */
 .cat-tpl-b__info {
   position: relative;
@@ -2988,7 +2925,7 @@ body.is-intro {
   font-weight: 700;
 }
 
-/* 4. "Agregar al carrito": mismo botón del Diseño A (estilos compartidos en 9.12);
+/* 3. "Agregar al carrito": mismo botón del Diseño A (estilos compartidos en 9.12);
    aquí solo se ajusta su posición dentro de la tarjeta */
 .cat-tpl-b__cart {
   position: relative;
@@ -2996,7 +2933,7 @@ body.is-intro {
   margin-top: 10px;
 }
 
-/* 5. Enlace invisible que cubre toda la tarjeta: abrirá el detalle del producto */
+/* 4. Enlace invisible que cubre toda la tarjeta: abrirá el detalle del producto */
 .cat-tpl-b__link {
   position: absolute;
   inset: 0;
@@ -3641,10 +3578,6 @@ body.is-intro {
     padding: 8px;
   }
 
-  .cat-tpl-b__frame {
-    border-radius: 10px;
-  }
-
   .cat-tpl-b__media {
     border-radius: 8px;
   }
@@ -3787,13 +3720,8 @@ body.is-intro {
   }
 
 
-  /* Categorías Diseño B: rayo de luz quieto, sin deslizamiento ni elevaciones
+  /* Categorías Diseño B: sin deslizamiento ni elevaciones
      (app.js además desactiva la rotación automática) */
-  .cat-tpl-b__frame {
-    animation: none;
-    --cat-tpl-b-angle: 30deg;
-  }
-
   .cat-tpl-b__track {
     transition: none;
   }
