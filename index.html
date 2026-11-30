@@ -374,13 +374,15 @@ h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"/>
            ===================================================== -->
       <section class="hv-banner2" aria-label="Únete al team HOMEVERDE">
         <div class="hv-banner2__stage">
-          <!-- Marco neón decorativo, detrás de la imagen (solo se ve el borde y su resplandor) -->
-          <span class="hv-banner2__glow hv-neon" aria-hidden="true"></span>
+          <!-- Resplandor exterior del neón, detrás de la imagen -->
+          <span class="hv-banner2__glow" aria-hidden="true"></span>
           <picture>
             <source media="(max-width: 768px)" srcset="assets/banner2/banner2_movil.png" width="2048" height="1346">
             <img class="hv-banner2__img" src="assets/banner2/banner2_pc.png" width="2048" height="704"
                  alt="Quiero ser #TEAM HOMEVERDE" loading="lazy" decoding="async">
           </picture>
+          <!-- Haz de luz del borde, por encima de la imagen (solo el contorno, el centro queda libre) -->
+          <span class="hv-banner2__ring" aria-hidden="true"></span>
         </div>
       </section>
 

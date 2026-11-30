@@ -1494,32 +1494,85 @@ body.is-intro {
   -webkit-user-drag: none;
 }
 
-/* Escenario: referencia de posición para el marco neón */
+/* Escenario: referencia de posición del borde neón.
+   Aquí gira el ángulo del haz (--hv-neon-angle); el resplandor y el anillo lo heredan,
+   así ambos se mueven sincronizados. app.js (sección 12) escribe aquí
+   --b2-top/right/bottom/left (en %) y --b2-radius, medidos sobre la parte visible del PNG.
+   Si no se pueden medir, los valores de respaldo hacen que el borde rodee toda la imagen. */
 .hv-banner2__stage {
+  --hv-neon: var(--hv-cta-lime);        /* destello lima, igual que en "SOLO X POCAS HORAS" */
+  --hv-neon-hot: #D2FF7A;               /* punta del haz: lima muy claro, brilla sobre el verde oscuro */
+  --b2-ring: 3px;                       /* grosor del borde luminoso */
   position: relative;
+  animation: hv-neon-spin 3.2s linear infinite;
 }
 
-/* Marco neón alrededor del recuadro visible del PNG (mismo efecto que "SOLO X POCAS HORAS").
-   app.js calcula --b2-top/right/bottom/left (en %) y --b2-radius a partir de la transparencia
-   del PNG. Los valores de abajo son el respaldo si no se puede medir: el marco cubre toda la imagen. */
-.hv-banner2 .hv-banner2__glow {   /* más específico que .hv-neon (definido más abajo) */
-  --hv-neon: var(--hv-cta-lime);           /* destello lima, igual que en el contador */
-  --hv-neon-fill: var(--hv-primary-dark);  /* relleno oculto bajo la imagen */
+/* Posición común: el contorno del recuadro visible del PNG */
+.hv-banner2__glow,
+.hv-banner2__ring {
   position: absolute;
-  z-index: 0;
-  top: calc(var(--b2-top, 0%) - 2px);      /* -2px: el borde asoma justo por fuera del recuadro */
-  right: calc(var(--b2-right, 0%) - 2px);
-  bottom: calc(var(--b2-bottom, 0%) - 2px);
-  left: calc(var(--b2-left, 0%) - 2px);
-  border-radius: calc(var(--b2-radius, 24px) + 2px);
+  top: var(--b2-top, 0%);
+  right: var(--b2-right, 0%);
+  bottom: var(--b2-bottom, 0%);
+  left: var(--b2-left, 0%);
+  border-radius: var(--b2-radius, 24px);
   pointer-events: none;
 }
 
-/* Resplandor un poco más amplio que en la píldora, proporcional al tamaño del banner */
-.hv-banner2 .hv-banner2__glow::before {
-  inset: -5px;
-  filter: blur(14px);
-  opacity: 0.85;
+/* Resplandor exterior: haz lima muy difuminado, detrás de la imagen (solo se ve por fuera) */
+.hv-banner2__glow {
+  z-index: 0;
+}
+
+.hv-banner2__glow::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--hv-neon-angle),
+    transparent 0deg, transparent 190deg,
+    var(--hv-neon) 280deg, var(--hv-neon-hot) 320deg, transparent 360deg);
+  filter: blur(20px);
+  opacity: 1;
+}
+
+/* Anillo luminoso: por encima de la imagen. Ambas capas se recortan con una máscara
+   para pintar solo una franja del borde y dejar el centro del banner intacto. */
+.hv-banner2__ring {
+  z-index: 2;
+}
+
+.hv-banner2__ring::before,
+.hv-banner2__ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Línea nítida del borde: tenue en todo el contorno y brillante donde pasa el haz */
+.hv-banner2__ring::before {
+  padding: var(--b2-ring);
+  background: conic-gradient(from var(--hv-neon-angle),
+    rgba(140, 198, 63, 0.35) 0deg,
+    rgba(140, 198, 63, 0.35) 200deg,
+    var(--hv-neon) 285deg,
+    var(--hv-neon-hot) 318deg,
+    rgba(140, 198, 63, 0.35) 360deg);
+}
+
+/* Luz que se derrama hacia dentro del banner, como en la píldora del contador */
+.hv-banner2__ring::after {
+  padding: 16px;
+  background: conic-gradient(from var(--hv-neon-angle),
+    transparent 0deg, transparent 220deg,
+    var(--hv-neon) 290deg, var(--hv-neon-hot) 320deg, transparent 360deg);
+  filter: blur(10px);
+  opacity: 0.6;
+  mix-blend-mode: screen;               /* suma luz sobre el verde: se ve como neón, no como neblina */
 }
 
 
@@ -2489,7 +2542,8 @@ body.is-intro {
   }
 
   /* Contador: borde neón quieto, sin elevación y tarjetas que cambian sin desplazarse */
-  .hv-neon {
+  .hv-neon,
+  .hv-banner2__stage {
     animation: none;
     --hv-neon-angle: 60deg;
   }

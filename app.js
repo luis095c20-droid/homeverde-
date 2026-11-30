@@ -1224,7 +1224,8 @@
      (computadora o celular) y se pasa su posición y la curva de sus esquinas al CSS,
      para que el marco luminoso abrace el recuadro aunque se cambie el archivo. */
   const banner2Img = home.querySelector(".hv-banner2__img");
-  const banner2Glow = home.querySelector(".hv-banner2__glow");
+  // Las medidas se escriben en el escenario: el resplandor y el anillo las heredan
+  const banner2Glow = home.querySelector(".hv-banner2__stage");
 
   const fitBanner2Glow = () => {
     if (!banner2Img.naturalWidth) return;
