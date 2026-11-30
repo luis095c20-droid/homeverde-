@@ -367,21 +367,15 @@ h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"/>
            Para cambiarla basta con reemplazar los archivos manteniendo sus nombres:
              assets/banner2/banner2_pc.png    → computadora (pantallas de más de 768 px)
              assets/banner2/banner2_movil.png → celular (768 px o menos)
-           El PNG tiene fondo transparente: las personas sobresalen por encima de la franja.
-           Borde luminoso: el mismo efecto neón de "SOLO X POCAS HORAS". app.js (sección 12) mide
-           la parte visible del PNG y ajusta el brillo a su contorno, así sigue funcionando
-           aunque se cambie la imagen.
+           Recorta el PNG al borde del recuadro (sin franjas transparentes arriba ni abajo):
+           cualquier espacio vacío dentro de la imagen se suma a la separación entre secciones.
            ===================================================== -->
       <section class="hv-banner2" aria-label="Únete al team HOMEVERDE">
-        <div class="hv-banner2__stage">
-          <!-- Marco neón decorativo, detrás de la imagen (solo se ve el borde y su resplandor) -->
-          <span class="hv-banner2__glow hv-neon" aria-hidden="true"></span>
-          <picture>
-            <source media="(max-width: 768px)" srcset="assets/banner2/banner2_movil.png" width="2048" height="1346">
-            <img class="hv-banner2__img" src="assets/banner2/banner2_pc.png" width="2048" height="704"
-                 alt="Quiero ser #TEAM HOMEVERDE" loading="lazy" decoding="async">
-          </picture>
-        </div>
+        <picture>
+          <source media="(max-width: 768px)" srcset="assets/banner2/banner2_movil.png" width="2048" height="871">
+          <img class="hv-banner2__img" src="assets/banner2/banner2_pc.png" width="2043" height="328"
+               alt="Quiero ser #TEAM HOMEVERDE" loading="lazy" decoding="async">
+        </picture>
       </section>
 
       <!-- =====================================================
