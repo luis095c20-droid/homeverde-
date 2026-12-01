@@ -24,6 +24,8 @@
         9.12 Categorías con plantillas: Diseño A (Fase 8)
         9.13 Categorías con plantillas: Diseño B (Fase 9)
         9.14 Conoce las marcas: cuadrícula de tarjetas acolchadas (Fase 10)
+        9.15 Categorías con plantillas: Diseño C (Fase 11)
+        9.16 Banner 4 informativo "AHORRA MUCHO MÁS" con billetera animada (Fase 12)
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -3487,6 +3489,236 @@ body.is-intro {
 }
 
 
+/* ===== 9.16 Banner 4 informativo "AHORRA MUCHO MÁS" (Fase 12) =====
+   Cintillo de borde a borde (100 % del ancho, sin márgenes ni esquinas redondeadas)
+   entre Marcas y Productos Tecnológicos. Es solo informativo: no tiene enlaces.
+   Dos bloques: en PC los textos a la izquierda y la billetera animada a la derecha;
+   en celular la billetera arriba y los textos abajo (ver sección 10).
+   Todas las clases usan el prefijo .banner4__* (y .banner4-wallet__* para la billetera)
+   para no chocar con otras secciones. Los textos se editan en app.js (sección 13). */
+
+/* Sección: fondo verde de PC que cubre todo el ancho; se cambia por el de celular en la sección 10 */
+.banner4 {
+  --banner4-wallet-scale: 1.15;         /* tamaño de la billetera (se reduce en tablet y celular) */
+  --banner4-gold: #ffd700;              /* amarillo oro del título */
+  --banner4-ink: #111827;               /* negro del texto inferior */
+  position: relative;                   /* por encima del fondo de estrellas, como .marcas-sec */
+  z-index: 1;
+  width: 100%;
+  margin: 0;
+  background: #22b80c url("assets/banner4/banner4_fondopc.jpg") center / cover no-repeat;
+  user-select: none;
+}
+
+/* Contenedor interno centrado: textos y billetera en una sola fila */
+.banner4__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(32px, 7vw, 120px);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px clamp(20px, 4vw, 48px);
+}
+
+/* --- Bloque derecho: caja que reserva el espacio de la billetera escalada ---
+   La billetera mide 110 × 80 px y los billetes aparecen 30 px más arriba,
+   por eso la caja mide 110 × 110 px multiplicados por la escala. */
+.banner4__wallet-wrap {
+  position: relative;
+  flex: none;
+  width: calc(110px * var(--banner4-wallet-scale));
+  height: calc(110px * var(--banner4-wallet-scale));
+}
+
+/* --- Bloque izquierdo: textos alineados a la izquierda --- */
+.banner4__texts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+}
+
+.banner4__title,
+.banner4__subtitle {
+  margin: 0;
+}
+
+/* Título grueso en amarillo oro. El contorno y la sombra verde oscuro le dan
+   lectura sobre el verde brillante del fondo */
+.banner4__title {
+  font: 900 clamp(26px, 3.4vw, 50px)/1 "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.01em;
+  color: var(--banner4-gold);
+  -webkit-text-stroke: 1px #0b3d1a;
+  paint-order: stroke fill;
+  text-shadow:
+    0 2px 0 #0b3d1a,
+    0 4px 10px rgba(0, 0, 0, 0.28);
+}
+
+/* Texto inferior: negro, todo en mayúsculas y extra negrita para que se note más.
+   text-wrap: balance reparte las líneas parejas si no entra en una (sin palabras huérfanas) */
+.banner4__subtitle {
+  font: 800 clamp(14px, 1.45vw, 21px)/1.25 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--banner4-ink);
+  text-wrap: balance;
+}
+
+
+/* --- Billetera animada ---
+   From Uiverse.io by abhinav_7137 - https://uiverse.io/abhinav_7137/tame-vampirebat-54
+   MIT License, Copyright (c) abhinav_7137 (Abhinav)
+   Adaptación HOME VERDE: clases con prefijo .banner4-wallet__*, texto "Ahorra",
+   billetes en "Bs" y movimiento con transform (más fluido que animar "top").
+   El PDF traía cortadas las animaciones finales; se reconstruyeron con el mismo
+   comportamiento: cada billete cae dentro de la billetera y esta rebota al recibirlo. */
+.banner4-wallet {
+  --wallet-color: #8b4513;
+  --wallet-dark: #5a2d0c;
+  --bill-color: #66cdaa;
+  --bill-detail: #2e8b57;
+  --txt-color: #ffffff;
+  --duration: 4s;
+  position: absolute;
+  top: calc(30px * var(--banner4-wallet-scale)); /* espacio para los billetes que entran desde arriba */
+  left: 0;
+  width: 110px;
+  height: 80px;
+  transform: scale(var(--banner4-wallet-scale));
+  transform-origin: top left;
+}
+
+/* Parte trasera (queda detrás de los billetes) */
+.banner4-wallet__back {
+  position: absolute;
+  bottom: 10px;
+  left: 5px;
+  width: 100px;
+  height: 45px;
+  background: var(--wallet-dark);
+  border-radius: 5px 5px 0 0;
+  z-index: 0;
+}
+
+/* Billete: parte arriba e invisible, cae y se esconde detrás del frente */
+.banner4-wallet__bill {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  width: 70px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bill-color);
+  border: 1px solid var(--bill-detail);
+  border-radius: 2px;
+  opacity: 0;
+  transform: translateX(-50%);
+  animation: banner4-wallet-bill var(--duration) ease-in-out infinite;
+}
+
+/* Sello circular del billete con "Bs" (bolivianos) */
+.banner4-wallet__bill::before {
+  content: "Bs";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font: 700 10px/1 sans-serif;
+  color: var(--bill-detail);
+  border: 2px solid var(--bill-detail);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Borde punteado interior del billete */
+.banner4-wallet__bill::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed var(--bill-detail);
+  border-radius: 1px;
+}
+
+/* Tres billetes desfasados 0,8 s entre sí */
+.banner4-wallet__bill--1 { z-index: 1; animation-delay: 0s; }
+.banner4-wallet__bill--2 { z-index: 2; animation-delay: 0.8s; }
+.banner4-wallet__bill--3 { z-index: 3; animation-delay: 1.6s; }
+
+/* Frente de la billetera con el texto "Ahorra..." */
+.banner4-wallet__front {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+  height: 52px;
+  background: linear-gradient(180deg, var(--wallet-color), var(--wallet-dark));
+  border-radius: 6px 6px 10px 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  transform-origin: 50% 100%;
+  animation: banner4-wallet-bounce var(--duration) ease-in-out infinite;
+}
+
+/* Costura punteada del frente */
+.banner4-wallet__front::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed rgba(60, 30, 0, 0.3);
+  border-radius: 4px 4px 8px 8px;
+  pointer-events: none;
+}
+
+.banner4-wallet__text {
+  font: 600 14px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  letter-spacing: 0.5px;
+  color: var(--txt-color);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+}
+
+/* Puntitos que hacen "ola" uno detrás de otro */
+.banner4-wallet__dot {
+  display: inline-block;
+  animation: banner4-wallet-wave 1.5s infinite;
+}
+
+.banner4-wallet__dot:nth-child(2) { animation-delay: 0s; }
+.banner4-wallet__dot:nth-child(3) { animation-delay: 0.1s; }
+.banner4-wallet__dot:nth-child(4) { animation-delay: 0.2s; }
+
+/* Billete: aparece arriba (0–10 %), cae dentro de la billetera (hasta 35 %) y se oculta */
+@keyframes banner4-wallet-bill {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(0) scale(0.8); }
+  10%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  20%  { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  35%  { opacity: 1; transform: translateX(-50%) translateY(56px) scale(1); }
+  40%, 100% { opacity: 0; transform: translateX(-50%) translateY(56px) scale(1); }
+}
+
+/* Frente: pequeño "aplastón" justo cuando entra cada billete (35 %, 55 % y 75 % del ciclo) */
+@keyframes banner4-wallet-bounce {
+  0%, 33%, 41%, 53%, 61%, 73%, 81%, 100% { transform: translateY(0) scale(1, 1); }
+  36%, 56%, 76% { transform: translateY(2px) scale(1.04, 0.94); }
+}
+
+/* Puntitos: suben y bajan */
+@keyframes banner4-wallet-wave {
+  0%, 60%, 100% { transform: translateY(0); }
+  30%           { transform: translateY(-3px); }
+}
+
+
 /* ---------- 10. Celular y tablet ---------- */
 
 /* Bienvenida en celular */
@@ -4190,10 +4422,69 @@ body.is-intro {
   }
 }
 
+
+/* Banner 4 · tablet (≤ 900 px): misma fila, billetera un poco más chica */
+@media (max-width: 900px) {
+  .banner4 {
+    --banner4-wallet-scale: 0.85;
+  }
+
+  .banner4__inner {
+    gap: clamp(16px, 3vw, 28px);
+    padding-block: 14px;
+  }
+}
+
+/* Banner 4 · celular (≤ 640 px): fondo de celular y una columna centrada:
+   arriba la billetera y abajo los textos */
+@media (max-width: 640px) {
+  .banner4 {
+    --banner4-wallet-scale: 0.8;
+    background-image: url("assets/banner4/banner4_fondomovil.jpg");
+  }
+
+  .banner4__inner {
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px 20px;
+  }
+
+  /* La billetera sube al primer lugar (en el HTML va después de los textos) */
+  .banner4__wallet-wrap {
+    order: -1;
+  }
+
+  .banner4__texts {
+    text-align: center;
+  }
+
+  /* Título en una sola línea desde 360 px; si no entra, se reparte parejo */
+  .banner4__title {
+    font-size: clamp(21px, 6.6vw, 34px);
+    text-wrap: balance;
+  }
+
+  .banner4__subtitle {
+    font-size: clamp(13px, 3.9vw, 16px);
+  }
+}
+
 /* ---------- 11. Movimiento reducido ----------
    Sin desplazamientos ni rebotes: solo estado crema fijo y fundidos de opacidad.
    app.js tampoco inicia la alternancia de color en este caso. */
 @media (prefers-reduced-motion: reduce) {
+  /* Banner 4: billetera quieta, con un billete asomando para que se entienda la idea */
+  .banner4-wallet__bill,
+  .banner4-wallet__front,
+  .banner4-wallet__dot {
+    animation: none;
+  }
+
+  .banner4-wallet__bill--3 {
+    opacity: 1;
+    transform: translateX(-50%) translateY(26px);
+  }
+
   .fold,
   .glow--cream,
   .glow--green,

@@ -648,6 +648,46 @@ h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"/>
       </section>
 
       <!-- =====================================================
+           FASE 12 · BANNER 4 INFORMATIVO ("AHORRA MUCHO MÁS")
+           Cintillo de borde a borde entre Marcas y Productos Tecnológicos.
+           Es solo informativo: no tiene enlaces, botones ni clics.
+           Fondos: assets/banner4/banner4_fondopc.jpg (PC) y banner4_fondomovil.jpg (celular),
+           se cambian en style.css (sección 9.16).
+           PC: textos a la izquierda y billetera animada a la derecha.
+           Celular: billetera arriba y textos abajo.
+           TEXTOS: se editan en app.js (sección 13, objeto BANNER4_TEXTOS).
+           Los de aquí abajo son solo el respaldo por si app.js no carga.
+           ===================================================== -->
+      <section class="banner4" aria-label="Garantía de precio más bajo">
+        <div class="banner4__inner">
+
+          <!-- Bloque izquierdo (en celular va abajo): título amarillo oro + texto negro en mayúsculas.
+               Editables desde app.js -->
+          <div class="banner4__texts">
+            <p class="banner4__title" data-banner4="titulo">AHORRA MUCHO MÁS</p>
+            <p class="banner4__subtitle" data-banner4="subtitulo">Si encuentras un precio más bajo, nosotros lo igualamos.</p>
+          </div>
+
+          <!-- Bloque derecho (en celular va arriba): billetera animada recibiendo billetes
+               (Uiverse.io, licencia MIT). Es decorativa: aria-hidden para que los lectores de pantalla la ignoren -->
+          <div class="banner4__wallet-wrap" aria-hidden="true">
+            <div class="banner4-wallet">
+              <div class="banner4-wallet__back"></div>
+              <div class="banner4-wallet__bill banner4-wallet__bill--1"></div>
+              <div class="banner4-wallet__bill banner4-wallet__bill--2"></div>
+              <div class="banner4-wallet__bill banner4-wallet__bill--3"></div>
+              <div class="banner4-wallet__front">
+                <div class="banner4-wallet__text">
+                  <span data-banner4="billetera">Ahorra</span><span class="banner4-wallet__dot">.</span><span class="banner4-wallet__dot">.</span><span class="banner4-wallet__dot">.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =====================================================
            FASE 11 · CATEGORÍAS DEBAJO DE LAS MARCAS (Diseño C: Tecnología)
            Contenedor vacío: app.js (sección 11) dibuja aquí las categorías con
            zona: "bajo-marcas" en CATEGORIAS_DESTACADAS, con la plantilla que indiquen.
