@@ -694,6 +694,55 @@ h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"/>
            Imágenes de ejemplo: assets/categorias/tecnologia_hogar/
            ===================================================== -->
       <div id="hv-cat-templates-bajo-marcas" class="cat-tpl-host"></div>
+
+      <!-- =====================================================
+           FASE 13 · ¿NECESITAS AYUDA? — BOTÓN RADIAL DE SERVICIO TÉCNICO
+           Debajo de "Conoce nuestros productos tecnológicos" (Diseño C).
+           Botón central neumórfico que despliega 4 accesos en diagonal:
+           en PC al pasar el cursor; en celular al tocarlo (app.js, sección 14).
+           Estilos en style.css (9.17). Íconos en assets/serviciotec/.
+           Cada acceso lleva data-ayuda para conectarle su enlace más adelante.
+           ===================================================== -->
+      <section class="ayuda-radial" aria-labelledby="ayuda-radial-title">
+        <!-- Título editable -->
+        <h2 id="ayuda-radial-title" class="ayuda-radial__title">¿Necesitas ayuda? haz clic aquí</h2>
+
+        <!-- Escenario de alto fijo: al desplegarse, el botón no empuja el resto de la página -->
+        <div class="ayuda-radial__stage">
+          <div class="ayuda-radial__group">
+            <!-- Botón central: abre y cierra los 4 accesos -->
+            <button class="ayuda-radial__main" type="button" aria-label="Mostrar opciones de ayuda" aria-expanded="false" aria-controls="ayuda-radial-opciones">
+              <svg width="30" height="30" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15.75 5.125a3.125 3.125 0 1 1 .754 2.035l-8.397 3.9a3.124 3.124 0 0 1 0 1.88l8.397 3.9a3.125 3.125 0 1 1-.61 1.095l-8.397-3.9a3.125 3.125 0 1 1 0-4.07l8.397-3.9a3.125 3.125 0 0 1-.144-.94Z"/>
+              </svg>
+            </button>
+
+            <!-- 4 accesos diagonales (ícono arriba, texto negro abajo) -->
+            <div id="ayuda-radial-opciones" class="ayuda-radial__options">
+              <!-- Superior izquierda · hover verde -->
+              <button class="ayuda-radial__btn ayuda-radial__btn--soporte" type="button" data-ayuda="soporte">
+                <img class="ayuda-radial__icon" src="assets/serviciotec/soporte.png" alt="" width="34" height="34" loading="lazy" decoding="async">
+                <span class="ayuda-radial__label">Soporte</span>
+              </button>
+              <!-- Superior derecha · hover amarillo oro -->
+              <button class="ayuda-radial__btn ayuda-radial__btn--pedidos" type="button" data-ayuda="pedidos">
+                <img class="ayuda-radial__icon" src="assets/serviciotec/pedido.png" alt="" width="34" height="34" loading="lazy" decoding="async">
+                <span class="ayuda-radial__label">Pedidos</span>
+              </button>
+              <!-- Inferior izquierda · hover naranja -->
+              <button class="ayuda-radial__btn ayuda-radial__btn--garantia" type="button" data-ayuda="garantia">
+                <img class="ayuda-radial__icon" src="assets/serviciotec/garantia.png" alt="" width="34" height="34" loading="lazy" decoding="async">
+                <span class="ayuda-radial__label">Garantía</span>
+              </button>
+              <!-- Inferior derecha · hover marfil -->
+              <button class="ayuda-radial__btn ayuda-radial__btn--servicio" type="button" data-ayuda="servicio">
+                <img class="ayuda-radial__icon" src="assets/serviciotec/servicio.png" alt="" width="34" height="34" loading="lazy" decoding="async">
+                <span class="ayuda-radial__label">Servicio</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 

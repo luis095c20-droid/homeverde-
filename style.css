@@ -26,6 +26,7 @@
         9.14 Conoce las marcas: cuadrícula de tarjetas acolchadas (Fase 10)
         9.15 Categorías con plantillas: Diseño C (Fase 11)
         9.16 Banner 4 informativo "AHORRA MUCHO MÁS" con billetera animada (Fase 12)
+        9.17 ¿Necesitas ayuda? Botón radial de servicio técnico (Fase 13)
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -3723,7 +3724,218 @@ body.is-intro {
 }
 
 
+/* ===== 9.17 ¿Necesitas ayuda? Botón radial de servicio técnico (Fase 13) =====
+   Debajo de "Conoce nuestros productos tecnológicos" (Diseño C), sobre el mismo
+   fondo de la página (sin color propio). Todas las clases usan el prefijo
+   .ayuda-radial__* para no chocar con el resto del sitio.
+   PC: se despliega al pasar el cursor. Celular: al tocar el botón central,
+   app.js (sección 14) alterna la clase .is-open en .ayuda-radial__group. */
+
+/* From Uiverse.io by csozidev - https://uiverse.io/csozidev/lovely-husky-50 */
+/* MIT License, Copyright (c) csozidev (Csőke Zalán) */
+
+/* Sección y ajustes editables */
+.ayuda-radial {
+  --ayuda-btn-size: 82px;              /* diámetro de cada acceso (ícono + texto) */
+  --ayuda-offset: 72px;                /* distancia diagonal desde el centro */
+  --ayuda-icon-size: 34px;             /* tamaño del ícono PNG */
+  --ayuda-neu-bg: #e8e8e8;             /* gris neumórfico del componente original */
+  --ayuda-text: #111827;               /* texto negro de los accesos */
+  position: relative;                  /* por encima del fondo de estrellas, como .cat-tpl-host */
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 20px 64px;
+}
+
+/* Título centrado, negro y limpio (estilo Sony) */
+.ayuda-radial__title {
+  margin: 0;
+  font: 500 clamp(22px, 2.4vw, 32px)/1.25 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.01em;
+  color: #000;
+  text-align: center;
+}
+
+/* Escenario de alto fijo: reserva el espacio del despliegue para que
+   abrir o cerrar no mueva el resto de la página */
+.ayuda-radial__stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: calc(2 * (var(--ayuda-offset) + var(--ayuda-btn-size) / 2) + 40px);
+}
+
+/* Grupo: centro de referencia de los 4 accesos */
+.ayuda-radial__group {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: fit-content;
+  width: fit-content;
+  border-radius: 50%;
+  transition: padding 0.3s;
+}
+
+.ayuda-radial__group.is-open {
+  padding: 90px;                       /* zona de cursor amplia: no se cierra al ir hacia un acceso */
+}
+
+/* Botón central neumórfico */
+.ayuda-radial__main {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  border: none;
+  border-radius: 50%;
+  background: var(--ayuda-neu-bg);
+  color: var(--ayuda-text);
+  box-shadow: 5px 5px 12px #cacaca, -5px -5px 12px #ffffff;
+  cursor: pointer;
+  z-index: 100;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.ayuda-radial__main svg {
+  transition: transform 0.3s;
+}
+
+/* Abierto: el botón central se "hunde" y su ícono gira un poco */
+.ayuda-radial__group.is-open .ayuda-radial__main {
+  box-shadow: inset 4px 4px 10px #cacaca, inset -4px -4px 10px #ffffff;
+}
+
+.ayuda-radial__group.is-open .ayuda-radial__main svg {
+  transform: rotate(-20deg);
+}
+
+.ayuda-radial__main:focus-visible,
+.ayuda-radial__btn:focus-visible {
+  outline: 2px solid var(--hv-primary-mid);
+  outline-offset: 3px;
+}
+
+/* Cada acceso: escondido detrás del botón central mientras está cerrado */
+.ayuda-radial__btn {
+  --dx: 0px;                           /* dirección diagonal (la fija cada modificador) */
+  --dy: 0px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: var(--ayuda-btn-size);
+  height: var(--ayuda-btn-size);
+  padding: 8px;
+  border: none;
+  border-radius: 50%;
+  background: var(--ayuda-neu-bg);
+  box-shadow: 5px 5px 12px rgba(202, 202, 202, 0), -5px -5px 12px rgba(255, 255, 255, 0);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;                  /* cerrado: ni se ve ni se alcanza con Tab */
+  transform: translate(-50%, -50%) scale(0.4);
+  transition: transform 0.3s, opacity 0.3s, visibility 0.3s, box-shadow 0.3s, background-color 0.2s;
+}
+
+/* Posiciones diagonales */
+.ayuda-radial__btn--soporte  { --dx: calc(-1 * var(--ayuda-offset)); --dy: calc(-1 * var(--ayuda-offset)); }
+.ayuda-radial__btn--pedidos  { --dx: var(--ayuda-offset);           --dy: calc(-1 * var(--ayuda-offset)); }
+.ayuda-radial__btn--garantia { --dx: calc(-1 * var(--ayuda-offset)); --dy: var(--ayuda-offset); }
+.ayuda-radial__btn--servicio { --dx: var(--ayuda-offset);           --dy: var(--ayuda-offset); }
+
+/* Ícono y texto en columna */
+.ayuda-radial__icon {
+  width: var(--ayuda-icon-size);
+  height: var(--ayuda-icon-size);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.ayuda-radial__label {
+  font: 600 12px/1 "Helvetica Neue", Arial, sans-serif;
+  color: var(--ayuda-text);
+  white-space: nowrap;
+}
+
+/* Abierto: cada acceso sale a su diagonal, escalonado uno tras otro */
+.ayuda-radial__group.is-open .ayuda-radial__btn {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1);
+  box-shadow: 5px 5px 12px #cacaca, -5px -5px 12px #ffffff;
+}
+
+.ayuda-radial__group.is-open .ayuda-radial__btn--soporte  { transition-delay: 0s; }
+.ayuda-radial__group.is-open .ayuda-radial__btn--pedidos  { transition-delay: 0.05s; }
+.ayuda-radial__group.is-open .ayuda-radial__btn--servicio { transition-delay: 0.1s; }
+.ayuda-radial__group.is-open .ayuda-radial__btn--garantia { transition-delay: 0.15s; }
+
+/* Hover en PC: el grupo se abre solo al pasar el cursor
+   (en pantallas táctiles no aplica: allí manda .is-open) */
+@media (hover: hover) {
+  .ayuda-radial__group:hover {
+    padding: 90px;
+  }
+
+  .ayuda-radial__group:hover .ayuda-radial__main {
+    box-shadow: inset 4px 4px 10px #cacaca, inset -4px -4px 10px #ffffff;
+  }
+
+  .ayuda-radial__group:hover .ayuda-radial__main svg {
+    transform: rotate(-20deg);
+  }
+
+  .ayuda-radial__group:hover .ayuda-radial__btn {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1);
+    box-shadow: 5px 5px 12px #cacaca, -5px -5px 12px #ffffff;
+  }
+
+  .ayuda-radial__group:hover .ayuda-radial__btn--soporte  { transition-delay: 0s; }
+  .ayuda-radial__group:hover .ayuda-radial__btn--pedidos  { transition-delay: 0.05s; }
+  .ayuda-radial__group:hover .ayuda-radial__btn--servicio { transition-delay: 0.1s; }
+  .ayuda-radial__group:hover .ayuda-radial__btn--garantia { transition-delay: 0.15s; }
+}
+
+/* Color de cada acceso al pasar el cursor o al tocarlo (sin retraso) */
+.ayuda-radial__btn:hover,
+.ayuda-radial__btn:active {
+  transition-delay: 0s;
+}
+
+.ayuda-radial__btn--soporte:hover,
+.ayuda-radial__btn--soporte:active  { background-color: #22c55e; } /* verde */
+.ayuda-radial__btn--pedidos:hover,
+.ayuda-radial__btn--pedidos:active  { background-color: #f5c518; } /* amarillo oro */
+.ayuda-radial__btn--garantia:hover,
+.ayuda-radial__btn--garantia:active { background-color: #f97316; } /* naranja */
+.ayuda-radial__btn--servicio:hover,
+.ayuda-radial__btn--servicio:active { background-color: #f5f0dc; } /* marfil */
+
+
 /* ---------- 10. Celular y tablet ---------- */
+
+/* ¿Necesitas ayuda? en celular: accesos algo más chicos y cercanos */
+@media (max-width: 600px) {
+  .ayuda-radial {
+    --ayuda-btn-size: 76px;
+    --ayuda-offset: 64px;
+    --ayuda-icon-size: 30px;
+    padding: 36px 16px 48px;
+  }
+
+  .ayuda-radial__group.is-open {
+    padding: 80px;
+  }
+}
 
 /* Bienvenida en celular */
 @media (max-width: 600px) {
@@ -4668,6 +4880,14 @@ body.is-intro {
   .marca-card:hover,
   .marca-card:active {
     transform: none;
+  }
+
+  /* ¿Necesitas ayuda?: los accesos aparecen al instante, sin vuelo ni giro */
+  .ayuda-radial__group,
+  .ayuda-radial__main,
+  .ayuda-radial__main svg,
+  .ayuda-radial__btn {
+    transition: none;
   }
 }
 
