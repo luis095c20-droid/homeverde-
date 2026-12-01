@@ -3492,13 +3492,14 @@ body.is-intro {
 /* ===== 9.16 Banner 4 informativo "AHORRA MUCHO MÁS" (Fase 12) =====
    Cintillo de borde a borde (100 % del ancho, sin márgenes ni esquinas redondeadas)
    entre Marcas y Productos Tecnológicos. Es solo informativo: no tiene enlaces.
-   Tres bloques: billetera animada (izquierda), textos (centro) y logo (derecha).
+   Dos bloques: en PC los textos a la izquierda y la billetera animada a la derecha;
+   en celular la billetera arriba y los textos abajo (ver sección 10).
    Todas las clases usan el prefijo .banner4__* (y .banner4-wallet__* para la billetera)
    para no chocar con otras secciones. Los textos se editan en app.js (sección 13). */
 
 /* Sección: fondo verde de PC que cubre todo el ancho; se cambia por el de celular en la sección 10 */
 .banner4 {
-  --banner4-wallet-scale: 1;            /* tamaño de la billetera (se reduce en celular) */
+  --banner4-wallet-scale: 1.15;         /* tamaño de la billetera (se reduce en tablet y celular) */
   --banner4-gold: #ffd700;              /* amarillo oro del título */
   --banner4-ink: #111827;               /* negro del texto inferior */
   position: relative;                   /* por encima del fondo de estrellas, como .marcas-sec */
@@ -3509,18 +3510,18 @@ body.is-intro {
   user-select: none;
 }
 
-/* Contenedor interno centrado: ordena los 3 bloques en una sola fila */
+/* Contenedor interno centrado: textos y billetera en una sola fila */
 .banner4__inner {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(24px, 4.5vw, 72px);
+  gap: clamp(32px, 7vw, 120px);
   max-width: 1240px;
   margin: 0 auto;
   padding: 16px clamp(20px, 4vw, 48px);
 }
 
-/* --- Bloque izquierdo: caja que reserva el espacio de la billetera escalada ---
+/* --- Bloque derecho: caja que reserva el espacio de la billetera escalada ---
    La billetera mide 110 × 80 px y los billetes aparecen 30 px más arriba,
    por eso la caja mide 110 × 110 px multiplicados por la escala. */
 .banner4__wallet-wrap {
@@ -3530,13 +3531,13 @@ body.is-intro {
   height: calc(110px * var(--banner4-wallet-scale));
 }
 
-/* --- Bloque central: textos --- */
+/* --- Bloque izquierdo: textos alineados a la izquierda --- */
 .banner4__texts {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-  text-align: center;
+  text-align: left;
 }
 
 .banner4__title,
@@ -3557,27 +3558,14 @@ body.is-intro {
     0 4px 10px rgba(0, 0, 0, 0.28);
 }
 
-/* Texto inferior: negro, en negrita y bien legible.
+/* Texto inferior: negro, todo en mayúsculas y extra negrita para que se note más.
    text-wrap: balance reparte las líneas parejas si no entra en una (sin palabras huérfanas) */
 .banner4__subtitle {
-  font: 700 clamp(15px, 1.45vw, 21px)/1.25 "Helvetica Neue", Arial, sans-serif;
+  font: 800 clamp(14px, 1.45vw, 21px)/1.25 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: var(--banner4-ink);
   text-wrap: balance;
-}
-
-/* --- Bloque derecho: logo alterno, proporcionado y centrado verticalmente --- */
-.banner4__logo-wrap {
-  display: flex;
-  align-items: center;
-  flex: none;
-}
-
-.banner4__logo {
-  display: block;
-  width: auto;
-  height: clamp(60px, 6.2vw, 92px);
-  object-fit: contain;
-  -webkit-user-drag: none;
 }
 
 
@@ -4447,8 +4435,8 @@ body.is-intro {
   }
 }
 
-/* Banner 4 · celular (≤ 640 px): fondo de celular y dos filas para que nada se desborde:
-   arriba la billetera y el logo, abajo los textos a todo el ancho */
+/* Banner 4 · celular (≤ 640 px): fondo de celular y una columna centrada:
+   arriba la billetera y abajo los textos */
 @media (max-width: 640px) {
   .banner4 {
     --banner4-wallet-scale: 0.8;
@@ -4456,21 +4444,19 @@ body.is-intro {
   }
 
   .banner4__inner {
-    display: grid;
-    grid-template-columns: auto auto;
-    grid-template-areas:
-      "wallet logo"
-      "texts  texts";
-    justify-content: center;
-    align-items: center;
-    column-gap: clamp(28px, 10vw, 56px);
-    row-gap: 10px;
-    padding: 16px 16px 20px;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px 20px;
   }
 
-  .banner4__wallet-wrap { grid-area: wallet; }
-  .banner4__logo-wrap   { grid-area: logo; }
-  .banner4__texts       { grid-area: texts; gap: 6px; }
+  /* La billetera sube al primer lugar (en el HTML va después de los textos) */
+  .banner4__wallet-wrap {
+    order: -1;
+  }
+
+  .banner4__texts {
+    text-align: center;
+  }
 
   /* Título en una sola línea desde 360 px; si no entra, se reparte parejo */
   .banner4__title {
@@ -4479,11 +4465,7 @@ body.is-intro {
   }
 
   .banner4__subtitle {
-    font-size: clamp(14px, 4.2vw, 17px);
-  }
-
-  .banner4__logo {
-    height: clamp(40px, 12vw, 56px);
+    font-size: clamp(13px, 3.9vw, 16px);
   }
 }
 
