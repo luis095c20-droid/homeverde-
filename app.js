@@ -10,7 +10,7 @@
    8. Carrusel principal (Fase 4): rotación, bucle, barritas y deslizamiento táctil
    9. Contador de promociones (Fase 5): cuenta regresiva y carrusel de 4 tarjetas
   10. Banner 3 con video (Fase 7): reproducción en bucle y pausa fuera de pantalla
-  11. Categorías con plantillas (Fases 8 y 9): configuración, Diseños A y B y despachador A/B/C
+  11. Categorías con plantillas (Fases 8, 9 y 11): configuración, Diseños A, B y C y despachador A/B/C
   12. Conoce las marcas (Fase 10): arreglo MARCAS y renderSeccionMarcas()
    ============================================================= */
 
@@ -828,7 +828,10 @@
      D) Diseño A: carrusel automático (3 s) + flechas + puntitos + deslizamiento táctil.
      F) Diseño B: genera el HTML (encabezado + cupón, banner horizontal y tarjetas estilo paris.cl).
      G) Diseño B: carrusel (PC de 1 en 1; celular en bloques 2×2 de 4 en 4).
-     E) Despachador: elige la plantilla de cada categoría ("A", "B" o "C") y la dibuja.
+     H) Diseño C: genera el HTML (encabezado + cupón y carrusel hero de 1 producto a la vez).
+     I) Diseño C: carrusel hero (3,5 s) + puntitos + deslizamiento táctil (Top 4 más vendidos).
+     E) Despachador: elige la plantilla de cada categoría ("A", "B" o "C") y la dibuja
+        en su zona de la página ("zona": antes o después de "Conoce las marcas").
      Los botones solo llevan atributos data-* (data-categoria, data-action, data-producto-id):
      todavía no navegan ni agregan al carrito. */
 
@@ -952,6 +955,68 @@
           imagen: "assets/categorias/linea_negra/prod_ln4.png",
           categoria: "linea_negra",
           ventas: 85,
+        },
+      ],
+    },
+    {
+      id: "tecnologia_hogar",
+      plantilla: "C",                                   // "A", "B" o "C"
+      orden: 3,
+      zona: "bajo-marcas",                              // se dibuja debajo de "Conoce las marcas"
+      titulo: "Tecnología",
+      // Encabezado del Diseño C: parte en negrita + parte en peso regular
+      encabezadoNegrita: "Conoce",
+      encabezado: "nuestros productos tecnológicos",
+      textoBoton: "Ver más",                            // texto del botón cupón
+      kicker: "Tecnología en Home Verde",               // texto pequeño sobre el nombre del producto
+      imagenPc: "assets/categorias/tecnologia_hogar/prod_tecfondopc.jpg",     // fondo del carrusel (PC)
+      imagenMovil: "assets/categorias/tecnologia_hogar/prod_tecmovil.jpg",    // fondo del carrusel (celular)
+      // Valores ficticios de referencia (a futuro vendrán de la base de datos).
+      // El Diseño C solo muestra los 4 más vendidos, aunque la lista tenga muchos más.
+      productos: [
+        {
+          id: 201,
+          nombre: "Parlante Bluetooth JBL Boombox",
+          marca: "jbl",
+          codigo: "HV-TEC-001",
+          precioAntes: 3999,
+          precio: 3299,
+          imagen: "assets/categorias/tecnologia_hogar/prod_tec1.png",
+          categoria: "tecnologia_hogar",
+          ventas: 162,
+        },
+        {
+          id: 202,
+          nombre: "Consola de videojuegos 1 TB + control",
+          marca: "generica",
+          codigo: "HV-TEC-002",
+          precioAntes: 6499,
+          precio: 5799,
+          imagen: "assets/categorias/tecnologia_hogar/prod_tec2.png",
+          categoria: "tecnologia_hogar",
+          ventas: 151,
+        },
+        {
+          id: 203,
+          nombre: "Tablet 11 pulgadas 128 GB con lápiz",
+          marca: "generica",
+          codigo: "HV-TEC-003",
+          precioAntes: 2899,
+          precio: 2399,
+          imagen: "assets/categorias/tecnologia_hogar/prod_tec3.png",
+          categoria: "tecnologia_hogar",
+          ventas: 109,
+        },
+        {
+          id: 204,
+          nombre: "Laptop ultradelgada 13 pulgadas 8 GB / 256 GB",
+          marca: "generica",
+          codigo: "HV-TEC-004",
+          precioAntes: 7999,
+          precio: 6999,
+          imagen: "assets/categorias/tecnologia_hogar/prod_tec4.png",
+          categoria: "tecnologia_hogar",
+          ventas: 88,
         },
       ],
     },
@@ -1685,32 +1750,366 @@
   };
 
 
+  /* --- H) Diseño C: estructura HTML ---
+     Inspirado en el carrusel hero de sony.com.bo, en colores HOME VERDE:
+       1) encabezado (negrita + regular) con el mismo botón cupón amarillo del Diseño B
+       2) carrusel de ancho completo sobre la imagen de fondo de la categoría:
+          un producto por diapositiva → textos, precios y "Agregar al carrito" a la izquierda;
+          la imagen grande del producto a la derecha.
+     Regla de negocio: solo los 4 más vendidos (MAX_DESTACADOS_C), aunque haya muchos más. */
+  const MAX_DESTACADOS_C = 4;
+
+  const renderDiapositivaC = (producto, kicker, index, total) => `
+    <article class="cat-tpl-c__slide" data-producto-id="${escapeHtml(producto.id)}"
+             role="group" aria-roledescription="diapositiva" aria-label="${index + 1} de ${total}">
+      <!-- Zona clickeable de toda la diapositiva: a futuro abrirá el detalle del producto -->
+      <button class="cat-tpl-c__link" type="button" data-action="ver-producto"
+              data-producto-id="${escapeHtml(producto.id)}"
+              aria-label="Ver detalles de ${escapeHtml(producto.nombre)}"></button>
+
+      <!-- Columna izquierda: textos, precios y acción -->
+      <div class="cat-tpl-c__info">
+        <p class="cat-tpl-c__kicker">${escapeHtml(kicker)}</p>
+        <h3 class="cat-tpl-c__name">${escapeHtml(producto.nombre)}</h3>
+        <div class="cat-tpl-c__prices">
+          ${producto.precioAntes > producto.precio
+            ? `<s class="cat-tpl-c__price-old"><span class="hv-sr-only">Antes: </span>${priceText(producto.precioAntes)}</s>`
+            : ""}
+          <strong class="cat-tpl-c__price"><span class="hv-sr-only">Precio: </span>${priceHtml(producto.precio)}</strong>
+        </div>
+        <button class="cat-tpl-c__cart" type="button" data-action="agregar-carrito"
+                data-producto-id="${escapeHtml(producto.id)}">Agregar al carrito</button>
+      </div>
+
+      <!-- Columna derecha: imagen protagonista del producto -->
+      <div class="cat-tpl-c__media">
+        <img class="cat-tpl-c__img" src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}"
+             decoding="async"><!-- sin lazy: las diapositivas fuera de vista deben estar listas al entrar -->
+      </div>
+    </article>`;
+
+  // Sección completa del Diseño C para una categoría.
+  const renderPlantillaC = (cat) => {
+    const productos = topVendidos(cat.productos).slice(0, MAX_DESTACADOS_C);
+    const headingId = `cat-tpl-c-title-${escapeHtml(cat.id)}`;
+    const textoBoton = cat.textoBoton || "Ver más";
+    const kicker = cat.kicker || `${cat.titulo} en Home Verde`;
+
+    const section = htmlToElement(`
+      <section class="cat-tpl cat-tpl-c" data-plantilla="C" data-categoria="${escapeHtml(cat.id)}"
+               aria-labelledby="${headingId}">
+        <div class="cat-tpl-c__inner">
+
+          <header class="cat-tpl-c__header">
+            <h2 class="cat-tpl-c__heading" id="${headingId}">
+              ${cat.encabezadoNegrita ? `<strong>${escapeHtml(cat.encabezadoNegrita)}</strong> ` : ""}${escapeHtml(cat.encabezado)}
+            </h2>
+            <button class="cat-tpl-c__coupon" type="button" data-action="ver-categoria"
+                    data-categoria="${escapeHtml(cat.id)}"
+                    aria-label="${escapeHtml(textoBoton)}: ${escapeHtml(cat.titulo)}">
+              <span class="cat-tpl-c__coupon-body">${escapeHtml(textoBoton)}</span>
+            </button>
+          </header>
+
+          <div class="cat-tpl-c__hero" role="region" aria-roledescription="carrusel"
+               aria-label="Más vendidos de ${escapeHtml(cat.titulo)}">
+            <picture class="cat-tpl-c__bg" aria-hidden="true">
+              <source media="(max-width: 640px)" srcset="${escapeHtml(cat.imagenMovil)}">
+              <img class="cat-tpl-c__bg-img" src="${escapeHtml(cat.imagenPc)}" alt=""
+                   loading="lazy" decoding="async">
+            </picture>
+
+            <div class="cat-tpl-c__viewport">
+              <div class="cat-tpl-c__track">
+                ${productos.map((p, i) => renderDiapositivaC(p, kicker, i, productos.length)).join("")}
+              </div>
+            </div>
+
+            <div class="cat-tpl-c__dots">
+              ${productos.map((p, i) => `
+                <button class="cat-tpl-c__dot" type="button" data-index="${i}"
+                        aria-label="Ir al producto ${i + 1} de ${productos.length}"></button>`).join("")}
+            </div>
+          </div>
+
+        </div>
+      </section>`);
+
+    section.querySelectorAll(".cat-tpl-c__coupon, .cat-tpl-c__link, .cat-tpl-c__cart").forEach(addTouchFeedback);
+
+    // Clic en cualquier parte de la diapositiva: abrirá el detalle del producto (data-producto-id).
+    section.querySelectorAll(".cat-tpl-c__slide").forEach((slide) => {
+      slide.addEventListener("click", () => {
+        // Pendiente: navegar al detalle del producto slide.dataset.productoId
+      });
+    });
+
+    // "Agregar al carrito" es una acción independiente: no abre el detalle del producto.
+    section.querySelectorAll(".cat-tpl-c__cart").forEach((cart) => {
+      cart.addEventListener("click", (event) => {
+        event.stopPropagation();
+        // Pendiente: agregar al carrito cart.dataset.productoId
+      });
+    });
+
+    return section;
+  };
+
+
+  /* --- I) Diseño C: carrusel hero ---
+     Una diapositiva a la vez, en bucle continuo (1 → 2 → 3 → 4 → 1) cada 3,5 s
+     (--cat-tpl-c-interval en style.css). Hay una copia a cada lado de las reales:
+     al llegar a una copia, la pista salta sin animación a la real equivalente.
+     Las diapositivas miden el 100% del visor, así que el desplazamiento se calcula en %. */
+  const initCarruselC = (section) => {
+    const hero = section.querySelector(".cat-tpl-c__hero");
+    const viewport = hero.querySelector(".cat-tpl-c__viewport");
+    const track = hero.querySelector(".cat-tpl-c__track");
+    const dots = [...hero.querySelectorAll(".cat-tpl-c__dot")];
+    const slides = [...track.children];
+    const total = slides.length;
+    if (!total) return;
+
+    const sectionVar = (name, fallback) => getComputedStyle(section).getPropertyValue(name).trim() || fallback;
+    const interval = toMs(sectionVar("--cat-tpl-c-interval", "3.5s"));
+    const speed = () => toMs(sectionVar("--cat-tpl-c-speed", "700ms"));
+
+    const isStatic = total < 2;
+    hero.classList.toggle("is-static", isStatic);
+
+    let pos = isStatic ? 0 : 1; // posición en la pista (la 1 es la primera real, después de la copia)
+    let offset = 0;             // desplazamiento actual en % del visor
+    let busy = false;
+    let timer = null;
+    let inView = false, hoverPaused = false, touchPaused = false, focusPaused = false, dragging = false;
+
+    const realIndex = () => (((pos - 1) % total) + total) % total;
+
+    const setOffset = (percent) => {
+      offset = percent;
+      track.style.transform = `translate3d(${percent}%, 0, 0)`;
+    };
+
+    // Puntito activo y solo la diapositiva visible se puede enfocar o leer.
+    const updateState = (index) => {
+      dots.forEach((dot, i) => dot.setAttribute("aria-current", i === index ? "true" : "false"));
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle("is-active", active);
+        slide.inert = !active;
+        slide.setAttribute("aria-hidden", active ? "false" : "true");
+      });
+    };
+
+    const jump = (fn) => {
+      track.classList.add("is-jumping");
+      fn();
+      void track.offsetWidth;
+      track.classList.remove("is-jumping");
+    };
+
+    const place = () => jump(() => setOffset(-pos * 100));
+
+    // Desliza hasta "percent" y luego ejecuta "done" (con respaldo si no llega transitionend).
+    const animateTo = (percent, done) => {
+      const animates = parseFloat(getComputedStyle(track).transitionDuration) > 0;
+      if (!animates || Math.abs(offset - percent) < 0.01) {
+        setOffset(percent);
+        done();
+        return;
+      }
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        track.removeEventListener("transitionend", onEnd);
+        clearTimeout(fallback);
+        done();
+      };
+      const onEnd = (event) => {
+        if (event.target === track && event.propertyName === "transform") finish();
+      };
+      const fallback = setTimeout(finish, speed() + 200);
+      track.addEventListener("transitionend", onEnd);
+      setOffset(percent);
+    };
+
+    // Si quedó sobre una copia, salta a la diapositiva real equivalente.
+    const normalize = () => {
+      if (pos > total) pos -= total;
+      else if (pos < 1) pos += total;
+      place();
+    };
+
+    const goTo = (newPos) => {
+      if (busy || isStatic) return;
+      busy = true;
+      pos = newPos;
+      updateState(realIndex());
+      animateTo(-pos * 100, () => {
+        normalize();
+        busy = false;
+      });
+    };
+
+    const next = () => goTo(pos + 1);
+
+    // Copias decorativas a cada lado (no se leen ni se pueden enfocar).
+    if (!isStatic) {
+      const makeClone = (node) => {
+        const clone = node.cloneNode(true);
+        clone.classList.add("is-clone");
+        clone.setAttribute("aria-hidden", "true");
+        clone.inert = true;
+        return clone;
+      };
+      track.prepend(makeClone(slides[total - 1]));
+      track.append(makeClone(slides[0]));
+    }
+
+    /* Rotación automática cada 3,5 s: se pausa con el cursor encima, al tocar, al arrastrar,
+       al navegar con teclado, fuera de pantalla o con la pestaña oculta.
+       Con "reducir movimiento" no gira sola (los puntitos y el deslizamiento siguen funcionando). */
+    const canRotate = () => !reduceMotion && !isStatic && inView && !hoverPaused &&
+      !touchPaused && !focusPaused && !dragging && !document.hidden;
+
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!canRotate()) return;
+      timer = setTimeout(() => {
+        next();
+        schedule();
+      }, interval);
+    };
+
+    // Puntitos: navegación manual (reinician la cuenta de 3,5 s).
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const index = Number(dot.dataset.index);
+        if (index !== realIndex()) goTo(index + 1);
+        schedule();
+      });
+    });
+
+    // Pausa con el cursor encima.
+    hero.addEventListener("mouseenter", () => { hoverPaused = true; clearTimeout(timer); });
+    hero.addEventListener("mouseleave", () => { hoverPaused = false; schedule(); });
+
+    // Pausa al navegar con teclado dentro del carrusel.
+    hero.addEventListener("focusin", (event) => {
+      if (event.target.matches(":focus-visible")) {
+        focusPaused = true;
+        clearTimeout(timer);
+      }
+    });
+    hero.addEventListener("focusout", (event) => {
+      if (focusPaused && !hero.contains(event.relatedTarget)) {
+        focusPaused = false;
+        schedule();
+      }
+    });
+
+    // Solo gira cuando está en pantalla y la pestaña está visible.
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      schedule();
+    }, { threshold: 0.3 }).observe(hero);
+    document.addEventListener("visibilitychange", schedule);
+
+    // Deslizamiento con el dedo (swipe): la pista sigue al dedo y al soltar avanza o vuelve.
+    let sx = 0, sy = 0, dx = 0, axis = null;
+
+    viewport.addEventListener("touchstart", (event) => {
+      touchPaused = true;
+      clearTimeout(timer);
+      const t = event.touches[0];
+      sx = t.clientX;
+      sy = t.clientY;
+      dx = 0;
+      axis = null;
+    }, { passive: true });
+
+    viewport.addEventListener("touchmove", (event) => {
+      if (isStatic || (busy && !dragging)) return;
+      const t = event.touches[0];
+      const mx = t.clientX - sx;
+      const my = t.clientY - sy;
+
+      if (!axis && (Math.abs(mx) > 8 || Math.abs(my) > 8)) {
+        axis = Math.abs(mx) > Math.abs(my) ? "x" : "y";
+        if (axis === "x") {
+          dragging = true;
+          track.classList.add("is-dragging");
+        }
+      }
+
+      if (dragging) {
+        const width = viewport.clientWidth || 1;
+        dx = Math.max(-width + 1, Math.min(width - 1, mx)); // nunca deja ver un hueco vacío
+        setOffset(-pos * 100 + (dx / width) * 100);
+      }
+    }, { passive: true });
+
+    const endTouch = () => {
+      touchPaused = false;
+      if (dragging) {
+        dragging = false;
+        track.classList.remove("is-dragging");
+        // Basta con arrastrar el 20% de la diapositiva para cambiar.
+        const changes = Math.abs(dx) > viewport.clientWidth * 0.2;
+        busy = true;
+        if (changes) pos -= Math.sign(dx);
+        updateState(realIndex());
+        animateTo(-pos * 100, () => {
+          normalize();
+          busy = false;
+        });
+      }
+      schedule();
+    };
+
+    viewport.addEventListener("touchend", endTouch);
+    viewport.addEventListener("touchcancel", endTouch);
+
+    updateState(realIndex());
+    place();
+  };
+
+
   /* --- E) Despachador de plantillas ---
      Cada plantilla define cómo se dibuja (render) y qué comportamiento tiene (init).
-     Para crear el Diseño B o C: escribir sus funciones y registrarlas aquí;
-     luego basta con poner plantilla: "B" o "C" en la configuración de la categoría. */
+     Para una categoría nueva basta con poner plantilla: "A", "B" o "C" en su configuración
+     (a futuro, elegida desde el panel administrativo).
+     "zona" indica dónde va en la página: sin zona → debajo del Banner 3 (#hv-cat-templates);
+     "bajo-marcas" → debajo de "Conoce las marcas" (#hv-cat-templates-bajo-marcas). */
   const PLANTILLAS = {
     A: { render: renderPlantillaA, init: initCarruselA },
     B: { render: renderPlantillaB, init: initCarruselB },
-    C: null, // pendiente: Diseño C
+    C: { render: renderPlantillaC, init: initCarruselC },
   };
 
-  const catHost = home.querySelector("#hv-cat-templates");
+  const ZONAS_CATEGORIAS = {
+    principal: home.querySelector("#hv-cat-templates"),
+    "bajo-marcas": home.querySelector("#hv-cat-templates-bajo-marcas"),
+  };
 
-  if (catHost) {
-    [...CATEGORIAS_DESTACADAS]
-      .sort((a, b) => (a.orden || 0) - (b.orden || 0))
-      .forEach((cat) => {
-        const plantilla = PLANTILLAS[cat.plantilla];
-        if (!plantilla) {
-          console.warn(`HOMEVERDE: la plantilla "${cat.plantilla}" de la categoría "${cat.id}" todavía no existe.`);
-          return;
-        }
-        const section = plantilla.render(cat);
-        catHost.appendChild(section); // primero en la página, para poder medir las tarjetas
-        plantilla.init?.(section);
-      });
-  }
+  [...CATEGORIAS_DESTACADAS]
+    .sort((a, b) => (a.orden || 0) - (b.orden || 0))
+    .forEach((cat) => {
+      const plantilla = PLANTILLAS[cat.plantilla];
+      if (!plantilla) {
+        console.warn(`HOMEVERDE: la plantilla "${cat.plantilla}" de la categoría "${cat.id}" todavía no existe.`);
+        return;
+      }
+      const host = ZONAS_CATEGORIAS[cat.zona || "principal"];
+      if (!host) {
+        console.warn(`HOMEVERDE: la zona "${cat.zona}" de la categoría "${cat.id}" no existe en index.html.`);
+        return;
+      }
+      const section = plantilla.render(cat);
+      host.appendChild(section); // primero en la página, para poder medir las tarjetas
+      plantilla.init?.(section);
+    });
 
 
   /* ---------- 12. Conoce las marcas (Fase 10) ----------
