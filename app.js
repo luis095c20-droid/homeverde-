@@ -12,6 +12,7 @@
   10. Banner 3 con video (Fase 7): reproducción en bucle y pausa fuera de pantalla
   11. Categorías con plantillas (Fases 8, 9 y 11): configuración, Diseños A, B y C y despachador A/B/C
   12. Conoce las marcas (Fase 10): arreglo MARCAS y renderSeccionMarcas()
+  13. Banner 4 informativo (Fase 12): textos editables BANNER4_TEXTOS
    ============================================================= */
 
 (() => {
@@ -2167,4 +2168,28 @@
   }
 
   renderSeccionMarcas(MARCAS);
+
+
+  /* ---------- 13. Banner 4 informativo (Fase 12) ----------
+     Cintillo "AHORRA MUCHO MÁS" entre Marcas y Productos Tecnológicos (estilos en style.css, 9.16).
+     Para cambiar los textos basta con editar este objeto: el diseño no se altera.
+     A futuro estos textos podrán venir del panel administrativo. */
+  const BANNER4_TEXTOS = {
+    titulo: "AHORRA MUCHO MÁS",                                         // texto grande amarillo oro
+    subtitulo: "Si encuentras un precio más bajo, nosotros lo igualamos.", // texto negro en negrita
+    billetera: "Ahorra",                                                // palabra dentro de la billetera
+  };
+
+  // Copia cada texto en el elemento con el data-banner4 del mismo nombre.
+  function renderBanner4(textos) {
+    const banner = home.querySelector(".banner4");
+    if (!banner) return;
+
+    Object.entries(textos).forEach(([clave, texto]) => {
+      const el = banner.querySelector(`[data-banner4="${clave}"]`);
+      if (el && texto) el.textContent = texto;
+    });
+  }
+
+  renderBanner4(BANNER4_TEXTOS);
 })();
