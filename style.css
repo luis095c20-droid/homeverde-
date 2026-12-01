@@ -2470,9 +2470,10 @@ body.is-intro {
 }
 
 /* Botón "Agregar al carrito": verde lima con texto blanco (CTA de HOME VERDE).
-   El Diseño B (.cat-tpl-b__cart) usa exactamente el mismo botón. */
+   Los Diseños B (.cat-tpl-b__cart) y C (.cat-tpl-c__cart) usan exactamente el mismo botón. */
 .cat-tpl-a__cart,
-.cat-tpl-b__cart {
+.cat-tpl-b__cart,
+.cat-tpl-c__cart {
   width: 100%;
   margin-top: 12px;
   padding: 11px 10px;
@@ -2508,7 +2509,8 @@ body.is-intro {
   }
 
   .cat-tpl-a__cart:hover,
-  .cat-tpl-b__cart:hover {
+  .cat-tpl-b__cart:hover,
+  .cat-tpl-c__cart:hover {
     background: #79B12F;
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(140, 198, 63, 0.35);
@@ -2526,14 +2528,16 @@ body.is-intro {
 }
 
 .cat-tpl-a__cart.is-touched,
-.cat-tpl-b__cart.is-touched {
+.cat-tpl-b__cart.is-touched,
+.cat-tpl-c__cart.is-touched {
   background: #79B12F;
 }
 
 .cat-tpl-a__fav:focus-visible,
 .cat-tpl-b__fav:focus-visible,
 .cat-tpl-a__cart:focus-visible,
-.cat-tpl-b__cart:focus-visible {
+.cat-tpl-b__cart:focus-visible,
+.cat-tpl-c__cart:focus-visible {
   outline: 2px solid var(--hv-accent-gold);
   outline-offset: 2px;
 }
@@ -2689,8 +2693,10 @@ body.is-intro {
 }
 
 /* Botón cupón: el botón exterior lleva la sombra (drop-shadow respeta las muescas)
-   y el cuerpo interior lleva el color amarillo y la silueta de ticket */
-.cat-tpl-b__coupon {
+   y el cuerpo interior lleva el color amarillo y la silueta de ticket.
+   El Diseño C (.cat-tpl-c__coupon) usa exactamente el mismo botón. */
+.cat-tpl-b__coupon,
+.cat-tpl-c__coupon {
   flex: none;
   padding: 0;
   border: 0;
@@ -2703,7 +2709,8 @@ body.is-intro {
 }
 
 /* Silueta de cupón: dos muescas semicirculares a los costados (máscara CSS) */
-.cat-tpl-b__coupon-body {
+.cat-tpl-b__coupon-body,
+.cat-tpl-c__coupon-body {
   --notch: 9px;
   position: relative;
   display: block;
@@ -2723,7 +2730,8 @@ body.is-intro {
 }
 
 /* Borde interior punteado del ticket (sin tocar las muescas) */
-.cat-tpl-b__coupon-body::before {
+.cat-tpl-b__coupon-body::before,
+.cat-tpl-c__coupon-body::before {
   content: "";
   position: absolute;
   inset: 4px 15px;
@@ -2992,7 +3000,8 @@ body.is-intro {
 
 /* --- Hover (solo con mouse) y su equivalente al tocar en celular (.is-touched) --- */
 @media (hover: hover) and (pointer: fine) {
-  .cat-tpl-b__coupon:hover {
+  .cat-tpl-b__coupon:hover,
+  .cat-tpl-c__coupon:hover {
     transform: translateY(-2px) scale(1.03);
     filter: drop-shadow(0 8px 16px rgba(232, 160, 14, 0.5)) brightness(1.05);
   }
@@ -3020,7 +3029,8 @@ body.is-intro {
   }
 }
 
-.cat-tpl-b__coupon.is-touched {
+.cat-tpl-b__coupon.is-touched,
+.cat-tpl-c__coupon.is-touched {
   transform: scale(1.03);
   filter: drop-shadow(0 8px 16px rgba(232, 160, 14, 0.5)) brightness(1.05);
 }
@@ -3035,6 +3045,7 @@ body.is-intro {
 
 /* Foco con teclado */
 .cat-tpl-b__coupon:focus-visible,
+.cat-tpl-c__coupon:focus-visible,
 .cat-tpl-b__banner:focus-visible {
   outline: 3px solid var(--hv-cta-lime);
   outline-offset: 4px;
@@ -3180,6 +3191,299 @@ body.is-intro {
 .marca-card:focus-visible {
   outline: 3px solid var(--hv-accent-gold);
   outline-offset: 4px;
+}
+
+
+/* ===== 9.15 Categorías con plantillas: Diseño C (Fase 11) =====
+   app.js (sección 11) genera estas secciones a partir de su configuración (plantilla: "C").
+   Todas las clases usan el prefijo .cat-tpl-c__* para no chocar con los Diseños A y B
+   (el botón cupón y "Agregar al carrito" comparten estilos con ellos, ver 9.12 y 9.13).
+   Layout (inspirado en el carrusel hero de sony.com.bo, en colores HOME VERDE):
+     1) encabezado centrado: título (negrita + regular) y botón cupón amarillo
+     2) carrusel de ancho completo sobre la imagen de fondo de la categoría, con 1 producto
+        por diapositiva: textos a la izquierda e imagen grande a la derecha, en PC y en
+        celular (en celular todo se achica en proporción, sin cambiar la distribución)
+     3) puntitos indicadores centrados abajo, dentro del fondo */
+
+/* Sección del Diseño C y sus ajustes editables */
+.cat-tpl-c {
+  --cat-tpl-c-interval: 3.5s;          /* rotación automática del carrusel (app.js la lee) */
+  --cat-tpl-c-speed: 700ms;            /* duración del deslizamiento */
+  --cat-tpl-c-height: clamp(320px, 31vw, 400px); /* alto del carrusel (ver sección 10) */
+  overflow-x: hidden;                  /* nunca genera scroll horizontal */
+  padding: 24px 20px 56px;
+}
+
+.cat-tpl-c__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/* --- 1) Encabezado: título + cupón, centrados en una fila (igual que el Diseño B) --- */
+.cat-tpl-c__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 22px;
+}
+
+.cat-tpl-c__heading {
+  margin: 0;
+  font: 400 clamp(20px, 2.1vw, 28px)/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-dark);
+  text-align: center;
+}
+
+.cat-tpl-c__heading strong {
+  font-weight: 800;
+}
+
+/* --- 2) Carrusel hero: contenedor con la imagen de fondo de la categoría ---
+   Todo (textos, precios, botón, imagen y puntitos) queda dentro de este marco. */
+.cat-tpl-c__hero {
+  position: relative;
+  height: var(--cat-tpl-c-height);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #1C1C20;                 /* color de respaldo mientras carga el fondo */
+  box-shadow: 0 14px 32px rgba(20, 58, 41, 0.22);
+  isolation: isolate;
+}
+
+/* Fondo (PC: prod_tecfondopc.jpg · celular: prod_tecmovil.jpg) cubriendo todo el marco */
+.cat-tpl-c__bg,
+.cat-tpl-c__bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cat-tpl-c__bg-img {
+  display: block;
+  object-fit: cover;
+}
+
+.cat-tpl-c__viewport {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  touch-action: pan-y;                 /* el gesto horizontal lo maneja app.js (swipe) */
+}
+
+.cat-tpl-c__track {
+  display: flex;
+  height: 100%;
+  transition: transform var(--cat-tpl-c-speed) cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+
+.cat-tpl-c__track.is-jumping,
+.cat-tpl-c__track.is-dragging {
+  transition: none;
+}
+
+/* Diapositiva: dos columnas equilibradas (textos | imagen), toda ella clickeable */
+.cat-tpl-c__slide {
+  position: relative;
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  height: 100%;
+  padding: 28px clamp(28px, 6vw, 88px) 46px;   /* abajo: espacio para los puntitos */
+  cursor: pointer;
+}
+
+/* Enlace invisible que cubre la diapositiva: abrirá el detalle del producto */
+.cat-tpl-c__link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Columna izquierda: kicker, nombre, precios y botón */
+.cat-tpl-c__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+/* Texto superior pequeño (en lugar de las fechas de la referencia) */
+.cat-tpl-c__kicker {
+  margin: 0 0 10px;
+  font: 700 13px/1.2 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hv-accent-gold);
+}
+
+/* Nombre del producto: grande, negrita y alto contraste (máximo 3 líneas) */
+.cat-tpl-c__name {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font: 800 clamp(26px, 3.2vw, 42px)/1.08 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-white);
+  text-wrap: balance;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+/* Precios en Bs: antes (pequeño y tachado) y actual (grande y destacado) */
+.cat-tpl-c__prices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 16px;
+}
+
+.cat-tpl-c__price-old {
+  font: 400 16px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: #B3B7B5;
+}
+
+.cat-tpl-c__price {
+  font: 800 clamp(28px, 3vw, 38px)/1.1 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-white);
+}
+
+.cat-tpl-c__price small {
+  font-size: 0.6em;
+  font-weight: 700;
+}
+
+/* "Agregar al carrito": mismo botón verde de los Diseños A y B (estilos compartidos en 9.12);
+   aquí solo se ajusta su tamaño y se pone por encima del enlace de la diapositiva */
+.cat-tpl-c__cart {
+  position: relative;
+  z-index: 2;
+  width: auto;
+  min-width: 220px;
+  margin-top: 18px;
+  padding: 13px 28px;
+  font-size: 15px;
+}
+
+/* Columna derecha: imagen protagonista del producto, centrada y proporcional */
+.cat-tpl-c__media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 0;
+  pointer-events: none;                /* el clic llega al enlace de la diapositiva */
+}
+
+/* Halo de luz detrás del producto: separa los productos oscuros del fondo negro */
+.cat-tpl-c__media::before {
+  content: "";
+  position: absolute;
+  inset: 4% 6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), rgba(255, 213, 74, 0.06) 60%, transparent);
+  z-index: -1;
+}
+
+.cat-tpl-c__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.45));
+  transform: scale(0.94);
+  transition: transform 900ms var(--ease-out);
+  user-select: none;
+}
+
+/* La imagen de la diapositiva visible crece apenas al entrar */
+.cat-tpl-c__slide.is-active .cat-tpl-c__img {
+  transform: scale(1);
+}
+
+/* --- 3) Puntitos indicadores: centrados abajo, dentro del fondo --- */
+.cat-tpl-c__dots {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  transform: translateX(-50%);
+}
+
+.cat-tpl-c__hero.is-static .cat-tpl-c__dots {
+  display: none;
+}
+
+/* Área táctil de 24 px con el punto dibujado en ::before */
+.cat-tpl-c__dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: width 300ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cat-tpl-c__dot::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.45);
+  transition: width 300ms var(--ease-out), background-color 300ms ease;
+}
+
+/* Puntito activo: píldora alargada amarilla */
+.cat-tpl-c__dot[aria-current="true"] {
+  width: 38px;
+}
+
+.cat-tpl-c__dot[aria-current="true"]::before {
+  width: 28px;
+  background: var(--hv-accent-gold);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cat-tpl-c__dot:hover::before {
+    background: rgba(255, 255, 255, 0.8);
+  }
+
+  .cat-tpl-c__slide:hover .cat-tpl-c__img {
+    transform: scale(1.04);
+  }
+}
+
+/* Foco con teclado */
+.cat-tpl-c__link:focus-visible {
+  outline: 3px solid var(--hv-accent-gold);
+  outline-offset: -6px;
+  border-radius: 16px;
+}
+
+.cat-tpl-c__dot:focus-visible {
+  outline: 2px solid var(--hv-accent-gold);
+  outline-offset: 0;
+  border-radius: 12px;
 }
 
 
@@ -3684,13 +3988,15 @@ body.is-intro {
     font-size: 19px;
   }
 
-  .cat-tpl-b__coupon-body {
+  .cat-tpl-b__coupon-body,
+  .cat-tpl-c__coupon-body {
     --notch: 7px;
     padding: 9px 30px;
     font-size: 14px;
   }
 
-  .cat-tpl-b__coupon-body::before {
+  .cat-tpl-b__coupon-body::before,
+  .cat-tpl-c__coupon-body::before {
     inset: 3px 12px;
   }
 
@@ -3782,6 +4088,105 @@ body.is-intro {
     --marca-in-1: -14px;
     --marca-in-2: -22px;
     --marca-in-3: -47px;
+  }
+}
+
+/* Categorías Diseño C · tablet (≤ 900 px): misma distribución, un poco más compacta */
+@media (max-width: 900px) {
+  .cat-tpl-c {
+    --cat-tpl-c-height: clamp(280px, 40vw, 340px);
+  }
+
+  .cat-tpl-c__slide {
+    padding: 22px 28px 40px;
+  }
+
+  .cat-tpl-c__cart {
+    min-width: 0;
+  }
+}
+
+/* Categorías Diseño C · celular (≤ 640 px): se conserva la distribución horizontal
+   (textos y botón a la izquierda, imagen a la derecha) y todo se achica en proporción */
+@media (max-width: 640px) {
+  .cat-tpl-c {
+    --cat-tpl-c-height: clamp(220px, 62vw, 290px);
+    padding: 16px 14px 36px;
+  }
+
+  .cat-tpl-c__inner {
+    gap: 14px;
+  }
+
+  .cat-tpl-c__header {
+    gap: 10px 14px;
+  }
+
+  .cat-tpl-c__heading {
+    font-size: 19px;
+  }
+
+  .cat-tpl-c__hero {
+    border-radius: 12px;
+  }
+
+  .cat-tpl-c__slide {
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+    gap: 8px;
+    padding: 14px 12px 30px 16px;
+  }
+
+  .cat-tpl-c__kicker {
+    margin-bottom: 6px;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+
+  .cat-tpl-c__name {
+    font-size: clamp(15px, 4.6vw, 20px);
+    -webkit-line-clamp: 4;             /* nombres largos: una línea más que en PC */
+  }
+
+  .cat-tpl-c__prices {
+    margin-top: 8px;
+    gap: 0;
+  }
+
+  .cat-tpl-c__price-old {
+    font-size: 11px;
+  }
+
+  .cat-tpl-c__price {
+    font-size: clamp(17px, 5vw, 22px);
+  }
+
+  .cat-tpl-c__cart {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 11.5px;
+  }
+
+  .cat-tpl-c__dots {
+    bottom: 4px;
+  }
+
+  .cat-tpl-c__dot {
+    width: 18px;
+    height: 20px;
+  }
+
+  .cat-tpl-c__dot::before {
+    width: 7px;
+    height: 7px;
+  }
+
+  .cat-tpl-c__dot[aria-current="true"] {
+    width: 28px;
+  }
+
+  .cat-tpl-c__dot[aria-current="true"]::before {
+    width: 20px;
   }
 }
 
@@ -3906,6 +4311,21 @@ body.is-intro {
   .cat-tpl-b__banner.is-touched .cat-tpl-b__banner-img,
   .cat-tpl-b__card:hover .cat-tpl-b__img,
   .cat-tpl-b__cart:hover {
+    transform: none !important;
+  }
+
+  /* Categorías Diseño C: cambio de producto sin deslizamiento ni zoom
+     (app.js además desactiva la rotación automática) */
+  .cat-tpl-c__track,
+  .cat-tpl-c__img {
+    transition: none;
+  }
+
+  .cat-tpl-c__coupon:hover,
+  .cat-tpl-c__coupon.is-touched,
+  .cat-tpl-c__cart:hover,
+  .cat-tpl-c__img,
+  .cat-tpl-c__slide:hover .cat-tpl-c__img {
     transform: none !important;
   }
 
