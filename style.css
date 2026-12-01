@@ -3501,7 +3501,7 @@ body.is-intro {
 .banner4 {
   --banner4-wallet-scale: 1.15;         /* tamaño de la billetera (se reduce en tablet y celular) */
   --banner4-gold: #ffd700;              /* amarillo oro del título */
-  --banner4-ink: #111827;               /* negro del texto inferior */
+  --banner4-ink: var(--hv-hdr-text);    /* crema de la paleta (#F8FAF0) para el texto inferior */
   position: relative;                   /* por encima del fondo de estrellas, como .marcas-sec */
   z-index: 1;
   width: 100%;
@@ -3558,13 +3558,17 @@ body.is-intro {
     0 4px 10px rgba(0, 0, 0, 0.28);
 }
 
-/* Texto inferior: negro, todo en mayúsculas y extra negrita para que se note más.
+/* Texto inferior: crema de la paleta, todo en mayúsculas y extra negrita para que se note más.
+   La sombra verde oscuro (la misma del título) lo mantiene legible sobre el verde brillante.
    text-wrap: balance reparte las líneas parejas si no entra en una (sin palabras huérfanas) */
 .banner4__subtitle {
   font: 800 clamp(14px, 1.45vw, 21px)/1.25 "Helvetica Neue", Arial, sans-serif;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--banner4-ink);
+  text-shadow:
+    0 1px 0 #0b3d1a,
+    0 2px 6px rgba(11, 61, 26, 0.55);
   text-wrap: balance;
 }
 
