@@ -3,7 +3,7 @@
    1. Referencias y preferencias
    2. Marcas de la bienvenida (de una en una, bucle infinito)
    3. Alternancia de color del camión (cada 3 s)
-   4. Botón "Empecemos": salida de la bienvenida y entrada al panel
+   4. Botón "Bienvenido": salida de la bienvenida y entrada al panel
    5. Panel superior: texto animado "HOME VERDE - BOLIVIA"
    6. Panel superior: paridad táctil y botones solo visuales
    7. Panel superior: desplegable de ubicación (9 departamentos)
@@ -105,7 +105,7 @@
   if (!reduceMotion) scheduleNext();
 
 
-  /* ---------- 4. Botón "Empecemos": salida de la bienvenida ----------
+  /* ---------- 4. Botón "Bienvenido": salida de la bienvenida ----------
      1) Detiene la alternancia de color.
      2) Añade .is-leaving: el camión arranca, logo y botón se desvanecen y la intro se funde.
      3) Muestra la vista principal con el panel superior (Fase 2) y,

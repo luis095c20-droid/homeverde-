@@ -10,7 +10,7 @@
   <!-- Estilos y animaciones del sitio -->
   <link rel="stylesheet" href="style.css">
 
-  <!-- Comportamiento (alternancia de color y botón "Empecemos"). defer: se ejecuta cuando el HTML ya está listo -->
+  <!-- Comportamiento (alternancia de color y botón "Bienvenido"). defer: se ejecuta cuando el HTML ya está listo -->
   <script src="app.js" defer></script>
 </head>
 <body class="is-intro">
@@ -18,7 +18,7 @@
   <!-- =========================================================
        PANTALLA DE BIENVENIDA
        data-phase indica el color actual del camión: "green" o "light".
-       app.js lo alterna cada 3 s hasta que se pulse "Empecemos".
+       app.js lo alterna cada 3 s hasta que se pulse "Bienvenido".
        El fondo animado y el logo (crema) no cambian de color.
        ========================================================= -->
   <section id="intro" class="intro" data-phase="green" aria-label="Bienvenida a HOMEVERDE">
@@ -182,12 +182,12 @@
     </div>
 
     <!-- Botón para entrar a la tienda: va debajo del camino -->
-    <button id="start-btn" class="start-btn" type="button">Empecemos</button>
+    <button id="start-btn" class="start-btn" type="button">Bienvenido</button>
   </section>
 
   <!-- =========================================================
        VISTA PRINCIPAL
-       Permanece oculta hasta que se pulsa "Empecemos".
+       Permanece oculta hasta que se pulsa "Bienvenido".
        ========================================================= -->
   <div id="home" class="home" hidden>
 
