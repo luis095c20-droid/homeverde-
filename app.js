@@ -1,9 +1,9 @@
 /* =============================================================
    HOMEVERDE — Comportamiento
    1. Referencias y preferencias
-   2. Líneas onduladas de los fondos (crema y verde)
-   3. Alternancia de color crema <-> verde
-   4. Botón "Empecemos": salida de la bienvenida y entrada al panel
+   2. Marcas de la bienvenida (de una en una, bucle infinito)
+   3. Alternancia de color del camión (cada 3 s)
+   4. Botón "Bienvenido": salida de la bienvenida y entrada al panel
    5. Panel superior: texto animado "HOME VERDE - BOLIVIA"
    6. Panel superior: paridad táctil y botones solo visuales
    7. Panel superior: desplegable de ubicación (9 departamentos)
@@ -39,104 +39,73 @@
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name);
 
 
-  /* ---------- 2. Líneas onduladas de los fondos ----------
-     Dibuja "cintas" de líneas curvas finas en ambas capas:
-     a y b en el fondo verde (filamentos), c y d en el fondo crema (vetas cálidas).
-     Algunas líneas llevan un destello que las recorre (clase .flow en style.css).
-     Se generan aquí para no repetir decenas de <path> a mano en el HTML. */
-  const SVG_NS = "http://www.w3.org/2000/svg";
+  /* ---------- 2. Marcas de la bienvenida: de una en una ----------
+     Cada BRAND_STEP ms la marca visible sale por la izquierda (.is-leaving)
+     y la siguiente entra desde la derecha hasta el centro (.is-active).
+     Al llegar a la última vuelve a la primera (bucle infinito).
+     Las transiciones están en style.css, sección 6. */
+  const BRAND_STEP = 2200;
+  const brandLogos = Array.from(intro.querySelectorAll(".intro-brands__logo"));
+  let brandIndex = 0;
+  let brandTimer = null;
 
-  // Puntos de control de cada cinta (sistema 1000 x 1000) y sus colores.
-  const ribbons = {
-    // Fondo verde
-    a: { start: [620, 1060], c1: [400, 720], c2: [860, 330], end: [560, -60], spread: 7,
-         lines: 18, base: "#3FB37A", edge: "#DCE8E1", glow: "#B9F5D2", maxOpacity: 0.32 },
-    b: { start: [-80, 520], c1: [120, 470], c2: [180, 230], end: [60, -60], spread: 5,
-         lines: 14, base: "#3FB37A", edge: "#DCE8E1", glow: "#B9F5D2", maxOpacity: 0.28 },
-    // Fondo crema: mismas curvas verticales que el verde, para que al fundirse las líneas continúen
-    c: { start: [620, 1060], c1: [400, 720], c2: [860, 330], end: [560, -60], spread: 7,
-         lines: 18, base: "#C9B88F", edge: "#B8A274", glow: "#FFFDF6", maxOpacity: 0.30 },
-    d: { start: [-80, 520], c1: [120, 470], c2: [180, 230], end: [60, -60], spread: 5,
-         lines: 14, base: "#C9B88F", edge: "#B8A274", glow: "#FFFDF6", maxOpacity: 0.24 },
+  const showBrand = (next) => {
+    const current = brandLogos[brandIndex];
+    const incoming = brandLogos[next];
+
+    current.classList.remove("is-active");
+    current.classList.add("is-leaving");
+
+    // La que sale vuelve a esperar a la derecha (sin animación) cuando termina de irse.
+    setTimeout(() => {
+      current.style.transition = "none";
+      current.classList.remove("is-leaving");
+      current.offsetWidth; // aplica la posición de espera antes de reactivar la transición
+      current.style.transition = "";
+    }, 950);
+
+    incoming.classList.add("is-active");
+    brandIndex = next;
   };
 
-  const makePath = (d, attrs) => {
-    const path = document.createElementNS(SVG_NS, "path");
-    path.setAttribute("d", d);
-    Object.entries(attrs).forEach(([k, v]) => path.setAttribute(k, v));
-    return path;
-  };
-
-  Object.entries(ribbons).forEach(([key, r]) => {
-    const group = intro.querySelector(`[data-ribbon="${key}"]`);
-    if (!group) return;
-
-    for (let i = 0; i < r.lines; i++) {
-      const o = i * r.spread;          // separación entre líneas
-      const t = i / (r.lines - 1);     // posición dentro de la cinta (0 a 1)
-      const d =
-        `M ${r.start[0] + o} ${r.start[1]} ` +
-        `C ${r.c1[0] + o * 1.6} ${r.c1[1] + o * 0.4}, ${r.c2[0] - o * 0.8} ${r.c2[1] - o * 0.3}, ${r.end[0] + o * 0.5} ${r.end[1]}`;
-
-      // Línea base: el borde de la cinta es más marcado; el resto se desvanece hacia los lados.
-      const isEdge = i === 0;
-      group.appendChild(makePath(d, {
-        stroke: isEdge ? r.edge : r.base,
-        "stroke-width": isEdge ? "1.4" : "0.8",
-        "stroke-opacity": isEdge ? "0.6" : (0.08 + r.maxOpacity * Math.sin(t * Math.PI)).toFixed(2),
-      }));
-
-      // Destello: una de cada tres líneas lleva un brillo que viaja a lo largo de ella.
-      if (i % 3 === 0) {
-        const flow = makePath(d, {
-          class: "flow",
-          pathLength: "1000",
-          stroke: r.glow,
-          "stroke-width": isEdge ? "2" : "1.2",
-          "stroke-opacity": "0.8",
-        });
-        // Retrasos negativos y duraciones distintas: cada destello va desfasado.
-        flow.style.animationDelay = `${-(i * 0.9 + key.charCodeAt(0) % 5)}s`;
-        flow.style.animationDuration = `${5 + (i % 4)}s`;
-        group.appendChild(flow);
-      }
-    }
-  });
+  if (brandLogos.length) {
+    brandLogos[0].classList.add("is-active");
+    brandTimer = setInterval(() => showBrand((brandIndex + 1) % brandLogos.length), BRAND_STEP);
+  }
 
 
-  /* ---------- 3. Alternancia de color crema <-> verde ----------
-     Ciclo: crema (espera) -> transición -> verde (espera) -> transición -> crema ...
-     El cambio visual lo hace CSS con transiciones; aquí solo se cambia data-phase
-     en el momento adecuado. Los tiempos salen de las variables CSS. */
-  const holdCream = toMs(cssVar("--intro-hold-cream"));
-  const holdGreen = toMs(cssVar("--intro-hold-green"));
+  /* ---------- 3. Alternancia de color: solo el camión ----------
+     Cada 3 s el camión pasa de "green" a "light" y viceversa.
+     El fondo (assets/intro/fondo.jpg) y el logo (crema) NO cambian.
+     El cambio visual lo hace CSS con transiciones; aquí solo se cambia data-phase.
+     Los tiempos salen de las variables CSS --intro-hold y --intro-transition. */
+  const hold = toMs(cssVar("--intro-hold"));
   const transition = toMs(cssVar("--intro-transition"));
 
   let cycleTimer = null;
 
   const setPhase = (phase) => {
     intro.dataset.phase = phase;
-    // Ajusta el color de la barra del navegador en el celular.
-    document.querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", phase === "green" ? "#0E2A1D" : "#F2F4F3");
   };
 
-  // Programa el siguiente cambio. La espera cuenta desde que termina la transición anterior.
+  // Cada color dura hold + transition (3 s en total).
   const scheduleNext = () => {
-    const isCream = intro.dataset.phase === "cream";
-    const wait = (isCream ? holdCream : holdGreen);
     cycleTimer = setTimeout(() => {
-      setPhase(isCream ? "green" : "cream");
-      cycleTimer = setTimeout(scheduleNext, transition);
-    }, wait);
+      setPhase(intro.dataset.phase === "green" ? "light" : "green");
+      scheduleNext();
+    }, hold + transition);
   };
 
-  const stopCycle = () => clearTimeout(cycleTimer);
+  // Detiene la alternancia del camión y el paso de marcas (al salir de la bienvenida).
+  const stopCycle = () => {
+    clearTimeout(cycleTimer);
+    clearInterval(brandTimer);
+  };
 
   if (!reduceMotion) scheduleNext();
 
 
-  /* ---------- 4. Botón "Empecemos": salida de la bienvenida ----------
+  /* ---------- 4. Botón "Bienvenido": salida de la bienvenida ----------
      1) Detiene la alternancia de color.
      2) Añade .is-leaving: el camión arranca, logo y botón se desvanecen y la intro se funde.
      3) Muestra la vista principal con el panel superior (Fase 2) y,
@@ -158,7 +127,6 @@
     setTimeout(() => {
       intro.hidden = true;
       document.body.classList.remove("is-intro");
-      setPhase("cream");
       // Barra del navegador del celular en verde bosque, igual que el panel superior
       document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#053824");
       header.focus({ preventScroll: true }); // lleva el foco al panel para lectores de pantalla y teclado

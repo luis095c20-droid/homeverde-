@@ -3,77 +3,147 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F2F4F3">
+  <meta name="theme-color" content="#010C12">
   <title>HOMEVERDE</title>
   <meta name="description" content="HOMEVERDE">
 
   <!-- Estilos y animaciones del sitio -->
   <link rel="stylesheet" href="style.css">
 
-  <!-- Comportamiento (alternancia de color y botón "Empecemos"). defer: se ejecuta cuando el HTML ya está listo -->
+  <!-- Comportamiento (alternancia de color y botón "Bienvenido"). defer: se ejecuta cuando el HTML ya está listo -->
   <script src="app.js" defer></script>
 </head>
 <body class="is-intro">
 
   <!-- =========================================================
        PANTALLA DE BIENVENIDA
-       data-phase indica el estado de color actual: "cream" o "green".
-       app.js lo alterna en ciclo hasta que se pulse "Empecemos".
+       data-phase indica el color actual del camión: "green" o "light".
+       app.js lo alterna cada 3 s hasta que se pulse "Bienvenido".
+       El fondo animado y el logo (crema) no cambian de color.
        ========================================================= -->
-  <section id="intro" class="intro" data-phase="cream" aria-label="Bienvenida a HOMEVERDE">
+  <section id="intro" class="intro" data-phase="green" aria-label="Bienvenida a HOMEVERDE">
 
-    <!-- Fondo animado: dos capas superpuestas que se funden entre sí -->
+    <!-- Fondo animado (dibujo vectorial): fondo azul-negro con dos ondas oscuras
+         y una luz verde que se asoma entre ellas.
+         Se arma en capas superpuestas para animar cada una por separado
+         (solo con transform/opacity, así la animación es fluida):
+         1) base oscura, 2) halos de luz del fondo, 3) onda central (cresta) y su luz,
+         4) onda derecha (arco) y su luz, 5) grano fino que da textura.
+         Todas las capas usan el mismo viewBox: se adaptan a PC y celular
+         (preserveAspectRatio="xMidYMid slice" funciona como "cover"). -->
     <div class="intro__bg" aria-hidden="true">
 
-      <!-- Capa crema: pliegues de luz suaves que se desplazan lentamente -->
-      <div class="bg-cream">
-        <span class="fold fold--1"></span>
-        <span class="fold fold--2"></span>
-        <span class="fold fold--3"></span>
-        <span class="glow glow--cream"></span>
-        <!-- Líneas onduladas cálidas (las genera app.js) -->
-        <svg class="filaments" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
-          <g class="ribbon ribbon--c" data-ribbon="c"></g>
-          <g class="ribbon ribbon--d" data-ribbon="d"></g>
-        </svg>
-      </div>
+      <!-- 2) Halos del fondo: verde abajo a la izquierda y turquesa sobre el arco -->
+      <svg class="intro-wave intro-wave--halo" viewBox="-833 0 3000 2000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="iw-halo-green">
+            <stop offset="0" stop-color="#0B7A3E" stop-opacity="0.85"/>
+            <stop offset="1" stop-color="#0B7A3E" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="iw-halo-teal">
+            <stop offset="0" stop-color="#0E4F4C" stop-opacity="0.9"/>
+            <stop offset="1" stop-color="#0E4F4C" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="-40" cy="1500" rx="520" ry="420" fill="url(#iw-halo-green)"/>
+        <ellipse cx="1000" cy="470" rx="560" ry="260" fill="url(#iw-halo-teal)"/>
+        <ellipse cx="1500" cy="430" rx="700" ry="300" fill="url(#iw-halo-teal)" opacity="0.6"/>
+      </svg>
 
-      <!-- Capa verde: halo de luz y filamentos curvos. app.js genera las líneas dentro de los <g> -->
-      <div class="bg-green">
-        <span class="glow--green"></span>
-        <svg class="filaments" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
-          <g class="ribbon ribbon--a" data-ribbon="a"></g>
-          <g class="ribbon ribbon--b" data-ribbon="b"></g>
-        </svg>
-      </div>
+      <!-- 3a) Onda central (cresta): superficie oscura -->
+      <svg class="intro-wave intro-wave--ridge" viewBox="-833 0 3000 2000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="iw-ridge-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#03202A"/>
+            <stop offset="1" stop-color="#010A10"/>
+          </linearGradient>
+        </defs>
+        <path d="M728 588 C640 630 560 700 510 790 C460 880 420 970 395 1060 C370 1150 345 1240 320 1330 C295 1420 260 1500 210 1570 C160 1630 90 1652 0 1654 C-300 1660 -600 1700 -900 1760 L-900 2200 L1500 2200 L1500 540 Z" fill="url(#iw-ridge-fill)"/>
+      </svg>
+
+      <!-- 3b) Luz de la cresta: verde brillante arriba que baja y se apaga.
+           Recortada con la misma forma de la onda central. -->
+      <svg class="intro-wave intro-wave--ridge-light" viewBox="-833 0 3000 2000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <clipPath id="iw-ridge-clip"><path d="M728 588 C640 630 560 700 510 790 C460 880 420 970 395 1060 C370 1150 345 1240 320 1330 C295 1420 260 1500 210 1570 C160 1630 90 1652 0 1654 C-300 1660 -600 1700 -900 1760 L-900 2200 L1500 2200 L1500 540 Z"/></clipPath>
+          <radialGradient id="iw-ridge-core">
+            <stop offset="0" stop-color="#7FE39A"/>
+            <stop offset="0.35" stop-color="#3DBE66" stop-opacity="0.85"/>
+            <stop offset="1" stop-color="#0A8A38" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="iw-ridge-body">
+            <stop offset="0" stop-color="#0B8F3C"/>
+            <stop offset="0.55" stop-color="#056B2C" stop-opacity="0.7"/>
+            <stop offset="1" stop-color="#045A26" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g clip-path="url(#iw-ridge-clip)">
+          <ellipse cx="560" cy="980" rx="330" ry="520" fill="url(#iw-ridge-body)"/>
+          <ellipse cx="690" cy="640" rx="230" ry="230" fill="url(#iw-ridge-core)"/>
+        </g>
+      </svg>
+
+      <!-- 4a) Onda derecha (arco): superficie oscura que tapa la cresta -->
+      <svg class="intro-wave intro-wave--arch" viewBox="-833 0 3000 2000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="iw-arch-fill" x1="0" y1="0" x2="1" y2="0.4">
+            <stop offset="0" stop-color="#01121A"/>
+            <stop offset="1" stop-color="#00080C"/>
+          </linearGradient>
+        </defs>
+        <path d="M728 588 C820 540 940 512 1060 512 C1160 512 1260 525 1333 545 C1600 590 1900 650 2300 720 L2300 2200 L628 2200 L628 2000 C630 1900 665 1830 720 1775 C780 1715 860 1670 930 1630 C1000 1590 1035 1520 1012 1440 C980 1340 910 1240 850 1150 C790 1060 745 960 728 860 C712 760 716 660 728 588 Z" fill="url(#iw-arch-fill)"/>
+      </svg>
+
+      <!-- 4b) Luz del arco: verde abajo a la izquierda y turquesa a la derecha -->
+      <svg class="intro-wave intro-wave--arch-light" viewBox="-833 0 3000 2000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <clipPath id="iw-arch-clip"><path d="M728 588 C820 540 940 512 1060 512 C1160 512 1260 525 1333 545 C1600 590 1900 650 2300 720 L2300 2200 L628 2200 L628 2000 C630 1900 665 1830 720 1775 C780 1715 860 1670 930 1630 C1000 1590 1035 1520 1012 1440 C980 1340 910 1240 850 1150 C790 1060 745 960 728 860 C712 760 716 660 728 588 Z"/></clipPath>
+          <radialGradient id="iw-arch-green">
+            <stop offset="0" stop-color="#0C9A40"/>
+            <stop offset="0.5" stop-color="#06702E" stop-opacity="0.7"/>
+            <stop offset="1" stop-color="#05602A" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="iw-arch-teal">
+            <stop offset="0" stop-color="#0D3F44" stop-opacity="0.9"/>
+            <stop offset="1" stop-color="#0D3F44" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g clip-path="url(#iw-arch-clip)">
+          <ellipse cx="760" cy="1990" rx="420" ry="360" fill="url(#iw-arch-green)"/>
+          <ellipse cx="1420" cy="1450" rx="380" ry="560" fill="url(#iw-arch-teal)"/>
+          <ellipse cx="1150" cy="1950" rx="420" ry="260" fill="url(#iw-arch-teal)" opacity="0.7"/>
+        </g>
+      </svg>
+
+      <!-- 5) Grano fino (textura como la de la imagen de referencia) -->
+      <span class="intro__grain"></span>
     </div>
 
-    <!-- Contenido central: logo, camión y botón -->
+    <!-- Contenido: 1) logo, 2) marcas de una en una, 3) camión, 4) botón -->
     <div class="intro__content">
 
       <!-- Logo original (assets/homeverde-logo.png) usado como máscara para poder cambiarle el color -->
       <div class="intro__logo" role="img" aria-label="HOMEVERDE"></div>
 
+      <!-- Marcas oficiales: pasan de una en una (entran por la derecha, salen por la izquierda).
+           Cada PNG de assets/intro/ se usa como máscara para pintarlo en blanco crema,
+           igual que el logo. app.js decide cuál se ve en cada momento. -->
+      <div class="intro-brands" role="img" aria-label="Marcas oficiales: JVC, LG, Master-G, RCA, Samsung, TCL y Xiaomi">
+        <div class="intro-brands__track">
+          <span class="intro-brands__logo intro-brands__logo--jvc"></span>
+          <span class="intro-brands__logo intro-brands__logo--lg"></span>
+          <span class="intro-brands__logo intro-brands__logo--masterg"></span>
+          <span class="intro-brands__logo intro-brands__logo--rca"></span>
+          <span class="intro-brands__logo intro-brands__logo--samsung"></span>
+          <span class="intro-brands__logo intro-brands__logo--tcl"></span>
+          <span class="intro-brands__logo intro-brands__logo--xiaomi"></span>
+        </div>
+      </div>
+
       <!-- Camión animado.
            Adaptado de Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/popular-owl-27
            MIT License, Copyright (c) vinodjangid07 (Vinod Jangid) -->
       <div class="truck" aria-hidden="true">
-
-        <!-- Escenario que se desplaza: carretera y poste de luz -->
-        <div class="truck__scene">
-          <div class="road"></div>
-          <svg class="lamp-post" viewBox="0 0 453.459 453.459" xmlns="http://www.w3.org/2000/svg">
-            <path d="M252.882,0c-37.781,0-68.686,29.953-70.245,67.358h-6.917v8.954c-26.109,2.163-45.463,10.011-45.463,19.366h9.993
-c-1.65,5.146-2.507,10.54-2.507,16.017c0,28.956,23.558,52.514,52.514,52.514c28.956,0,52.514-23.558,52.514-52.514
-c0-5.478-0.856-10.872-2.506-16.017h9.992c0-9.354-19.352-17.204-45.463-19.366v-8.954h-6.149C200.189,38.779,223.924,16,252.882,16
-c29.952,0,54.320,24.368,54.320,54.320c0,28.774-11.078,37.009-25.105,47.437c-17.444,12.968-37.216,27.667-37.216,78.884v113.914
-h-0.797c-5.068,0-9.174,4.108-9.174,9.177c0,2.844,1.293,5.383,3.321,7.066c-3.432,27.933-26.851,95.744-8.226,115.459v11.202h45.75
-v-11.202c18.625-19.715-4.794-87.527-8.227-115.459c2.029-1.683,3.322-4.223,3.322-7.066c0-5.068-4.107-9.177-9.176-9.177h-0.795
-V196.641c0-43.174,14.942-54.283,30.762-66.043c14.793-10.997,31.559-23.461,31.559-60.277C323.202,31.545,291.656,0,252.882,0z
-M232.77,111.694c0,23.442-19.071,42.514-42.514,42.514c-23.442,0-42.514-19.072-42.514-42.514c0-5.531,1.078-10.957,3.141-16.017
-h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"/>
-          </svg>
-        </div>
 
         <!-- Vehículo: carrocería + llantas. Se mueven juntos al salir de escena -->
         <div class="truck__vehicle">
@@ -109,14 +179,15 @@ h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"/>
         </div>
       </div>
 
-      <!-- Único control funcional de esta etapa -->
-      <button id="start-btn" class="start-btn" type="button">Empecemos</button>
     </div>
+
+    <!-- Botón para entrar a la tienda: va debajo del camino -->
+    <button id="start-btn" class="start-btn" type="button">Bienvenido</button>
   </section>
 
   <!-- =========================================================
        VISTA PRINCIPAL
-       Permanece oculta hasta que se pulsa "Empecemos".
+       Permanece oculta hasta que se pulsa "Bienvenido".
        ========================================================= -->
   <div id="home" class="home" hidden>
 
