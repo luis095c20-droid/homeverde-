@@ -17,9 +17,9 @@
 
   <!-- =========================================================
        PANTALLA DE BIENVENIDA
-       data-phase indica el color actual del logo y el camión: "green" o "light".
+       data-phase indica el color actual del camión: "green" o "light".
        app.js lo alterna cada 3 s hasta que se pulse "Empecemos".
-       El fondo es fijo (no cambia de color).
+       El fondo y el logo (crema) no cambian de color.
        ========================================================= -->
   <section id="intro" class="intro" data-phase="green" aria-label="Bienvenida a HOMEVERDE">
 
@@ -32,15 +32,15 @@
       <span class="intro__vignette"></span>
     </div>
 
-    <!-- Contenido: 1) logo, 2) pista de marcas, 3) camión sobre el camino, 4) botón -->
+    <!-- Contenido: 1) logo, 2) marcas de una en una, 3) camión sobre su línea, 4) botón -->
     <div class="intro__content">
 
       <!-- Logo original (assets/homeverde-logo.png) usado como máscara para poder cambiarle el color -->
       <div class="intro__logo" role="img" aria-label="HOMEVERDE"></div>
 
-      <!-- Pista de marcas oficiales: desfilan de derecha a izquierda en bucle infinito.
+      <!-- Marcas oficiales: pasan de una en una (entran por la derecha, salen por la izquierda).
            Los PNG se muestran con su color negro original (sin filtros).
-           app.js duplica la lista para que el bucle no tenga saltos. -->
+           app.js decide cuál se ve en cada momento. -->
       <div class="intro-brands" role="img" aria-label="Marcas oficiales: JVC, LG, Master-G, RCA, Samsung, TCL y Xiaomi">
         <div class="intro-brands__track">
           <img src="assets/intro/jvc.png" alt="" width="518" height="200" decoding="async">
@@ -57,6 +57,9 @@
            Adaptado de Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/popular-owl-27
            MIT License, Copyright (c) vinodjangid07 (Vinod Jangid) -->
       <div class="truck" aria-hidden="true">
+
+        <!-- Línea del camino (crema) con huecos que se desplazan -->
+        <div class="truck__road"></div>
 
         <!-- Vehículo: carrocería + llantas. Se mueven juntos al salir de escena -->
         <div class="truck__vehicle">

@@ -1,8 +1,8 @@
 /* =============================================================
    HOMEVERDE — Comportamiento
    1. Referencias y preferencias
-   2. Pista de marcas de la bienvenida (bucle infinito)
-   3. Alternancia de color del logo y el camión (cada 3 s)
+   2. Marcas de la bienvenida (de una en una, bucle infinito)
+   3. Alternancia de color del camión (cada 3 s)
    4. Botón "Empecemos": salida de la bienvenida y entrada al panel
    5. Panel superior: texto animado "HOME VERDE - BOLIVIA"
    6. Panel superior: paridad táctil y botones solo visuales
@@ -39,23 +39,44 @@
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name);
 
 
-  /* ---------- 2. Pista de marcas de la bienvenida ----------
-     Duplica los 7 logos dentro de la pista. CSS la desplaza -50 % (una lista completa)
-     y vuelve a empezar: como la segunda mitad es idéntica, el bucle no tiene saltos.
-     Las copias se ocultan a lectores de pantalla (la pista ya tiene su descripción). */
-  const brandsTrack = intro.querySelector(".intro-brands__track");
-  if (brandsTrack) {
-    Array.from(brandsTrack.children).forEach((logo) => {
-      const copy = logo.cloneNode(true);
-      copy.setAttribute("aria-hidden", "true");
-      brandsTrack.appendChild(copy);
-    });
+  /* ---------- 2. Marcas de la bienvenida: de una en una ----------
+     Cada BRAND_STEP ms la marca visible sale por la izquierda (.is-leaving)
+     y la siguiente entra desde la derecha hasta el centro (.is-active).
+     Al llegar a la última vuelve a la primera (bucle infinito).
+     Las transiciones están en style.css, sección 6. */
+  const BRAND_STEP = 2200;
+  const brandLogos = Array.from(intro.querySelectorAll(".intro-brands__track img"));
+  let brandIndex = 0;
+  let brandTimer = null;
+
+  const showBrand = (next) => {
+    const current = brandLogos[brandIndex];
+    const incoming = brandLogos[next];
+
+    current.classList.remove("is-active");
+    current.classList.add("is-leaving");
+
+    // La que sale vuelve a esperar a la derecha (sin animación) cuando termina de irse.
+    setTimeout(() => {
+      current.style.transition = "none";
+      current.classList.remove("is-leaving");
+      current.offsetWidth; // aplica la posición de espera antes de reactivar la transición
+      current.style.transition = "";
+    }, 950);
+
+    incoming.classList.add("is-active");
+    brandIndex = next;
+  };
+
+  if (brandLogos.length) {
+    brandLogos[0].classList.add("is-active");
+    brandTimer = setInterval(() => showBrand((brandIndex + 1) % brandLogos.length), BRAND_STEP);
   }
 
 
-  /* ---------- 3. Alternancia de color: solo logo y camión ----------
-     Cada 3 s el logo y el camión pasan de "green" a "light" y viceversa.
-     El fondo NO cambia: siempre es la imagen oscura assets/intro/fondo.jpg.
+  /* ---------- 3. Alternancia de color: solo el camión ----------
+     Cada 3 s el camión pasa de "green" a "light" y viceversa.
+     El fondo (assets/intro/fondo.jpg) y el logo (crema) NO cambian.
      El cambio visual lo hace CSS con transiciones; aquí solo se cambia data-phase.
      Los tiempos salen de las variables CSS --intro-hold y --intro-transition. */
   const hold = toMs(cssVar("--intro-hold"));
@@ -75,7 +96,11 @@
     }, hold + transition);
   };
 
-  const stopCycle = () => clearTimeout(cycleTimer);
+  // Detiene la alternancia del camión y el paso de marcas (al salir de la bienvenida).
+  const stopCycle = () => {
+    clearTimeout(cycleTimer);
+    clearInterval(brandTimer);
+  };
 
   if (!reduceMotion) scheduleNext();
 

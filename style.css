@@ -137,12 +137,14 @@ body.is-intro {
 }
 
 
-/* ---------- 3. Bienvenida: contenedor y estados de color ----------
-   El fondo es SIEMPRE la imagen oscura assets/intro/fondo.jpg (no alterna).
-   Solo el logo y el camión cambian de color cada 3 s (app.js cambia data-phase):
-   - "green": logo verde lima y camión con cabina verde y caja crema.
-   - "light": logo crema y camión con cabina blanca.
-   Los elementos tienen transiciones, así que el cambio se funde suavemente. */
+/* ---------- 3. Bienvenida: contenedor, posiciones y colores ----------
+   El fondo es SIEMPRE la imagen oscura assets/intro/fondo.jpg (no alterna)
+   y el logo se queda fijo en crema.
+   Solo el camión cambia de color cada 3 s (app.js cambia data-phase),
+   con sus dos versiones originales:
+   - "green": cabina blanca con ventana verde (la versión que se veía sobre el fondo verde).
+   - "light": cabina verde con ventana clara (la versión que se veía sobre el fondo crema).
+   Las piezas del camión tienen transiciones, así que el cambio se funde suavemente. */
 .intro {
   position: fixed;
   inset: 0;
@@ -153,23 +155,36 @@ body.is-intro {
   /* Posiciones calculadas sobre la imagen de fondo (3:2, mostrada con "cover").
      Alto real con que se dibuja la imagen: el mayor entre el alto de la pantalla y 2/3 del ancho. */
   --bg-h: max(100%, 66.667vw);
-  /* Foco verde: está al 37,5 % del alto de la imagen. Allí pasan las marcas. */
+  /* Foco verde: está al 37,5 % del alto de la imagen. El logo se ubica respecto a él. */
   --focus-y: calc(50% - 0.125 * var(--bg-h));
-  /* Línea horizontal (el "camino"): al 75,2 % del alto de la imagen.
-     En pantallas muy bajas y anchas se limita para que el botón siga cabiendo debajo. */
-  --road-y: min(calc(50% + 0.252 * var(--bg-h)), calc(100% - 76px));
 
   /* Alto uniforme de los logos de marcas */
-  --brand-h: clamp(24px, 3.2vw, 38px);
+  --brand-h: clamp(30px, 3.6vw, 46px);
+  /* Tamaño del camión (todo el camión está medido en "em") y su alto total */
+  --truck-fs: clamp(10px, 1.5vw, 14px);
+  --truck-h: calc(7.2 * var(--truck-fs));
 
-  /* Estado "green" (inicial) */
-  --logo-color: var(--hv-cta-lime);
+  /* Base del logo (su posición no cambia) */
+  --logo-bottom-y: calc(var(--focus-y) - var(--brand-h) / 2 - clamp(28px, 5vh, 56px));
+  /* Línea del camión: un poco por encima del centro entre el foco y la parte baja,
+     para que el camión quede más hacia el centro de la pantalla.
+     En pantallas muy bajas se limita para que el botón siga cabiendo debajo. */
+  --road-y: min(calc(50% + 0.15 * var(--bg-h)), calc(100% - 80px));
+  /* Las marcas pasan justo a la mitad entre la base del logo y el techo del camión */
+  --brands-y: calc((var(--logo-bottom-y) + var(--road-y) - var(--truck-h)) / 2);
+
+  /* Color fijo del logo: crema */
+  --logo-color: var(--hv-hdr-text);
+  /* Color de la línea del camión: crema, siempre visible sobre el fondo oscuro */
+  --road: var(--hv-hdr-text);
+
+  /* Camión, estado "green" (inicial): cabina blanca y ventana verde */
   --truck-line: var(--hv-charcoal);
-  --truck-cab: var(--hv-cta-lime);
-  --truck-window: var(--hv-light);
+  --truck-cab: var(--hv-light);
+  --truck-window: var(--hv-brand);
   --truck-box: var(--hv-ivory);
   --truck-tire-line: var(--hv-light);
-  --truck-hub: var(--hv-light);
+  --truck-hub: var(--hv-brand);
   /* Botón "Empecemos": CTA verde lima con texto blanco en negrita */
   --btn-bg: var(--hv-cta-lime);
   --btn-text: var(--hv-cta-text);
@@ -177,13 +192,12 @@ body.is-intro {
   --btn-glow: rgba(140, 198, 63, 0.45);
 }
 
-/* Estado "light": logo crema y camión blanco con ventana verde */
+/* Camión, estado "light": cabina verde y ventana clara */
 .intro[data-phase="light"] {
-  --logo-color: var(--hv-hdr-text);
-  --truck-cab: var(--hv-light);
-  --truck-window: var(--hv-cta-lime);
-  --truck-box: var(--hv-ivory);
-  --truck-hub: var(--hv-cta-lime);
+  --truck-cab: var(--hv-brand);
+  --truck-window: var(--hv-light);
+  --truck-tire-line: var(--hv-charcoal);
+  --truck-hub: var(--hv-light);
 }
 
 
@@ -239,7 +253,7 @@ body.is-intro {
 
 
 /* ---------- 5. Bienvenida: logo ----------
-   Orden vertical: logo (arriba) -> marcas (en el foco) -> camión (sobre la línea) -> botón.
+   Orden vertical: logo (arriba) -> marcas (a la mitad) -> camión (sobre su línea) -> botón.
    Cada pieza se ubica respecto al foco y a la línea del fondo.
    El PNG del logo se usa como máscara: conserva su forma exacta
    y el color se controla con background-color. */
@@ -254,20 +268,19 @@ body.is-intro {
   right: 0;
   margin-inline: auto;
   /* La base del logo queda por encima de la pista de marcas */
-  bottom: calc(100% - var(--focus-y) + var(--brand-h) / 2 + clamp(28px, 5vh, 56px));
+  bottom: calc(100% - var(--logo-bottom-y));
   width: clamp(250px, 50vw, 540px);
   aspect-ratio: 1900 / 352;
   background-color: var(--logo-color);
   -webkit-mask: url("assets/homeverde-logo.png") center / contain no-repeat;
   mask: url("assets/homeverde-logo.png") center / contain no-repeat;
-  transition: background-color var(--intro-transition) var(--ease-sine);
 }
 
 
-/* ---------- 6. Bienvenida: pista de marcas oficiales ----------
-   Los 7 PNG negros desfilan de derecha a izquierda en bucle infinito.
-   app.js duplica la lista; la pista se desplaza exactamente -50 %
-   (una lista completa), por eso el reinicio no se nota.
+/* ---------- 6. Bienvenida: marcas oficiales (de una en una) ----------
+   Los 7 PNG negros están apilados en el mismo lugar. app.js muestra uno a la vez:
+   la marca entra desde la derecha, se detiene al centro y sale por la izquierda
+   mientras entra la siguiente (bucle infinito).
    IMPORTANTE: sin filtros (invert, brightness...): los logos conservan su negro original.
    Los bordes se desvanecen con una máscara, igual que el fondo se pierde en negro. */
 .intro-brands {
@@ -275,54 +288,94 @@ body.is-intro {
   left: 0;
   right: 0;
   margin-inline: auto;
-  top: calc(var(--focus-y) - var(--brand-h) / 2);
-  width: min(100%, 980px);
+  top: calc(var(--brands-y) - var(--brand-h) / 2);
+  width: min(86%, 520px);
   height: var(--brand-h);
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 25%, #000 75%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 25%, #000 75%, transparent 100%);
 }
 
 .intro-brands__track {
-  display: flex;
-  align-items: center;
-  width: max-content;
+  position: relative;
+  width: 100%;
   height: 100%;
-  animation: intro-brands-scroll 30s linear infinite;
-  will-change: transform;
 }
 
-/* Separación con padding (no con gap) para que las dos mitades midan exactamente lo mismo */
+/* Cada logo espera a la derecha, invisible */
 .intro-brands__track img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
   display: block;
   height: 100%;
   width: auto;
-  max-width: none;
-  padding-right: clamp(40px, 6vw, 84px);
-  box-sizing: content-box;
+  max-width: 100%;
   object-fit: contain;
+  opacity: 0;
+  transform: translateX(70%);
+  transition: transform 900ms var(--ease-in-out), opacity 900ms var(--ease-in-out);
   user-select: none;
   -webkit-user-drag: none;
 }
 
-@keyframes intro-brands-scroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+/* Marca visible: al centro */
+.intro-brands__track img.is-active {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Marca que se va: sale hacia la izquierda */
+.intro-brands__track img.is-leaving {
+  opacity: 0;
+  transform: translateX(-70%);
 }
 
 
-/* ---------- 7. Bienvenida: camión sobre el camino ----------
-   Medidas en "em": cambiando font-size se escala todo el camión.
-   Sus llantas se apoyan justo en la línea horizontal del fondo (--road-y). */
+/* ---------- 7. Bienvenida: camión sobre su línea ----------
+   Medidas en "em": cambiando --truck-fs se escala todo el camión.
+   Sus llantas se apoyan sobre su propia línea (.truck__road) a la altura --road-y. */
 .truck {
   position: absolute;
   left: 0;
   right: 0;
   margin-inline: auto;
   bottom: calc(100% - var(--road-y));
-  font-size: clamp(10px, 1.5vw, 14px);
+  font-size: var(--truck-fs);
   width: 13em;
   height: 7.2em;
+}
+
+/* Línea del camino: fija y crema, con huecos que se desplazan (sugiere avance).
+   Es más ancha que el camión y se desvanece en los extremos. */
+.truck__road {
+  position: absolute;
+  left: 50%;
+  bottom: -0.15em;
+  width: 30em;
+  height: 0.15em;
+  margin-left: -15em;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--road);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
+}
+
+/* Huecos de la línea: franjas oscuras que pasan de derecha a izquierda */
+.truck__road::before {
+  content: "";
+  position: absolute;
+  inset: 0 -6em 0 0;
+  background: repeating-linear-gradient(90deg,
+      transparent 0 4.6em,
+      rgba(0, 0, 0, 0.9) 4.6em 6em);
+  animation: road-move 0.9s linear infinite;
+}
+
+@keyframes road-move {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-6em); }
 }
 
 /* Vehículo: carrocería + llantas */
@@ -440,29 +493,13 @@ body.is-intro {
    y nada se desborda a los lados. Logo y marcas un poco más grandes en proporción. */
 @media (max-width: 768px) {
   .intro {
-    --brand-h: 26px;
+    --brand-h: 32px;
+    --truck-fs: 11px;
     overflow-x: hidden;
   }
 
   .intro__logo {
     width: min(74vw, 400px);
-  }
-
-  .intro-brands {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 15%, #000 85%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 15%, #000 85%, transparent 100%);
-  }
-
-  .intro-brands__track {
-    animation-duration: 24s;
-  }
-
-  .intro-brands__track img {
-    padding-right: 40px;
-  }
-
-  .truck {
-    font-size: 11px;
   }
 }
 
@@ -4207,10 +4244,6 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
   .intro__logo {
     width: min(84vw, 380px);
   }
-
-  .truck {
-    font-size: 11px;
-  }
 }
 
 /* Panel · pantallas medianas: las acciones muestran solo su ícono
@@ -4968,9 +5001,15 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
 
   .intro__glow,
   .intro__vignette,
-  .intro-brands__track,
+  .truck__road::before,
   .truck__body {
     animation: none;
+  }
+
+  /* Marcas: cambian con un fundido, sin desplazarse */
+  .intro-brands__track img,
+  .intro-brands__track img.is-leaving {
+    transform: none;
   }
 
   .intro__logo,
