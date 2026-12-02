@@ -4134,55 +4134,141 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
   text-underline-offset: 3px;
 }
 
+/* Botones desplegables del acordeón: ocultos en PC (solo existen en celular, ver sección 10) */
+.hv-footer__toggle {
+  display: none;
+}
+
 
 /* ---------- 10. Celular y tablet ---------- */
 
-/* Pie de página en celular: 2 columnas compactas.
-   Izquierda (alineado a la izquierda): logo → descripción → Síguenos.
-   Derecha: la animación decorativa, a la altura del bloque izquierdo. */
+/* Pie de página en celular: acordeón estilo Dismac.
+   Orden: logo → NOSOTROS → SÍGUENOS → POLÍTICAS Y SERVICIOS → animación.
+   Cada botón abre o cierra su panel (app.js, sección 15, alterna .is-open en .hv-footer__item). */
 @media (max-width: 768px) {
+  /* Una sola columna; la cuadrícula se "disuelve" para poder reordenar sus bloques */
   .hv-footer__inner {
-    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 20px 8px;
   }
 
   .hv-footer__grid {
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "brand  deco"
-      "social deco";
-    align-items: start;
-    column-gap: 12px;
-    row-gap: 22px;
-    padding: 36px 0 28px;
+    display: contents;
   }
 
-  .hv-footer__brand  { grid-area: brand; }
-  .hv-footer__social { grid-area: social; justify-self: start; }
+  .hv-footer__brand  { order: 1; }
+  .hv-footer__social { order: 2; }
+  .hv-footer__legal  { order: 3; }
+  .hv-footer__deco   { order: 4; }
 
   .hv-footer__logo {
     width: 150px;
+    margin-bottom: 24px;
   }
 
-  .hv-footer__desc {
-    margin-top: 14px;
-    font-size: 13px;
-  }
-
-  /* Animación a la derecha, centrada en alto; el padding deja aire para el rebote */
-  .hv-footer__deco {
-    grid-area: deco;
-    align-self: center;
-    padding-top: 50px;
+  /* Cada desplegable: separado por líneas finas, como Dismac */
+  .hv-footer__item {
+    border-top: 1px solid var(--hv-footer-line);
   }
 
   .hv-footer__legal {
-    padding: 18px 0 24px;
+    border-bottom: 1px solid var(--hv-footer-line);
+  }
+
+  /* Síguenos y franja legal pierden su aspecto de PC (línea vertical, márgenes) */
+  .hv-footer__social {
+    justify-self: auto;
+    padding: 0;
+    border-left: 0;
+  }
+
+  .hv-footer__social-title {
+    display: none;                   /* en celular el título lo pone el botón */
+  }
+
+  .hv-footer__legal {
+    padding: 0;
+  }
+
+  /* Botón del desplegable: título en mayúsculas a la izquierda, flecha a la derecha */
+  .hv-footer__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 60px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #FFFFFF;
+    font: 700 16px/1.2 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: 0.02em;
+    text-align: left;
+    text-transform: uppercase;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hv-footer__toggle:focus-visible {
+    outline: 2px solid var(--hv-footer-hover);
+    outline-offset: 2px;
+  }
+
+  /* La flecha gira hacia arriba cuando el panel está abierto */
+  .hv-footer__chevron {
+    flex-shrink: 0;
+    transition: transform 250ms var(--ease-out);
+  }
+
+  .hv-footer__item.is-open .hv-footer__chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Panel: se abre animando su alto de 0 a su tamaño natural.
+     Cerrado queda invisible también para el teclado (visibility). */
+  .hv-footer__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 300ms var(--ease-out), visibility 0s linear 300ms;
+  }
+
+  .hv-footer__item.is-open .hv-footer__panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 300ms var(--ease-out), visibility 0s;
+  }
+
+  .hv-footer__panel-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Contenido de cada panel, con aire abajo */
+  .hv-footer__desc {
+    max-width: none;
+    margin: 0;
+    padding-bottom: 20px;
+  }
+
+  .hv-footer__social-list {
+    padding-bottom: 20px;
+  }
+
+  .hv-footer__legal-line:last-child {
+    padding-bottom: 20px;
   }
 
   /* Línea 2: el copyright pasa debajo del enlace de privacidad */
   .hv-footer__legal-line--strong span {
     display: block;
     margin-left: 0;
+  }
+
+  /* Animación al final (lugar de "Métodos de pago" en Dismac); aire arriba para el rebote */
+  .hv-footer__deco {
+    padding: 84px 0 28px;
   }
 }
 
@@ -5168,5 +5254,12 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
   .hv-footer__social-link,
   .hv-footer__social-link:hover {
     transform: none;
+  }
+
+  /* Desplegables del celular: abren y cierran al instante */
+  .hv-footer__chevron,
+  .hv-footer__panel,
+  .hv-footer__item.is-open .hv-footer__panel {
+    transition: none;
   }
 }
