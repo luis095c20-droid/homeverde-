@@ -45,7 +45,7 @@
      Al llegar a la última vuelve a la primera (bucle infinito).
      Las transiciones están en style.css, sección 6. */
   const BRAND_STEP = 2200;
-  const brandLogos = Array.from(intro.querySelectorAll(".intro-brands__track img"));
+  const brandLogos = Array.from(intro.querySelectorAll(".intro-brands__logo"));
   let brandIndex = 0;
   let brandTimer = null;
 

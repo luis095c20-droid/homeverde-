@@ -4,7 +4,7 @@
      1. Variables (paleta, tiempos, curvas)
      2. Base
      3. Bienvenida: contenedor y estados de color
-     4. Bienvenida: profundidad del fondo ("luz que respira")
+     4. Bienvenida: fondo de ondas animado
      5. Bienvenida: logo
      6. Bienvenida: pista de marcas oficiales
      7. Bienvenida: camión sobre el camino
@@ -138,8 +138,8 @@ body.is-intro {
 
 
 /* ---------- 3. Bienvenida: contenedor, posiciones y colores ----------
-   El fondo es SIEMPRE la imagen oscura assets/intro/fondo.jpg (no alterna)
-   y el logo se queda fijo en crema.
+   El fondo es SIEMPRE el dibujo de ondas oscuras con luz verde (no alterna)
+   y el logo y las marcas se quedan fijos en crema.
    Solo el camión cambia de color cada 3 s (app.js cambia data-phase),
    con sus dos versiones originales:
    - "green": cabina blanca con ventana verde (la versión que se veía sobre el fondo verde).
@@ -150,12 +150,13 @@ body.is-intro {
   inset: 0;
   z-index: 10;
   overflow: hidden;   /* nada de la animación sobresale ni crea scroll horizontal */
-  background: #000 url("assets/intro/fondo.jpg") center / cover no-repeat;
+  /* Base azul-negra del fondo (las ondas animadas van encima, sección 4) */
+  background: linear-gradient(180deg, #021219 0%, #010B10 60%, #00070B 100%);
 
-  /* Posiciones calculadas sobre la imagen de fondo (3:2, mostrada con "cover").
-     Alto real con que se dibuja la imagen: el mayor entre el alto de la pantalla y 2/3 del ancho. */
+  /* Escala de referencia para ubicar el contenido: el mayor entre el alto
+     de la pantalla y 2/3 del ancho (así las proporciones se mantienen en PC y celular). */
   --bg-h: max(100%, 66.667vw);
-  /* Foco verde: está al 37,5 % del alto de la imagen. El logo se ubica respecto a él. */
+  /* Punto de referencia del logo (37,5 % de esa escala) */
   --focus-y: calc(50% - 0.125 * var(--bg-h));
 
   /* Alto uniforme de los logos de marcas */
@@ -166,17 +167,14 @@ body.is-intro {
 
   /* Base del logo (su posición no cambia) */
   --logo-bottom-y: calc(var(--focus-y) - var(--brand-h) / 2 - clamp(28px, 5vh, 56px));
-  /* Línea del camión: un poco por encima del centro entre el foco y la parte baja,
-     para que el camión quede más hacia el centro de la pantalla.
+  /* Altura donde se apoyan las llantas del camión (hacia el centro de la pantalla).
      En pantallas muy bajas se limita para que el botón siga cabiendo debajo. */
   --road-y: min(calc(50% + 0.15 * var(--bg-h)), calc(100% - 80px));
   /* Las marcas pasan justo a la mitad entre la base del logo y el techo del camión */
   --brands-y: calc((var(--logo-bottom-y) + var(--road-y) - var(--truck-h)) / 2);
 
-  /* Color fijo del logo: crema */
+  /* Color fijo del logo y de las marcas: blanco crema */
   --logo-color: var(--hv-hdr-text);
-  /* Color de la línea del camión: crema, siempre visible sobre el fondo oscuro */
-  --road: var(--hv-hdr-text);
 
   /* Camión, estado "green" (inicial): cabina blanca y ventana verde */
   --truck-line: var(--hv-charcoal);
@@ -201,11 +199,14 @@ body.is-intro {
 }
 
 
-/* ---------- 4. Bienvenida: profundidad del fondo ("luz que respira") ----------
-   La imagen queda quieta (así el camión siempre pisa la línea).
-   Encima, dos capas que solo animan transform/opacity:
-   - resplandor verde en el foco central que pulsa con suavidad,
-   - viñeta negra perimetral que se cierra y se abre hacia adentro. */
+/* ---------- 4. Bienvenida: fondo de ondas animado ----------
+   Capas SVG superpuestas (ver index.html). Cada capa completa se anima
+   solo con transform/opacity, así el navegador las mueve sin redibujarlas:
+   - halos del fondo: respiran lentamente,
+   - onda central (cresta) y su luz: se mecen juntas; la luz además pulsa,
+   - onda derecha (arco) y su luz: se mecen a otro ritmo, como tela que ondula.
+   Las capas son un poco más grandes que la pantalla para que al moverse
+   nunca se vea un borde. */
 .intro__bg {
   position: absolute;
   inset: 0;
@@ -213,47 +214,81 @@ body.is-intro {
   pointer-events: none;
 }
 
-/* Resplandor verde: centrado en el foco de la imagen */
-.intro__glow {
+.intro-wave {
   position: absolute;
-  left: 50%;
-  top: var(--focus-y);
-  width: calc(0.6 * max(100vw, 150vh));
-  height: calc(0.45 * max(100vw, 150vh));
-  margin-left: calc(-0.3 * max(100vw, 150vh));
-  margin-top: calc(-0.225 * max(100vw, 150vh));
-  background: radial-gradient(closest-side, rgba(70, 190, 95, 0.32), rgba(70, 190, 95, 0) 100%);
-  mix-blend-mode: screen;   /* solo aclara: nunca tiñe de otro color */
-  animation: intro-glow-pulse 5s var(--ease-sine) infinite alternate;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  overflow: visible;   /* las ondas siguen más allá del viewBox: no hay cortes al moverse */
   will-change: transform, opacity;
 }
 
-@keyframes intro-glow-pulse {
-  from { opacity: 0.45; transform: scale(0.92); }
-  to   { opacity: 1;    transform: scale(1.06); }
+/* Halos: la luz de fondo respira */
+.intro-wave--halo {
+  animation: intro-halo-breathe 7s var(--ease-sine) infinite alternate;
 }
 
-/* Viñeta: más grande que la pantalla (inset negativo) para que al encogerse
-   sus bordes negros nunca dejen ver un corte */
-.intro__vignette {
+@keyframes intro-halo-breathe {
+  from { opacity: 0.6; }
+  to   { opacity: 1; }
+}
+
+/* Onda central: se mece lento (gira apenas desde la esquina inferior izquierda) */
+.intro-wave--ridge,
+.intro-wave--ridge-light {
+  transform-origin: 20% 100%;
+  animation: intro-ridge-sway 13s var(--ease-sine) infinite alternate;
+}
+
+@keyframes intro-ridge-sway {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to   { transform: translate3d(-1.2%, 1%, 0) rotate(-1.4deg); }
+}
+
+/* Luz de la cresta: se mece con su onda y además pulsa (sube y baja de intensidad) */
+.intro-wave--ridge-light {
+  animation:
+    intro-ridge-sway 13s var(--ease-sine) infinite alternate,
+    intro-light-pulse 4.5s var(--ease-sine) infinite alternate;
+}
+
+@keyframes intro-light-pulse {
+  from { opacity: 0.55; }
+  to   { opacity: 1; }
+}
+
+/* Onda derecha: se mece a otro ritmo (gira desde la esquina inferior derecha) */
+.intro-wave--arch,
+.intro-wave--arch-light {
+  transform-origin: 100% 100%;
+  animation: intro-arch-sway 11s var(--ease-sine) infinite alternate;
+}
+
+@keyframes intro-arch-sway {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to   { transform: translate3d(1.4%, -1.2%, 0) rotate(1.6deg); }
+}
+
+/* Luz del arco: pulsa desfasada de la cresta (la luz "pasa" de una onda a otra) */
+.intro-wave--arch-light {
+  animation:
+    intro-arch-sway 11s var(--ease-sine) infinite alternate,
+    intro-light-pulse 4.5s var(--ease-sine) -2.25s infinite alternate;
+}
+
+/* Grano fino encima de todo el fondo */
+.intro__grain {
   position: absolute;
-  inset: -18%;
-  background: radial-gradient(ellipse 50% 50% at 50% 46%,
-      rgba(0, 0, 0, 0) 55%,
-      rgba(0, 0, 0, 0.55) 82%,
-      rgba(0, 0, 0, 0.9) 100%);
-  animation: intro-vignette-breathe 5s var(--ease-sine) infinite alternate;
-  will-change: transform, opacity;
-}
-
-@keyframes intro-vignette-breathe {
-  from { transform: scale(1.08); opacity: 0.55; }  /* abierta: el foco se expande */
-  to   { transform: scale(0.94); opacity: 1; }     /* cerrada: la oscuridad avanza hacia adentro */
+  inset: 0;
+  background: url("assets/intro/grano.png") repeat;
+  background-size: 160px 160px;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
 }
 
 
 /* ---------- 5. Bienvenida: logo ----------
-   Orden vertical: logo (arriba) -> marcas (a la mitad) -> camión (sobre su línea) -> botón.
+   Orden vertical: logo (arriba) -> marcas (a la mitad) -> camión -> botón.
    Cada pieza se ubica respecto al foco y a la línea del fondo.
    El PNG del logo se usa como máscara: conserva su forma exacta
    y el color se controla con background-color. */
@@ -278,11 +313,12 @@ body.is-intro {
 
 
 /* ---------- 6. Bienvenida: marcas oficiales (de una en una) ----------
-   Los 7 PNG negros están apilados en el mismo lugar. app.js muestra uno a la vez:
+   Los 7 logos están apilados en el mismo lugar. app.js muestra uno a la vez:
    la marca entra desde la derecha, se detiene al centro y sale por la izquierda
    mientras entra la siguiente (bucle infinito).
-   IMPORTANTE: sin filtros (invert, brightness...): los logos conservan su negro original.
-   Los bordes se desvanecen con una máscara, igual que el fondo se pierde en negro. */
+   Cada PNG (assets/intro/) se usa como máscara: conserva su forma exacta
+   y se pinta en blanco crema, igual que el logo HOME VERDE.
+   Los bordes se desvanecen con una máscara de degradado. */
 .intro-brands {
   position: absolute;
   left: 0;
@@ -302,39 +338,48 @@ body.is-intro {
   height: 100%;
 }
 
-/* Cada logo espera a la derecha, invisible */
-.intro-brands__track img {
+/* Cada logo espera a la derecha, invisible.
+   El ancho sale de la proporción de su PNG (aspect-ratio de cada marca, abajo). */
+.intro-brands__logo {
   position: absolute;
   inset: 0;
   margin: auto;
   display: block;
   height: 100%;
-  width: auto;
   max-width: 100%;
-  object-fit: contain;
+  background-color: var(--logo-color);
+  -webkit-mask: var(--brand-src) center / contain no-repeat;
+  mask: var(--brand-src) center / contain no-repeat;
   opacity: 0;
   transform: translateX(70%);
   transition: transform 900ms var(--ease-in-out), opacity 900ms var(--ease-in-out);
-  user-select: none;
-  -webkit-user-drag: none;
 }
 
+/* Archivo y proporción (ancho / alto del PNG) de cada marca */
+.intro-brands__logo--jvc     { --brand-src: url("assets/intro/jvc.png");     aspect-ratio: 518 / 200; }
+.intro-brands__logo--lg      { --brand-src: url("assets/intro/lg.png");      aspect-ratio: 442 / 200; }
+.intro-brands__logo--masterg { --brand-src: url("assets/intro/masterg.png"); aspect-ratio: 1268 / 200; }
+.intro-brands__logo--rca     { --brand-src: url("assets/intro/rca.png");     aspect-ratio: 400 / 123; }
+.intro-brands__logo--samsung { --brand-src: url("assets/intro/samsung.png"); aspect-ratio: 537 / 89; }
+.intro-brands__logo--tcl     { --brand-src: url("assets/intro/tcl.png");     aspect-ratio: 506 / 161; }
+.intro-brands__logo--xiaomi  { --brand-src: url("assets/intro/xiaomi.png");  aspect-ratio: 838 / 152; }
+
 /* Marca visible: al centro */
-.intro-brands__track img.is-active {
+.intro-brands__logo.is-active {
   opacity: 1;
   transform: translateX(0);
 }
 
 /* Marca que se va: sale hacia la izquierda */
-.intro-brands__track img.is-leaving {
+.intro-brands__logo.is-leaving {
   opacity: 0;
   transform: translateX(-70%);
 }
 
 
-/* ---------- 7. Bienvenida: camión sobre su línea ----------
+/* ---------- 7. Bienvenida: camión ----------
    Medidas en "em": cambiando --truck-fs se escala todo el camión.
-   Sus llantas se apoyan sobre su propia línea (.truck__road) a la altura --road-y. */
+   Sus llantas quedan a la altura --road-y. */
 .truck {
   position: absolute;
   left: 0;
@@ -344,38 +389,6 @@ body.is-intro {
   font-size: var(--truck-fs);
   width: 13em;
   height: 7.2em;
-}
-
-/* Línea del camino: fija y crema, con huecos que se desplazan (sugiere avance).
-   Es más ancha que el camión y se desvanece en los extremos. */
-.truck__road {
-  position: absolute;
-  left: 50%;
-  bottom: -0.15em;
-  width: 30em;
-  height: 0.15em;
-  margin-left: -15em;
-  overflow: hidden;
-  border-radius: 3px;
-  background-color: var(--road);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%);
-}
-
-/* Huecos de la línea: franjas oscuras que pasan de derecha a izquierda */
-.truck__road::before {
-  content: "";
-  position: absolute;
-  inset: 0 -6em 0 0;
-  background: repeating-linear-gradient(90deg,
-      transparent 0 4.6em,
-      rgba(0, 0, 0, 0.9) 4.6em 6em);
-  animation: road-move 0.9s linear infinite;
-}
-
-@keyframes road-move {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-6em); }
 }
 
 /* Vehículo: carrocería + llantas */
@@ -4999,16 +5012,14 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
     transform: translateX(-50%) translateY(26px);
   }
 
-  .intro__glow,
-  .intro__vignette,
-  .truck__road::before,
+  .intro-wave,
   .truck__body {
     animation: none;
   }
 
   /* Marcas: cambian con un fundido, sin desplazarse */
-  .intro-brands__track img,
-  .intro-brands__track img.is-leaving {
+  .intro-brands__logo,
+  .intro-brands__logo.is-leaving {
     transform: none;
   }
 

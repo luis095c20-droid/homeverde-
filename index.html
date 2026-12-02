@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#010C12">
   <title>HOMEVERDE</title>
   <meta name="description" content="HOMEVERDE">
 
@@ -19,37 +19,124 @@
        PANTALLA DE BIENVENIDA
        data-phase indica el color actual del camión: "green" o "light".
        app.js lo alterna cada 3 s hasta que se pulse "Empecemos".
-       El fondo y el logo (crema) no cambian de color.
+       El fondo animado y el logo (crema) no cambian de color.
        ========================================================= -->
   <section id="intro" class="intro" data-phase="green" aria-label="Bienvenida a HOMEVERDE">
 
-    <!-- Fondo fijo (assets/intro/fondo.jpg): negro en los bordes, foco verde al centro
-         y línea horizontal inferior que hace de camino. No cambia de color.
-         Encima, dos capas animadas dan el efecto de "respiración" hacia adentro:
-         la viñeta negra que se cierra/abre y el resplandor verde que pulsa. -->
+    <!-- Fondo animado (dibujo vectorial): fondo azul-negro con dos ondas oscuras
+         y una luz verde que se asoma entre ellas.
+         Se arma en capas superpuestas para animar cada una por separado
+         (solo con transform/opacity, así la animación es fluida):
+         1) base oscura, 2) halos de luz del fondo, 3) onda central (cresta) y su luz,
+         4) onda derecha (arco) y su luz, 5) grano fino que da textura.
+         Todas las capas usan el mismo viewBox: se adaptan a PC y celular
+         (preserveAspectRatio="xMidYMid slice" funciona como "cover"). -->
     <div class="intro__bg" aria-hidden="true">
-      <span class="intro__glow"></span>
-      <span class="intro__vignette"></span>
+
+      <!-- 2) Halos del fondo: verde abajo a la izquierda y turquesa sobre el arco -->
+      <svg class="intro-wave intro-wave--halo" viewBox="-833 0 3000 2000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="iw-halo-green">
+            <stop offset="0" stop-color="#0B7A3E" stop-opacity="0.85"/>
+            <stop offset="1" stop-color="#0B7A3E" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="iw-halo-teal">
+            <stop offset="0" stop-color="#0E4F4C" stop-opacity="0.9"/>
+            <stop offset="1" stop-color="#0E4F4C" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="-40" cy="1500" rx="520" ry="420" fill="url(#iw-halo-green)"/>
+        <ellipse cx="1000" cy="470" rx="560" ry="260" fill="url(#iw-halo-teal)"/>
+        <ellipse cx="1500" cy="430" rx="700" ry="300" fill="url(#iw-halo-teal)" opacity="0.6"/>
+      </svg>
+
+      <!-- 3a) Onda central (cresta): superficie oscura -->
+      <svg class="intro-wave intro-wave--ridge" viewBox="-833 0 3000 2000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="iw-ridge-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#03202A"/>
+            <stop offset="1" stop-color="#010A10"/>
+          </linearGradient>
+        </defs>
+        <path d="M728 588 C640 630 560 700 510 790 C460 880 420 970 395 1060 C370 1150 345 1240 320 1330 C295 1420 260 1500 210 1570 C160 1630 90 1652 0 1654 C-300 1660 -600 1700 -900 1760 L-900 2200 L1500 2200 L1500 540 Z" fill="url(#iw-ridge-fill)"/>
+      </svg>
+
+      <!-- 3b) Luz de la cresta: verde brillante arriba que baja y se apaga.
+           Recortada con la misma forma de la onda central. -->
+      <svg class="intro-wave intro-wave--ridge-light" viewBox="-833 0 3000 2000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <clipPath id="iw-ridge-clip"><path d="M728 588 C640 630 560 700 510 790 C460 880 420 970 395 1060 C370 1150 345 1240 320 1330 C295 1420 260 1500 210 1570 C160 1630 90 1652 0 1654 C-300 1660 -600 1700 -900 1760 L-900 2200 L1500 2200 L1500 540 Z"/></clipPath>
+          <radialGradient id="iw-ridge-core">
+            <stop offset="0" stop-color="#7FE39A"/>
+            <stop offset="0.35" stop-color="#3DBE66" stop-opacity="0.85"/>
+            <stop offset="1" stop-color="#0A8A38" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="iw-ridge-body">
+            <stop offset="0" stop-color="#0B8F3C"/>
+            <stop offset="0.55" stop-color="#056B2C" stop-opacity="0.7"/>
+            <stop offset="1" stop-color="#045A26" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g clip-path="url(#iw-ridge-clip)">
+          <ellipse cx="560" cy="980" rx="330" ry="520" fill="url(#iw-ridge-body)"/>
+          <ellipse cx="690" cy="640" rx="230" ry="230" fill="url(#iw-ridge-core)"/>
+        </g>
+      </svg>
+
+      <!-- 4a) Onda derecha (arco): superficie oscura que tapa la cresta -->
+      <svg class="intro-wave intro-wave--arch" viewBox="-833 0 3000 2000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="iw-arch-fill" x1="0" y1="0" x2="1" y2="0.4">
+            <stop offset="0" stop-color="#01121A"/>
+            <stop offset="1" stop-color="#00080C"/>
+          </linearGradient>
+        </defs>
+        <path d="M728 588 C820 540 940 512 1060 512 C1160 512 1260 525 1333 545 C1600 590 1900 650 2300 720 L2300 2200 L628 2200 L628 2000 C630 1900 665 1830 720 1775 C780 1715 860 1670 930 1630 C1000 1590 1035 1520 1012 1440 C980 1340 910 1240 850 1150 C790 1060 745 960 728 860 C712 760 716 660 728 588 Z" fill="url(#iw-arch-fill)"/>
+      </svg>
+
+      <!-- 4b) Luz del arco: verde abajo a la izquierda y turquesa a la derecha -->
+      <svg class="intro-wave intro-wave--arch-light" viewBox="-833 0 3000 2000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <clipPath id="iw-arch-clip"><path d="M728 588 C820 540 940 512 1060 512 C1160 512 1260 525 1333 545 C1600 590 1900 650 2300 720 L2300 2200 L628 2200 L628 2000 C630 1900 665 1830 720 1775 C780 1715 860 1670 930 1630 C1000 1590 1035 1520 1012 1440 C980 1340 910 1240 850 1150 C790 1060 745 960 728 860 C712 760 716 660 728 588 Z"/></clipPath>
+          <radialGradient id="iw-arch-green">
+            <stop offset="0" stop-color="#0C9A40"/>
+            <stop offset="0.5" stop-color="#06702E" stop-opacity="0.7"/>
+            <stop offset="1" stop-color="#05602A" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="iw-arch-teal">
+            <stop offset="0" stop-color="#0D3F44" stop-opacity="0.9"/>
+            <stop offset="1" stop-color="#0D3F44" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g clip-path="url(#iw-arch-clip)">
+          <ellipse cx="760" cy="1990" rx="420" ry="360" fill="url(#iw-arch-green)"/>
+          <ellipse cx="1420" cy="1450" rx="380" ry="560" fill="url(#iw-arch-teal)"/>
+          <ellipse cx="1150" cy="1950" rx="420" ry="260" fill="url(#iw-arch-teal)" opacity="0.7"/>
+        </g>
+      </svg>
+
+      <!-- 5) Grano fino (textura como la de la imagen de referencia) -->
+      <span class="intro__grain"></span>
     </div>
 
-    <!-- Contenido: 1) logo, 2) marcas de una en una, 3) camión sobre su línea, 4) botón -->
+    <!-- Contenido: 1) logo, 2) marcas de una en una, 3) camión, 4) botón -->
     <div class="intro__content">
 
       <!-- Logo original (assets/homeverde-logo.png) usado como máscara para poder cambiarle el color -->
       <div class="intro__logo" role="img" aria-label="HOMEVERDE"></div>
 
       <!-- Marcas oficiales: pasan de una en una (entran por la derecha, salen por la izquierda).
-           Los PNG se muestran con su color negro original (sin filtros).
-           app.js decide cuál se ve en cada momento. -->
+           Cada PNG de assets/intro/ se usa como máscara para pintarlo en blanco crema,
+           igual que el logo. app.js decide cuál se ve en cada momento. -->
       <div class="intro-brands" role="img" aria-label="Marcas oficiales: JVC, LG, Master-G, RCA, Samsung, TCL y Xiaomi">
         <div class="intro-brands__track">
-          <img src="assets/intro/jvc.png" alt="" width="518" height="200" decoding="async">
-          <img src="assets/intro/lg.png" alt="" width="442" height="200" decoding="async">
-          <img src="assets/intro/masterg.png" alt="" width="1268" height="200" decoding="async">
-          <img src="assets/intro/rca.png" alt="" width="400" height="123" decoding="async">
-          <img src="assets/intro/samsung.png" alt="" width="537" height="89" decoding="async">
-          <img src="assets/intro/tcl.png" alt="" width="506" height="161" decoding="async">
-          <img src="assets/intro/xiaomi.png" alt="" width="838" height="152" decoding="async">
+          <span class="intro-brands__logo intro-brands__logo--jvc"></span>
+          <span class="intro-brands__logo intro-brands__logo--lg"></span>
+          <span class="intro-brands__logo intro-brands__logo--masterg"></span>
+          <span class="intro-brands__logo intro-brands__logo--rca"></span>
+          <span class="intro-brands__logo intro-brands__logo--samsung"></span>
+          <span class="intro-brands__logo intro-brands__logo--tcl"></span>
+          <span class="intro-brands__logo intro-brands__logo--xiaomi"></span>
         </div>
       </div>
 
@@ -57,9 +144,6 @@
            Adaptado de Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/popular-owl-27
            MIT License, Copyright (c) vinodjangid07 (Vinod Jangid) -->
       <div class="truck" aria-hidden="true">
-
-        <!-- Línea del camino (crema) con huecos que se desplazan -->
-        <div class="truck__road"></div>
 
         <!-- Vehículo: carrocería + llantas. Se mueven juntos al salir de escena -->
         <div class="truck__vehicle">
