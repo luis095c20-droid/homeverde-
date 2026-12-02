@@ -4,11 +4,11 @@
      1. Variables (paleta, tiempos, curvas)
      2. Base
      3. Bienvenida: contenedor y estados de color
-     4. Bienvenida: fondo animado (capa crema y capa verde)
+     4. Bienvenida: profundidad del fondo ("luz que respira")
      5. Bienvenida: logo
-     6. Bienvenida: camión
-     7. Bienvenida: botón "Empecemos"
-     8. Bienvenida: entrada inicial y salida
+     6. Bienvenida: pista de marcas oficiales
+     7. Bienvenida: camión sobre el camino
+     8. Bienvenida: botón "Empecemos" (8.1 celular, 8.2 entrada y salida)
      9. Vista principal y panel superior (Fase 2)
         9.1 Contenedor y aparición del panel
         9.2 Nivel 1: logo, ubicación, buscador y acciones
@@ -83,16 +83,11 @@
   --hv-green: var(--hv-primary-mid);
   --hv-hover: var(--hv-primary-mid);
 
-  /* Verde del fondo de bienvenida (tomado de la referencia): centro vivo y bordes oscuros */
-  --bg-green-center: #1E5E3D;
-  --bg-green-mid: #184C32;
-  --bg-green-edge: #0E2A1D;
-
-  /* Tiempos del ciclo de color de la bienvenida.
-     app.js lee estos tres valores, así que basta con cambiarlos aquí. */
-  --intro-hold-cream: 2s;   /* espera en crema */
-  --intro-hold-green: 2s;   /* espera en verde */
-  --intro-transition: 3s;   /* PROVISIONAL: duración de cada cambio crema <-> verde */
+  /* Tiempos de la alternancia de color de la bienvenida (solo logo y camión).
+     Cada color dura 3 s: 2 s quieto + 1 s de fundido al siguiente.
+     app.js lee estos dos valores, así que basta con cambiarlos aquí. */
+  --intro-hold: 2s;         /* espera en cada color */
+  --intro-transition: 1s;   /* duración del fundido entre colores */
 
   /* Curvas de animación */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);        /* entradas: arranca rápido y frena suave */
@@ -143,234 +138,124 @@ body.is-intro {
 
 
 /* ---------- 3. Bienvenida: contenedor y estados de color ----------
-   Cada estado define los colores de logo, camión y botón.
-   Los elementos tienen transiciones, así que al cambiar data-phase
-   todo se funde lentamente al nuevo color. */
+   El fondo es SIEMPRE la imagen oscura assets/intro/fondo.jpg (no alterna).
+   Solo el logo y el camión cambian de color cada 3 s (app.js cambia data-phase):
+   - "green": logo verde lima y camión con cabina verde y caja crema.
+   - "light": logo crema y camión con cabina blanca.
+   Los elementos tienen transiciones, así que el cambio se funde suavemente. */
 .intro {
   position: fixed;
   inset: 0;
   z-index: 10;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: var(--hv-cream);
+  overflow: hidden;   /* nada de la animación sobresale ni crea scroll horizontal */
+  background: #000 url("assets/intro/fondo.jpg") center / cover no-repeat;
 
-  /* Estado crema (inicial) */
-  --logo-color: var(--hv-brand);
+  /* Posiciones calculadas sobre la imagen de fondo (3:2, mostrada con "cover").
+     Alto real con que se dibuja la imagen: el mayor entre el alto de la pantalla y 2/3 del ancho. */
+  --bg-h: max(100%, 66.667vw);
+  /* Foco verde: está al 37,5 % del alto de la imagen. Allí pasan las marcas. */
+  --focus-y: calc(50% - 0.125 * var(--bg-h));
+  /* Línea horizontal (el "camino"): al 75,2 % del alto de la imagen.
+     En pantallas muy bajas y anchas se limita para que el botón siga cabiendo debajo. */
+  --road-y: min(calc(50% + 0.252 * var(--bg-h)), calc(100% - 76px));
+
+  /* Alto uniforme de los logos de marcas */
+  --brand-h: clamp(24px, 3.2vw, 38px);
+
+  /* Estado "green" (inicial) */
+  --logo-color: var(--hv-cta-lime);
   --truck-line: var(--hv-charcoal);
-  --truck-cab: var(--hv-brand);
+  --truck-cab: var(--hv-cta-lime);
   --truck-window: var(--hv-light);
   --truck-box: var(--hv-ivory);
-  --truck-tire-line: var(--hv-charcoal);
+  --truck-tire-line: var(--hv-light);
   --truck-hub: var(--hv-light);
-  --road: var(--hv-charcoal);
-  --road-gap: var(--hv-cream);
   /* Botón "Empecemos": CTA verde lima con texto blanco en negrita */
   --btn-bg: var(--hv-cta-lime);
   --btn-text: var(--hv-cta-text);
-  --btn-border: rgba(20, 58, 41, 0.18);
+  --btn-border: rgba(255, 255, 255, 0.35);
   --btn-glow: rgba(140, 198, 63, 0.45);
 }
 
-/* Estado verde: logo crema y camión en verde claro para que siga siendo visible */
-.intro[data-phase="green"] {
-  --logo-color: var(--hv-cream);
+/* Estado "light": logo crema y camión blanco con ventana verde */
+.intro[data-phase="light"] {
+  --logo-color: var(--hv-hdr-text);
   --truck-cab: var(--hv-light);
-  --truck-window: var(--hv-brand);
+  --truck-window: var(--hv-cta-lime);
   --truck-box: var(--hv-ivory);
-  --truck-tire-line: var(--hv-light);
-  --truck-hub: var(--hv-brand);
-  --road: var(--hv-light);
-  --road-gap: #1B5538;  /* mismo tono que el fondo verde a la altura de la carretera */
-  /* El botón conserva su texto crema para que nunca pierda legibilidad
-     durante el fundido; en verde lo definen su borde y su resplandor claros. */
-  --btn-border: rgba(255, 255, 255, 0.45);
-  --btn-glow: rgba(140, 198, 63, 0.4);
+  --truck-hub: var(--hv-cta-lime);
 }
 
 
-/* ---------- 4. Bienvenida: fondo animado ----------
-   Dos capas superpuestas (crema y verde). Cada una tiene:
-   - luces o pliegues que derivan y "respiran",
-   - cintas de líneas onduladas que se mecen,
-   - destellos que recorren algunas líneas (sensación de flujo).
-   Todo se anima con transform/opacity o stroke-dashoffset para que sea fluido. */
-.intro__bg,
-.bg-cream,
-.bg-green {
+/* ---------- 4. Bienvenida: profundidad del fondo ("luz que respira") ----------
+   La imagen queda quieta (así el camión siempre pisa la línea).
+   Encima, dos capas que solo animan transform/opacity:
+   - resplandor verde en el foco central que pulsa con suavidad,
+   - viñeta negra perimetral que se cierra y se abre hacia adentro. */
+.intro__bg {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  pointer-events: none;
 }
 
-/* --- Capa crema --- */
-.bg-cream {
-  background: var(--hv-cream);
-}
-
-/* Pliegues de luz: bandas anchas tono marfil que se desplazan como tela */
-.fold {
+/* Resplandor verde: centrado en el foco de la imagen */
+.intro__glow {
   position: absolute;
-  width: 180vmax;
-  height: 70vmax;
   left: 50%;
-  top: 50%;
-  margin: -35vmax 0 0 -90vmax;
-  border-radius: 50%;
-  will-change: transform;
+  top: var(--focus-y);
+  width: calc(0.6 * max(100vw, 150vh));
+  height: calc(0.45 * max(100vw, 150vh));
+  margin-left: calc(-0.3 * max(100vw, 150vh));
+  margin-top: calc(-0.225 * max(100vw, 150vh));
+  background: radial-gradient(closest-side, rgba(70, 190, 95, 0.32), rgba(70, 190, 95, 0) 100%);
+  mix-blend-mode: screen;   /* solo aclara: nunca tiñe de otro color */
+  animation: intro-glow-pulse 5s var(--ease-sine) infinite alternate;
+  will-change: transform, opacity;
 }
 
-.fold--1 {
-  background: linear-gradient(180deg,
-      transparent 30%,
-      rgba(255, 251, 238, 0.7) 47%,
-      transparent 60%);
-  animation: fold-drift-1 12s var(--ease-sine) infinite alternate;
+@keyframes intro-glow-pulse {
+  from { opacity: 0.45; transform: scale(0.92); }
+  to   { opacity: 1;    transform: scale(1.06); }
 }
 
-.fold--2 {
-  /* Sombra cálida del pliegue: da volumen a la tela */
-  background: linear-gradient(180deg,
-      transparent 35%,
-      rgba(205, 188, 150, 0.26) 50%,
-      transparent 64%);
-  animation: fold-drift-2 15s var(--ease-sine) infinite alternate;
-}
-
-.fold--3 {
-  background: linear-gradient(180deg,
-      transparent 38%,
-      rgba(255, 249, 232, 0.55) 50%,
-      transparent 58%);
-  animation: fold-drift-3 18s var(--ease-sine) infinite alternate;
-}
-
-/* Brillo marfil difuso en la parte superior */
-.glow--cream {
+/* Viñeta: más grande que la pantalla (inset negativo) para que al encogerse
+   sus bordes negros nunca dejen ver un corte */
+.intro__vignette {
   position: absolute;
-  width: 90vmax;
-  height: 90vmax;
-  left: 50%;
-  top: -10vmax;
-  margin-left: -60vmax;
-  background: radial-gradient(circle, rgba(255, 250, 236, 0.65) 0%, rgba(255, 250, 236, 0) 60%);
-  animation: glow-breathe 9s var(--ease-sine) infinite alternate;
+  inset: -18%;
+  background: radial-gradient(ellipse 50% 50% at 50% 46%,
+      rgba(0, 0, 0, 0) 55%,
+      rgba(0, 0, 0, 0.55) 82%,
+      rgba(0, 0, 0, 0.9) 100%);
+  animation: intro-vignette-breathe 5s var(--ease-sine) infinite alternate;
+  will-change: transform, opacity;
 }
 
-@keyframes fold-drift-1 {
-  from { transform: translate3d(-10vmax, 14vmax, 0) rotate(-30deg); }
-  to   { transform: translate3d(10vmax, -6vmax, 0) rotate(-18deg); }
-}
-
-@keyframes fold-drift-2 {
-  from { transform: translate3d(12vmax, 24vmax, 0) rotate(-34deg); }
-  to   { transform: translate3d(-8vmax, 8vmax, 0) rotate(-22deg); }
-}
-
-@keyframes fold-drift-3 {
-  from { transform: translate3d(-14vmax, -20vmax, 0) rotate(-16deg); }
-  to   { transform: translate3d(8vmax, -6vmax, 0) rotate(-28deg); }
-}
-
-@keyframes glow-breathe {
-  from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.7; }
-  to   { transform: translate3d(8vmax, 5vmax, 0) scale(1.15); opacity: 1; }
-}
-
-/* --- Capa verde: oculta en crema, aparece con un fundido lento en la fase verde --- */
-.bg-green {
-  /* Degradado radial tomado de la referencia: centro verde vivo, bordes casi negros */
-  background: radial-gradient(ellipse 75% 70% at 50% 55%,
-      var(--bg-green-center) 0%,
-      var(--bg-green-mid) 42%,
-      var(--bg-green-edge) 85%);
-  opacity: 0;
-  transition: opacity var(--intro-transition) var(--ease-sine);
-}
-
-.intro[data-phase="green"] .bg-green {
-  opacity: 1;
-}
-
-/* Halo de luz verde que "respira" y se desplaza lentamente */
-.glow--green {
-  position: absolute;
-  width: 80vmax;
-  height: 80vmax;
-  left: 50%;
-  top: 55%;
-  margin: -40vmax 0 0 -40vmax;
-  background: radial-gradient(circle, rgba(30, 150, 90, 0.45) 0%, rgba(30, 150, 90, 0) 62%);
-  animation: glow-green 8s var(--ease-sine) infinite alternate;
-}
-
-@keyframes glow-green {
-  from { transform: translate3d(-6vmax, 3vmax, 0) scale(0.9); opacity: 0.6; }
-  to   { transform: translate3d(6vmax, -4vmax, 0) scale(1.15); opacity: 1; }
-}
-
-/* --- Líneas onduladas (las genera app.js en ambas capas) --- */
-.filaments {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.filaments path {
-  fill: none;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.ribbon {
-  transform-box: view-box;
-  transform-origin: 50% 50%;
-}
-
-/* Cada cinta se mece a su propio ritmo */
-.ribbon--a { animation: ribbon-sway-a 11s var(--ease-sine) infinite alternate; }
-.ribbon--b { animation: ribbon-sway-b 14s var(--ease-sine) infinite alternate; }
-/* Las cintas crema (c, d) se mueven igual que las verdes (a, b): así coinciden durante el fundido */
-.ribbon--c { animation: ribbon-sway-a 11s var(--ease-sine) infinite alternate; }
-.ribbon--d { animation: ribbon-sway-b 14s var(--ease-sine) infinite alternate; }
-
-@keyframes ribbon-sway-a {
-  from { transform: translate(0, 0) rotate(0deg) scale(1); }
-  to   { transform: translate(-80px, -50px) rotate(-6deg) scale(1.05); }
-}
-
-@keyframes ribbon-sway-b {
-  from { transform: translate(0, 0) rotate(0deg) scale(1); }
-  to   { transform: translate(90px, 40px) rotate(7deg) scale(1.04); }
-}
-
-/* Destellos que recorren las líneas marcadas con .flow (app.js define su retraso) */
-.filaments .flow {
-  stroke-dasharray: 110 890;   /* trazo corto visible + hueco largo (sobre pathLength = 1000) */
-  animation: line-flow 6s linear infinite;
-}
-
-@keyframes line-flow {
-  from { stroke-dashoffset: 1000; }
-  to   { stroke-dashoffset: 0; }
+@keyframes intro-vignette-breathe {
+  from { transform: scale(1.08); opacity: 0.55; }  /* abierta: el foco se expande */
+  to   { transform: scale(0.94); opacity: 1; }     /* cerrada: la oscuridad avanza hacia adentro */
 }
 
 
 /* ---------- 5. Bienvenida: logo ----------
-   El PNG original se usa como máscara: conserva su forma exacta
+   Orden vertical: logo (arriba) -> marcas (en el foco) -> camión (sobre la línea) -> botón.
+   Cada pieza se ubica respecto al foco y a la línea del fondo.
+   El PNG del logo se usa como máscara: conserva su forma exacta
    y el color se controla con background-color. */
 .intro__content {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(28px, 5vh, 48px);
-  padding: 24px;
+  position: absolute;
+  inset: 0;
 }
 
 .intro__logo {
-  width: clamp(260px, 56vw, 560px);
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  /* La base del logo queda por encima de la pista de marcas */
+  bottom: calc(100% - var(--focus-y) + var(--brand-h) / 2 + clamp(28px, 5vh, 56px));
+  width: clamp(250px, 50vw, 540px);
   aspect-ratio: 1900 / 352;
   background-color: var(--logo-color);
   -webkit-mask: url("assets/homeverde-logo.png") center / contain no-repeat;
@@ -379,80 +264,72 @@ body.is-intro {
 }
 
 
-/* ---------- 6. Bienvenida: camión ----------
-   Medidas en "em": cambiando font-size se escala todo el camión. */
-.truck {
-  position: relative;
-  font-size: clamp(10px, 1.6vw, 14px);
-  width: 22em;
-  height: 10em;
-}
-
-/* Escenario: recorta la carretera y el poste para que aparezcan y desaparezcan */
-.truck__scene {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-/* Carretera: una línea fija con huecos que se desplazan (sugiere avance) */
-.road {
+/* ---------- 6. Bienvenida: pista de marcas oficiales ----------
+   Los 7 PNG negros desfilan de derecha a izquierda en bucle infinito.
+   app.js duplica la lista; la pista se desplaza exactamente -50 %
+   (una lista completa), por eso el reinicio no se nota.
+   IMPORTANTE: sin filtros (invert, brightness...): los logos conservan su negro original.
+   Los bordes se desvanecen con una máscara, igual que el fondo se pierde en negro. */
+.intro-brands {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  height: 0.15em;
-  border-radius: 3px;
-  background-color: var(--road);
-  transition: background-color var(--intro-transition) var(--ease-sine);
+  margin-inline: auto;
+  top: calc(var(--focus-y) - var(--brand-h) / 2);
+  width: min(100%, 980px);
+  height: var(--brand-h);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
 }
 
-.road::before,
-.road::after {
-  content: "";
-  position: absolute;
-  top: 0;
+.intro-brands__track {
+  display: flex;
+  align-items: center;
+  width: max-content;
   height: 100%;
-  border-radius: 3px;
-  background-color: var(--road);
-  animation: road-move 1.4s linear infinite;
-  transition: background-color var(--intro-transition) var(--ease-sine),
-              border-color var(--intro-transition) var(--ease-sine);
+  animation: intro-brands-scroll 30s linear infinite;
+  will-change: transform;
 }
 
-.road::before {
-  width: 2em;
-  right: -50%;
-  border-left: 1em solid var(--road-gap);
+/* Separación con padding (no con gap) para que las dos mitades midan exactamente lo mismo */
+.intro-brands__track img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  padding-right: clamp(40px, 6vw, 84px);
+  box-sizing: content-box;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.road::after {
-  width: 1em;
-  right: -65%;
-  border-left: 0.4em solid var(--road-gap);
-}
-
-/* Poste de luz que pasa de derecha a izquierda */
-.lamp-post {
-  position: absolute;
-  bottom: 0;
-  right: -90%;
-  height: 9em;
-  fill: var(--road);
-  animation: road-move 1.4s linear infinite;
-  transition: fill var(--intro-transition) var(--ease-sine);
-}
-
-@keyframes road-move {
+@keyframes intro-brands-scroll {
   from { transform: translateX(0); }
-  to   { transform: translateX(-38em); }
+  to   { transform: translateX(-50%); }
 }
 
-/* Vehículo: centrado sobre la carretera */
+
+/* ---------- 7. Bienvenida: camión sobre el camino ----------
+   Medidas en "em": cambiando font-size se escala todo el camión.
+   Sus llantas se apoyan justo en la línea horizontal del fondo (--road-y). */
+.truck {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  bottom: calc(100% - var(--road-y));
+  font-size: clamp(10px, 1.5vw, 14px);
+  width: 13em;
+  height: 7.2em;
+}
+
+/* Vehículo: carrocería + llantas */
 .truck__vehicle {
   position: absolute;
   bottom: 0;
-  left: calc(50% - 6.5em);
+  left: 0;
   width: 13em;
 }
 
@@ -489,7 +366,7 @@ body.is-intro {
   width: 2.4em;
 }
 
-/* Colores de cada pieza: cambian con el estado crema / verde */
+/* Colores de cada pieza: cambian con el estado green / light */
 .t-cab, .t-window, .t-dark, .t-light, .t-box, .t-tire, .t-hub {
   transition: fill var(--intro-transition) var(--ease-sine),
               stroke var(--intro-transition) var(--ease-sine);
@@ -504,10 +381,15 @@ body.is-intro {
 .t-hub    { fill: var(--truck-hub); }
 
 
-/* ---------- 7. Bienvenida: botón "Empecemos" ----------
-   Forma y brillo inspirados en la referencia, con colores HOMEVERDE. */
+/* ---------- 8. Bienvenida: botón "Empecemos" ----------
+   Va debajo del camino. Forma y brillo con colores HOMEVERDE. */
 .start-btn {
-  position: relative;
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: max-content;
+  top: calc(var(--road-y) + clamp(14px, 3.5vh, 52px));
   padding: 0.95em 2.4em;
   border: 1px solid var(--btn-border);
   border-radius: 14px;
@@ -524,9 +406,8 @@ body.is-intro {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    color var(--intro-transition) var(--ease-sine),
-    background-color var(--intro-transition) var(--ease-sine),
-    border-color var(--intro-transition) var(--ease-sine),
+    color 300ms var(--ease-out),
+    background-color 300ms var(--ease-out),
     box-shadow 300ms var(--ease-out),
     transform 160ms var(--ease-out);
 }
@@ -549,23 +430,57 @@ body.is-intro {
 }
 
 .start-btn:focus-visible {
-  outline: 2px solid var(--logo-color);
+  outline: 2px solid var(--hv-hdr-text);
   outline-offset: 4px;
 }
 
 
-/* ---------- 8. Bienvenida: entrada inicial y salida ---------- */
+/* ---------- 8.1 Bienvenida en celular (max-width: 768px) ----------
+   El fondo sigue cubriendo toda la pantalla (cover + center, definido arriba)
+   y nada se desborda a los lados. Logo y marcas un poco más grandes en proporción. */
+@media (max-width: 768px) {
+  .intro {
+    --brand-h: 26px;
+    overflow-x: hidden;
+  }
 
-/* Entrada al cargar: logo, camión y botón aparecen escalonados */
+  .intro__logo {
+    width: min(74vw, 400px);
+  }
+
+  .intro-brands {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 15%, #000 85%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 15%, #000 85%, transparent 100%);
+  }
+
+  .intro-brands__track {
+    animation-duration: 24s;
+  }
+
+  .intro-brands__track img {
+    padding-right: 40px;
+  }
+
+  .truck {
+    font-size: 11px;
+  }
+}
+
+
+/* ---------- 8.2 Bienvenida: entrada inicial y salida ---------- */
+
+/* Entrada al cargar: logo, marcas, camión y botón aparecen escalonados */
 .intro__logo,
+.intro-brands,
 .truck,
 .start-btn {
   animation: intro-enter 1100ms var(--ease-out) backwards;
 }
 
-.intro__logo { animation-delay: 150ms; }
-.truck       { animation-delay: 320ms; }
-.start-btn   { animation-delay: 490ms; }
+.intro__logo   { animation-delay: 150ms; }
+.intro-brands  { animation-delay: 280ms; }
+.truck         { animation-delay: 400ms; }
+.start-btn     { animation-delay: 540ms; }
 
 @keyframes intro-enter {
   from {
@@ -576,7 +491,7 @@ body.is-intro {
 
 /* Salida al pulsar "Empecemos" (app.js añade .is-leaving):
    1) el camión arranca y sale por la derecha,
-   2) logo y botón se desvanecen,
+   2) logo, marcas y botón se desvanecen,
    3) toda la bienvenida se funde y deja ver la vista principal. */
 .intro {
   transition: opacity 800ms var(--ease-out) 700ms;
@@ -593,6 +508,7 @@ body.is-intro {
 }
 
 .intro.is-leaving .intro__logo,
+.intro.is-leaving .intro-brands,
 .intro.is-leaving .start-btn {
   opacity: 0;
   transform: translateY(-10px);
@@ -5050,19 +4966,15 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
     transform: translateX(-50%) translateY(26px);
   }
 
-  .fold,
-  .glow--cream,
-  .glow--green,
-  .ribbon,
-  .filaments .flow,
-  .road::before,
-  .road::after,
-  .lamp-post,
+  .intro__glow,
+  .intro__vignette,
+  .intro-brands__track,
   .truck__body {
     animation: none;
   }
 
   .intro__logo,
+  .intro-brands,
   .truck,
   .start-btn {
     animation-name: fade-in;
@@ -5071,6 +4983,7 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
 
   .intro.is-leaving .truck__vehicle,
   .intro.is-leaving .intro__logo,
+  .intro.is-leaving .intro-brands,
   .intro.is-leaving .start-btn {
     transform: none;
   }
