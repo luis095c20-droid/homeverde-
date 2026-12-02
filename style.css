@@ -27,6 +27,7 @@
         9.15 Categorías con plantillas: Diseño C (Fase 11)
         9.16 Banner 4 informativo "AHORRA MUCHO MÁS" con billetera animada (Fase 12)
         9.17 ¿Necesitas ayuda? Botón radial de servicio técnico (Fase 13)
+        9.18 Pie de página oscuro: logo, Síguenos, animación y franja legal (Fase 14)
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -3921,7 +3922,355 @@ body.is-intro {
 .ayuda-radial__btn--servicio:active { background-color: #f5f0dc; } /* marfil */
 
 
+/* ===== 9.18 Pie de página (Fase 14) =====
+   Cierre oscuro de borde a borde inspirado en Sony Store Bolivia.
+   Todas las clases usan el prefijo .hv-footer* para no chocar con el resto del sitio.
+   Textos editables en index.html (bloque "FASE 14 · PIE DE PÁGINA"). */
+
+/* Contenedor: ancho completo, sólido y por encima del fondo de estrellas (z-index 0) */
+.hv-footer {
+  --hv-footer-bg: #1F2024;          /* gris carbón / negro mate */
+  --hv-footer-line: #33353A;        /* líneas divisorias sutiles */
+  --hv-footer-text: #B4B7BD;        /* descripción en gris suave */
+  --hv-footer-muted: #8A8D93;       /* línea legal 1 e íconos en reposo */
+  --hv-footer-hover: #5CE682;       /* íconos al pasar el cursor (verde menta de la marca) */
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  overflow-x: hidden;               /* nada se sale de los bordes en celular */
+  background: var(--hv-footer-bg);
+  color: var(--hv-footer-text);
+}
+
+/* Columna de contenido centrada, alineada con el ancho del panel superior */
+.hv-footer__inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* Cuerpo: 3 columnas equilibradas */
+.hv-footer__grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  align-items: center;
+  gap: 48px;
+  padding: 56px 0 48px;
+}
+
+/* --- Columna izquierda: logo + descripción --- */
+.hv-footer__logo {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+}
+
+.hv-footer__desc {
+  max-width: 36ch;
+  margin: 18px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--hv-footer-text);
+}
+
+/* --- Columna central: bloque «Síguenos» con línea vertical a la izquierda --- */
+.hv-footer__social {
+  justify-self: center;
+  padding: 4px 0 4px 18px;
+  border-left: 1px solid #4A4C52;
+}
+
+.hv-footer__social-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.hv-footer__social-list {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Íconos minimalistas: gris en reposo, verde menta al pasar el cursor */
+.hv-footer__social-link {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  color: var(--hv-footer-muted);
+  transition: color 200ms ease-out, transform 200ms var(--ease-out);
+}
+
+.hv-footer__social-link svg {
+  display: block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hv-footer__social-link:hover {
+    color: var(--hv-footer-hover);
+    transform: translateY(-2px);
+  }
+}
+
+.hv-footer__social-link:focus-visible {
+  outline: 2px solid var(--hv-footer-hover);
+  outline-offset: 2px;
+  color: var(--hv-footer-hover);
+}
+
+/* --- Columna derecha: espacio para la animación decorativa.
+   La pelotita sube hasta 140px desde la base del loader (más alto que su caja de 90px),
+   por eso se reserva aire arriba para que nunca se corte. --- */
+.hv-footer__deco {
+  display: flex;
+  justify-content: center;
+  padding-top: 60px;
+}
+
+/*
+From Uiverse.io by alexruix - https://uiverse.io/alexruix/tame-fly-42
+MIT License, Copyright (c) alexruix (Alex Ruiz)
+*/
+
+/* HTML base: <div class="hv-footer-loader" aria-hidden="true"></div> */
+
+.hv-footer-loader {
+  position: relative;
+  width: 120px;
+  height: 90px;
+  margin: 0 auto;
+}
+
+.hv-footer-loader:before {
+  content: "";
+  position: absolute;
+  bottom: 30px;
+  left: 50px;
+  height: 30px;
+  width: 30px;
+  border-radius: 50%;
+  background: #2a9d8f;
+  animation: hv-loading-bounce 0.5s ease-in-out infinite alternate;
+}
+
+.hv-footer-loader:after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 7px;
+  width: 45px;
+  border-radius: 4px;
+  box-shadow: 0 5px 0 #f2f2f2, -35px 50px 0 #f2f2f2, -70px 95px 0 #f2f2f2;
+  animation: hv-loading-step 1s ease-in-out infinite;
+}
+
+@keyframes hv-loading-bounce {
+  0% { transform: scale(1, 0.7); }
+  40% { transform: scale(0.8, 1.2); }
+  60% { transform: scale(1, 1); }
+  100% { bottom: 140px; }
+}
+
+@keyframes hv-loading-step {
+  0% {
+    box-shadow: 0 10px 0 rgba(0, 0, 0, 0),
+                0 10px 0 #f2f2f2,
+                -35px 50px 0 #f2f2f2,
+                -70px 90px 0 #f2f2f2;
+  }
+  100% {
+    box-shadow: 0 10px 0 #f2f2f2,
+                -35px 50px 0 #f2f2f2,
+                -70px 90px 0 #f2f2f2,
+                -70px 90px 0 rgba(0, 0, 0, 0);
+  }
+}
+
+/* --- Franja legal inferior: línea sutil + dos líneas en mayúsculas --- */
+.hv-footer__legal {
+  padding: 22px 0 28px;
+  border-top: 1px solid var(--hv-footer-line);
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.hv-footer__legal-line {
+  margin: 0;
+}
+
+/* Línea 1: opacada, peso normal */
+.hv-footer__legal-line--muted {
+  font-weight: 400;
+  color: var(--hv-footer-muted);
+}
+
+/* Línea 2: blanco puro en negrita */
+.hv-footer__legal-line--strong {
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.hv-footer__legal-line--strong span {
+  margin-left: 10px;
+}
+
+.hv-footer__legal-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hv-footer__legal-link:hover,
+.hv-footer__legal-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Botones desplegables del acordeón: ocultos en PC (solo existen en celular, ver sección 10) */
+.hv-footer__toggle {
+  display: none;
+}
+
+
 /* ---------- 10. Celular y tablet ---------- */
+
+/* Pie de página en celular: acordeón estilo Dismac.
+   Orden: logo → NOSOTROS → SÍGUENOS → POLÍTICAS Y SERVICIOS → animación.
+   Cada botón abre o cierra su panel (app.js, sección 15, alterna .is-open en .hv-footer__item). */
+@media (max-width: 768px) {
+  /* Una sola columna; la cuadrícula se "disuelve" para poder reordenar sus bloques */
+  .hv-footer__inner {
+    display: flex;
+    flex-direction: column;
+    padding: 32px 20px 8px;
+  }
+
+  .hv-footer__grid {
+    display: contents;
+  }
+
+  .hv-footer__brand  { order: 1; }
+  .hv-footer__social { order: 2; }
+  .hv-footer__legal  { order: 3; }
+  .hv-footer__deco   { order: 4; }
+
+  .hv-footer__logo {
+    width: 150px;
+    margin-bottom: 24px;
+  }
+
+  /* Cada desplegable: separado por líneas finas, como Dismac */
+  .hv-footer__item {
+    border-top: 1px solid var(--hv-footer-line);
+  }
+
+  .hv-footer__legal {
+    border-bottom: 1px solid var(--hv-footer-line);
+  }
+
+  /* Síguenos y franja legal pierden su aspecto de PC (línea vertical, márgenes) */
+  .hv-footer__social {
+    justify-self: auto;
+    padding: 0;
+    border-left: 0;
+  }
+
+  .hv-footer__social-title {
+    display: none;                   /* en celular el título lo pone el botón */
+  }
+
+  .hv-footer__legal {
+    padding: 0;
+  }
+
+  /* Botón del desplegable: título en mayúsculas a la izquierda, flecha a la derecha */
+  .hv-footer__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 60px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #FFFFFF;
+    font: 700 16px/1.2 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: 0.02em;
+    text-align: left;
+    text-transform: uppercase;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hv-footer__toggle:focus-visible {
+    outline: 2px solid var(--hv-footer-hover);
+    outline-offset: 2px;
+  }
+
+  /* La flecha gira hacia arriba cuando el panel está abierto */
+  .hv-footer__chevron {
+    flex-shrink: 0;
+    transition: transform 250ms var(--ease-out);
+  }
+
+  .hv-footer__item.is-open .hv-footer__chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Panel: se abre animando su alto de 0 a su tamaño natural.
+     Cerrado queda invisible también para el teclado (visibility). */
+  .hv-footer__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 300ms var(--ease-out), visibility 0s linear 300ms;
+  }
+
+  .hv-footer__item.is-open .hv-footer__panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 300ms var(--ease-out), visibility 0s;
+  }
+
+  .hv-footer__panel-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Contenido de cada panel, con aire abajo */
+  .hv-footer__desc {
+    max-width: none;
+    margin: 0;
+    padding-bottom: 20px;
+  }
+
+  .hv-footer__social-list {
+    padding-bottom: 20px;
+  }
+
+  .hv-footer__legal-line:last-child {
+    padding-bottom: 20px;
+  }
+
+  /* Línea 2: el copyright pasa debajo del enlace de privacidad */
+  .hv-footer__legal-line--strong span {
+    display: block;
+    margin-left: 0;
+  }
+
+  /* Animación al final (lugar de "Métodos de pago" en Dismac); aire arriba para el rebote */
+  .hv-footer__deco {
+    padding: 84px 0 28px;
+  }
+}
 
 /* ¿Necesitas ayuda? en celular: accesos algo más chicos y cercanos */
 @media (max-width: 600px) {
@@ -4893,4 +5242,24 @@ body.is-intro {
 
 @keyframes fade-in {
   from { opacity: 0; }
+}
+
+/* Pie de página con movimiento reducido: la animación decorativa queda quieta */
+@media (prefers-reduced-motion: reduce) {
+  .hv-footer-loader:before,
+  .hv-footer-loader:after {
+    animation: none;
+  }
+
+  .hv-footer__social-link,
+  .hv-footer__social-link:hover {
+    transform: none;
+  }
+
+  /* Desplegables del celular: abren y cierran al instante */
+  .hv-footer__chevron,
+  .hv-footer__panel,
+  .hv-footer__item.is-open .hv-footer__panel {
+    transition: none;
+  }
 }

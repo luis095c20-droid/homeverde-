@@ -14,6 +14,7 @@
   12. Conoce las marcas (Fase 10): arreglo MARCAS y renderSeccionMarcas()
   13. Banner 4 informativo (Fase 12): textos editables BANNER4_TEXTOS
   14. ¿Necesitas ayuda? (Fase 13): botón radial, apertura por toque en celular
+  15. Pie de página (Fase 14): desplegables del acordeón en celular
    ============================================================= */
 
 (() => {
@@ -2229,4 +2230,26 @@
   }
 
   initAyudaRadial();
+
+
+  /* ---------- 15. Pie de página (Fase 14): desplegables en celular ----------
+     En celular (≤768 px) el footer es un acordeón: cada .hv-footer__toggle
+     abre o cierra su panel alternando .is-open en su .hv-footer__item
+     (estilos en style.css, sección 10). En PC los botones están ocultos
+     y todo el contenido se ve siempre, así que esto no afecta a la computadora.
+     Varios desplegables pueden quedar abiertos a la vez. */
+  function initFooterAcordeon() {
+    home.querySelectorAll(".hv-footer__toggle").forEach((btn) => {
+      const item = btn.closest(".hv-footer__item");
+      if (!item) return;
+
+      btn.addEventListener("click", () => {
+        const open = !item.classList.contains("is-open");
+        item.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", String(open));
+      });
+    });
+  }
+
+  initFooterAcordeon();
 })();
