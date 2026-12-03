@@ -75,19 +75,12 @@
      pero ahora apuntan a la paleta oficial. */
   --hv-deep: var(--hv-primary-dark);
   --hv-brand: var(--hv-primary-dark);
-  --hv-ivory: #F2E6CA;      /* marfil de la caja del camión (ilustración de bienvenida) */
   --hv-cream: var(--hv-bg-base);
   --hv-charcoal: var(--hv-text);
   --hv-light: var(--hv-surface);
   --hv-ivory-strong: var(--hv-white);
   --hv-green: var(--hv-primary-mid);
   --hv-hover: var(--hv-primary-mid);
-
-  /* Tiempos de la alternancia de color de la bienvenida (solo logo y camión).
-     Cada color dura 3 s: 2 s quieto + 1 s de fundido al siguiente.
-     app.js lee estos dos valores, así que basta con cambiarlos aquí. */
-  --intro-hold: 2s;         /* espera en cada color */
-  --intro-transition: 1s;   /* duración del fundido entre colores */
 
   /* Curvas de animación */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);        /* entradas: arranca rápido y frena suave */
@@ -139,12 +132,8 @@ body.is-intro {
 
 /* ---------- 3. Bienvenida: contenedor, posiciones y colores ----------
    El fondo es SIEMPRE el dibujo de ondas oscuras con luz verde (no alterna)
-   y el logo y las marcas se quedan fijos en crema.
-   Solo el camión cambia de color cada 3 s (app.js cambia data-phase),
-   con sus dos versiones originales:
-   - "green": cabina blanca con ventana verde (la versión que se veía sobre el fondo verde).
-   - "light": cabina verde con ventana clara (la versión que se veía sobre el fondo crema).
-   Las piezas del camión tienen transiciones, así que el cambio se funde suavemente. */
+   y las marcas se quedan fijas en crema.
+   El camión es blanco con el logo HOME VERDE en su caja (sección 7). */
 .intro {
   position: fixed;
   inset: 0;
@@ -161,9 +150,8 @@ body.is-intro {
 
   /* Alto uniforme de los logos de marcas */
   --brand-h: clamp(34px, 4.2vw, 56px);
-  /* Tamaño del camión (todo el camión está medido en "em").
-     Es más grande para que el logo HOME VERDE quepa en su caja. */
-  --truck-fs: clamp(15px, 2.2vw, 24px);
+  /* Ancho del camión (su alto sale de la proporción del dibujo, 540 x 280) */
+  --truck-w: clamp(280px, 32vw, 460px);
 
   /* Marcas: arriba, en el lugar donde antes estaba el logo HOME VERDE
      (centro de una franja de alto --top-h que termina sobre el foco). */
@@ -176,13 +164,6 @@ body.is-intro {
   /* Color fijo de las marcas: blanco crema */
   --logo-color: var(--hv-hdr-text);
 
-  /* Camión, estado "green" (inicial): cabina blanca y ventana verde */
-  --truck-line: var(--hv-charcoal);
-  --truck-cab: var(--hv-light);
-  --truck-window: var(--hv-brand);
-  --truck-box: var(--hv-ivory);
-  --truck-tire-line: var(--hv-light);
-  --truck-hub: var(--hv-brand);
   /* Botón "Bienvenido": blanco crema con texto verde oscuro en negrita.
      Al pasar el mouse o al tocarlo se invierte: fondo verde oscuro y texto crema. */
   --btn-bg: var(--hv-hdr-text);
@@ -190,15 +171,6 @@ body.is-intro {
   --btn-border: rgba(255, 255, 255, 0.6);
   --btn-glow: rgba(248, 250, 240, 0.28);
 }
-
-/* Camión, estado "light": cabina verde y ventana clara */
-.intro[data-phase="light"] {
-  --truck-cab: var(--hv-brand);
-  --truck-window: var(--hv-light);
-  --truck-tire-line: var(--hv-charcoal);
-  --truck-hub: var(--hv-light);
-}
-
 
 /* ---------- 4. Bienvenida: fondo de ondas animado ----------
    Capas SVG superpuestas (ver index.html). Cada capa completa se anima
@@ -343,7 +315,7 @@ body.is-intro {
 /* Archivo y proporción (ancho / alto del PNG) de cada marca */
 .intro-brands__logo--jvc     { --brand-src: url("assets/intro/jvc.png");     aspect-ratio: 518 / 200; }
 .intro-brands__logo--lg      { --brand-src: url("assets/intro/lg.png");      aspect-ratio: 442 / 200; }
-.intro-brands__logo--masterg { --brand-src: url("assets/intro/masterg.png"); aspect-ratio: 1268 / 200; }
+.intro-brands__logo--sony    { --brand-src: url("assets/intro/sony.png");    aspect-ratio: 639 / 115; }
 .intro-brands__logo--rca     { --brand-src: url("assets/intro/rca.png");     aspect-ratio: 400 / 123; }
 .intro-brands__logo--samsung { --brand-src: url("assets/intro/samsung.png"); aspect-ratio: 537 / 89; }
 .intro-brands__logo--tcl     { --brand-src: url("assets/intro/tcl.png");     aspect-ratio: 506 / 161; }
@@ -362,91 +334,67 @@ body.is-intro {
 }
 
 
-/* ---------- 7. Bienvenida: camión ----------
-   Medidas en "em": cambiando --truck-fs se escala todo el camión.
-   Sus llantas quedan a la altura --road-y. */
+/* ---------- 7. Bienvenida: camión de reparto ----------
+   Dibujo SVG propio (index.html). Su base (la sombra) queda a la altura --road-y.
+   Movimiento que simula que avanza:
+   - las llantas giran en sentido horario,
+   - la carrocería vibra con un rebote corto, como sobre la pista,
+   - la sombra se encoge y estira un poco al ritmo del rebote. */
 .truck {
   position: absolute;
   left: 0;
   right: 0;
   margin-inline: auto;
   bottom: calc(100% - var(--road-y));
-  font-size: var(--truck-fs);
-  width: 13em;
-  height: 7.2em;
+  width: var(--truck-w);
+  aspect-ratio: 540 / 280;
 }
 
-/* Vehículo: carrocería + llantas */
+/* Vehículo completo: es lo que sale por la derecha al pulsar "Bienvenido" (sección 8.2) */
 .truck__vehicle {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 13em;
+  inset: 0;
 }
 
-/* Carrocería con su pequeño rebote */
-.truck__body {
-  position: relative;   /* referencia para el logo de la caja */
-  width: 13em;
-  margin-bottom: 0.6em;
-  animation: truck-bounce 1s linear infinite;
-}
-
-.truck__body svg,
-.truck__tires svg {
+.truck__svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  overflow: visible;
 }
 
-/* Logo HOME VERDE (assets/homeverde-logo.png, en su verde original) centrado en la caja de carga.
-   La caja ocupa x 6.5–127.5 y y 1.5–91.5 del dibujo (viewBox 198 x 93):
-   centro en 33,8 % del ancho y 50 % del alto; el logo usa el 84 % del ancho de la caja.
-   Está dentro de la carrocería, así que rebota y sale junto con el camión. */
-.truck__logo {
-  position: absolute;
-  left: 33.84%;
-  top: 50%;
-  width: 51.3%;
-  height: auto;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
+/* Llantas: giran sobre su centro */
+.truck__wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: truck-wheel-spin 0.8s linear infinite;
 }
 
-@keyframes truck-bounce {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(0.3em); }
+@keyframes truck-wheel-spin {
+  to { transform: rotate(360deg); }
 }
 
-.truck__tires {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 13em;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 1em 0 1.5em;
+/* Carrocería: rebote corto y continuo */
+.truck__body {
+  animation: truck-body-bounce 0.5s var(--ease-sine) infinite alternate;
 }
 
-.truck__tires svg {
-  width: 2.4em;
+@keyframes truck-body-bounce {
+  from { transform: translateY(0); }
+  to   { transform: translateY(2.5px); }
 }
 
-/* Colores de cada pieza: cambian con el estado green / light */
-.t-cab, .t-window, .t-dark, .t-light, .t-box, .t-tire, .t-hub {
-  transition: fill var(--intro-transition) var(--ease-sine),
-              stroke var(--intro-transition) var(--ease-sine);
+/* Sombra: acompaña el rebote */
+.truck__shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: truck-shadow-pulse 0.5s var(--ease-sine) infinite alternate;
 }
 
-.t-cab    { fill: var(--truck-cab);    stroke: var(--truck-line); }
-.t-window { fill: var(--truck-window); stroke: var(--truck-line); }
-.t-dark   { fill: var(--truck-line);   stroke: var(--truck-line); }
-.t-light  { fill: #FFF6C9;             stroke: var(--truck-line); }
-.t-box    { fill: var(--truck-box);    stroke: var(--truck-line); }
-.t-tire   { fill: var(--hv-charcoal);  stroke: var(--truck-tire-line); }
-.t-hub    { fill: var(--truck-hub); }
+@keyframes truck-shadow-pulse {
+  from { transform: scaleX(1);    opacity: 1; }
+  to   { transform: scaleX(0.97); opacity: 0.85; }
+}
 
 
 /* ---------- 8. Bienvenida: botón "Bienvenido" ----------
@@ -512,7 +460,7 @@ body.is-intro {
 @media (max-width: 768px) {
   .intro {
     --brand-h: 38px;
-    --truck-fs: 17px;
+    --truck-w: min(86vw, 340px);
     --top-h: calc(min(74vw, 400px) * 352 / 1900);
     overflow-x: hidden;
   }
@@ -5005,7 +4953,9 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
   }
 
   .intro-wave,
-  .truck__body {
+  .truck__wheel,
+  .truck__body,
+  .truck__shadow {
     animation: none;
   }
 
