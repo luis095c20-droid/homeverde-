@@ -149,10 +149,10 @@ body.is-intro {
 
   /* Alto uniforme de los logos de marcas */
   --brand-h: clamp(34px, 4.2vw, 56px);
-  /* Ancho del camión (dibujo de 600 x 320); en pantallas bajas también se limita por el alto */
+  /* Ancho del camión (foto de 1055 x 490); en pantallas bajas también se limita por el alto */
   --truck-w: min(clamp(280px, 32vw, 460px), 62vh);
-  /* Alto del camión desde el techo de la caja (y = 34) hasta la base de las llantas (y = 292) */
-  --truck-h: calc(var(--truck-w) * 258 / 600);
+  /* Alto del camión desde el techo de la caja (y = 8) hasta la base de las llantas (y = 468) */
+  --truck-h: calc(var(--truck-w) * 460 / 1055);
 
   /* Carretera: altura donde se apoyan las llantas (un poco debajo del centro).
      En pantallas muy bajas se limita para que el botón siga cabiendo debajo. */
@@ -173,11 +173,12 @@ body.is-intro {
 
 /* ---------- 4. Bienvenida: estrellas que titilan ----------
    La galaxia es una imagen fija (sección 3). Encima:
-   - estrellas que se encienden y se apagan despacio, cada una a su ritmo
-     (app.js, sección 1.1, las crea con posición, tamaño y tiempos al azar;
-     no pone ninguna sobre la franja de las marcas),
+   - estrellas que brillan fuerte y se apagan, cada una a su ritmo, mientras flotan
+     despacio unos pocos píxeles (app.js, sección 1.1, les da posición, tamaño y tiempos
+     al azar; no pone ninguna sobre la franja de las marcas),
+   - de vez en cuando una estrella fugaz cruza en diagonal,
    - un velo oscuro muy suave detrás de las marcas para que se lean bien.
-   Solo se anima opacity/transform. */
+   Solo se anima opacity/transform/translate. */
 .intro__bg {
   position: absolute;
   inset: 0;
@@ -201,29 +202,34 @@ body.is-intro {
   inset: 0;
 }
 
-/* Estrella: punto blanco con un halo verdoso */
+/* Estrella: punto blanco con halo verdoso. Dos animaciones independientes:
+   brillo (transform/opacity) y flotación lenta (propiedad translate). */
 .intro-star {
   position: absolute;
   width: var(--size, 2px);
   height: var(--size, 2px);
   border-radius: 50%;
   background: #FFFFFF;
-  box-shadow: 0 0 calc(var(--size, 2px) * 2.5) calc(var(--size, 2px) * 0.6) rgba(190, 255, 225, 0.7);
+  box-shadow:
+    0 0 calc(var(--size, 2px) * 2) calc(var(--size, 2px) * 0.8) rgba(255, 255, 255, 0.85),
+    0 0 calc(var(--size, 2px) * 6) calc(var(--size, 2px) * 1.5) rgba(150, 255, 210, 0.45);
   opacity: 0.1;
-  animation: intro-star-twinkle var(--dur, 3s) var(--ease-sine) var(--delay, 0s) infinite;
-  will-change: opacity, transform;
+  animation:
+    intro-star-twinkle var(--dur, 3s) var(--ease-sine) var(--delay, 0s) infinite,
+    intro-star-float var(--float, 8s) var(--ease-sine) var(--delay, 0s) infinite alternate;
+  will-change: opacity, transform, translate;
 }
 
-/* Estrellas grandes: pequeña cruz de luz */
+/* Estrellas grandes: cruz de luz que también late */
 .intro-star--flare::before,
 .intro-star--flare::after {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 700%;
+  width: 900%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(235, 255, 245, 0.9), transparent);
+  background: linear-gradient(90deg, transparent, rgba(240, 255, 248, 0.95), transparent);
   transform: translate(-50%, -50%);
 }
 
@@ -231,10 +237,40 @@ body.is-intro {
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
-/* Brilla y se apaga: casi invisible -> brillo máximo -> casi invisible */
+/* Brilla y se apaga: casi invisible -> destello -> casi invisible */
 @keyframes intro-star-twinkle {
-  0%, 100% { opacity: 0.08; transform: scale(0.6); }
-  50%      { opacity: var(--peak, 1); transform: scale(1); }
+  0%, 100% { opacity: 0.06; transform: scale(0.5); }
+  50%      { opacity: var(--peak, 1); transform: scale(1.35); }
+}
+
+/* Flota despacio hacia un punto cercano y vuelve */
+@keyframes intro-star-float {
+  from { translate: 0 0; }
+  to   { translate: var(--fx, 8px) var(--fy, -6px); }
+}
+
+/* Estrella fugaz: línea de luz que cruza en diagonal hacia abajo a la izquierda.
+   app.js la coloca en un lugar al azar y reinicia la animación cada pocos segundos. */
+.intro-meteor {
+  position: absolute;
+  width: clamp(90px, 12vw, 170px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 1), rgba(170, 255, 215, 0.6) 30%, rgba(170, 255, 215, 0));
+  box-shadow: 0 0 8px rgba(200, 255, 230, 0.8);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-meteor.is-flying {
+  animation: intro-meteor-fly 1.1s var(--ease-in-out) forwards;
+}
+
+@keyframes intro-meteor-fly {
+  0%   { opacity: 0; transform: rotate(-28deg) translateX(0); }
+  15%  { opacity: 1; }
+  100% { opacity: 0; transform: rotate(-28deg) translateX(-38vmin); }
 }
 
 
@@ -324,10 +360,10 @@ body.is-intro {
   left: 0;
   right: 0;
   margin-inline: auto;
-  /* Las llantas terminan en y = 292 de 320: se baja el dibujo 28/600 de su ancho */
-  bottom: calc(100% - var(--road-y) - var(--truck-w) * 28 / 600);
+  /* Las llantas terminan en y = 468 de 490: se baja la foto 22/1055 de su ancho */
+  bottom: calc(100% - var(--road-y) - var(--truck-w) * 22 / 1055);
   width: var(--truck-w);
-  aspect-ratio: 600 / 320;
+  aspect-ratio: 1055 / 490;
 }
 
 /* Vehículo completo: es lo que sale por la derecha al pulsar "Bienvenido" (sección 8.2) */
@@ -361,7 +397,7 @@ body.is-intro {
 
 @keyframes truck-body-bounce {
   from { transform: translateY(0); }
-  to   { transform: translateY(2.5px); }
+  to   { transform: translateY(3px); }
 }
 
 /* Sombra: acompaña el rebote */
@@ -374,7 +410,7 @@ body.is-intro {
 /* Mensajes de la caja: esperan abajo, el activo está al centro y el que sale se va hacia arriba */
 .truck__ad {
   opacity: 0;
-  transform: translateY(100px);
+  transform: translateY(190px);
   transition: transform 700ms var(--ease-in-out), opacity 700ms var(--ease-in-out);
 }
 
@@ -385,14 +421,14 @@ body.is-intro {
 
 .truck__ad.is-leaving {
   opacity: 0;
-  transform: translateY(-100px);
+  transform: translateY(-190px);
 }
 
 /* Texto de los mensajes: verde del logo, grande y en negrita (mismo alto visual que el logo) */
 .truck__ad-text {
   fill: #143A29;
-  font: 800 50px "Helvetica Neue", Arial, sans-serif;
-  letter-spacing: 1px;
+  font: 800 78px "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 2px;
   text-anchor: middle;
 }
 
