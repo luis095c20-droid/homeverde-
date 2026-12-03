@@ -4,7 +4,7 @@
      1. Variables (paleta, tiempos, curvas)
      2. Base
      3. Bienvenida: contenedor y estados de color
-     4. Bienvenida: fondo animado (luces verdes y carretera)
+     4. Bienvenida: fondo animado (resplandor y bokeh)
      5. Bienvenida: logo
      6. Bienvenida: pista de marcas oficiales
      7. Bienvenida: camión sobre el camino
@@ -131,7 +131,7 @@ body.is-intro {
 
 
 /* ---------- 3. Bienvenida: contenedor, posiciones y colores ----------
-   Fondo: imagen de luces verdes con líneas de luz y carretera animadas (sección 4).
+   Fondo: degradado verde-negro con resplandor y destellos (sección 4).
    Las marcas se quedan fijas en crema.
    El camión es blanco con el logo HOME VERDE en su caja (sección 7).
    Orden vertical: marcas -> camión sobre la carretera (--road-y) -> botón. */
@@ -140,8 +140,9 @@ body.is-intro {
   inset: 0;
   z-index: 10;
   overflow: hidden;   /* nada de la animación sobresale ni crea scroll horizontal */
-  /* Imagen de fondo (mismo encuadre "cover" que las líneas animadas de la sección 4) */
-  background: #01110D url("assets/intro/fondo-intro.jpg") center / cover no-repeat;
+  /* Fondo: verde profundo detrás del camión que se funde a negro en los bordes */
+  background:
+    radial-gradient(ellipse 70% 48% at 50% 56%, #0B4A24 0%, #062E16 30%, #02160A 58%, #010603 82%, #000 100%);
 
   /* Escala de referencia para ubicar el contenido: el mayor entre el alto
      de la pantalla y 2/3 del ancho (así las proporciones se mantienen en PC y celular). */
@@ -171,12 +172,13 @@ body.is-intro {
   --btn-glow: rgba(248, 250, 240, 0.28);
 }
 
-/* ---------- 4. Bienvenida: fondo animado (luces verdes y carretera) ----------
-   Sobre la imagen fija se animan, con poco costo:
-   - destellos que recorren las curvas de luz de la imagen hacia la izquierda
-     (stroke-dashoffset), como si el paisaje pasara mientras el camión avanza;
-   - la carretera: curva brillante con luces que corren hacia atrás;
-   - partículas verdes que flotan hacia la izquierda (transform/opacity). */
+/* ---------- 4. Bienvenida: fondo animado ----------
+   Sobre el degradado verde-negro:
+   - un resplandor verde detrás del camión que respira despacio,
+   - destellos tipo bokeh (círculos de luz desenfocados, verdes y dorados)
+     que flotan hacia la izquierda, como luces de la calle al pasar.
+   Las estelas de luz del camión están en su dibujo (sección 7).
+   Todo se anima con transform/opacity. */
 .intro__bg {
   position: absolute;
   inset: 0;
@@ -184,97 +186,22 @@ body.is-intro {
   pointer-events: none;
 }
 
-/* --- Líneas de luz de la imagen --- */
-.intro-flow {
+/* Resplandor que respira, centrado a la altura de la carretera */
+.intro__glow {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 50%;
+  top: var(--road-y);
+  width: 140vmax;
+  height: 70vmax;
+  margin: -35vmax 0 0 -70vmax;
+  background: radial-gradient(closest-side, rgba(46, 230, 90, 0.12), rgba(46, 230, 90, 0) 100%);
+  animation: intro-glow-breathe 5s var(--ease-sine) infinite alternate;
+  will-change: transform, opacity;
 }
 
-.intro-flow path {
-  fill: none;
-  stroke-linecap: round;
-}
-
-/* Halo suave que reaviva las curvas de la foto y respira despacio */
-.intro-flow__glow path {
-  stroke: #2EE65A;
-  stroke-width: 10;
-  stroke-opacity: 0.12;
-}
-
-.intro-flow__glow {
-  animation: intro-flow-breathe 6s var(--ease-sine) infinite alternate;
-}
-
-@keyframes intro-flow-breathe {
-  from { opacity: 0.4; }
-  to   { opacity: 1; }
-}
-
-/* Destello: trazo corto y brillante que viaja por la curva hacia la izquierda.
-   Cada uno define su duración y retraso con --dur y --delay (index.html). */
-.intro-flow__pulse {
-  stroke: #B4FFB0;
-  stroke-width: 4;
-  stroke-dasharray: 70 930;
-  animation: intro-flow-run var(--dur, 7s) linear var(--delay, 0s) infinite;
-}
-
-/* El dashoffset creciente mueve el trazo hacia el inicio de la curva (la izquierda) */
-@keyframes intro-flow-run {
-  from { stroke-dashoffset: 0; }
-  to   { stroke-dashoffset: 1000; }
-}
-
-/* --- Carretera ---
-   Franja de 240 px centrada en --road-y; el centro de su viewBox (y = 120) es el piso. */
-.intro-road {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  top: calc(var(--road-y) - 120px);
-  height: 240px;
-  overflow: visible;
-}
-
-.intro-road path {
-  fill: none;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;   /* el grosor no se deforma al estirar */
-}
-
-.intro-road__glow {
-  stroke: #2EE65A;
-  stroke-width: 14;
-  stroke-opacity: 0.18;
-}
-
-.intro-road__line {
-  stroke: #4CF06E;
-  stroke-width: 2.5;
-  stroke-opacity: 0.85;
-}
-
-/* Luces que corren por la carretera hacia atrás */
-.intro-road__dash {
-  stroke: #D8FFD2;
-  stroke-width: 3.5;
-  stroke-dasharray: 40 210;
-  animation: intro-road-run 1.6s linear infinite;
-}
-
-.intro-road__dash--2 {
-  stroke-width: 2;
-  stroke-dasharray: 12 113;
-  stroke-opacity: 0.7;
-  animation-duration: 1.1s;
-}
-
-@keyframes intro-road-run {
-  from { stroke-dashoffset: 0; }
-  to   { stroke-dashoffset: 250; }
+@keyframes intro-glow-breathe {
+  from { opacity: 0.55; transform: scale(0.94); }
+  to   { opacity: 1;    transform: scale(1.05); }
 }
 
 /* --- Destellos (partículas) ---
@@ -284,19 +211,24 @@ body.is-intro {
   inset: 0;
 }
 
+/* Bokeh: círculo de luz desenfocado (verde por defecto) */
 .intro-spark {
   position: absolute;
   width: var(--size, 4px);
   height: var(--size, 4px);
   border-radius: 50%;
-  background: #6DFF7E;
-  box-shadow: 0 0 6px 1px rgba(46, 230, 90, 0.8);
+  background: radial-gradient(circle, rgba(170, 255, 170, 0.95) 0%, rgba(46, 230, 90, 0.55) 45%, rgba(46, 230, 90, 0) 72%);
   opacity: 0;
   animation: intro-spark-drift var(--dur, 9s) linear var(--delay, 0s) infinite;
   will-change: transform, opacity;
 }
 
-/* Destello grande: cruz de luz como las estrellitas de la imagen */
+/* Bokeh dorado (como las luces cálidas de la foto de referencia) */
+.intro-spark--gold {
+  background: radial-gradient(circle, rgba(255, 236, 180, 0.95) 0%, rgba(255, 170, 40, 0.55) 45%, rgba(255, 170, 40, 0) 72%);
+}
+
+/* Destello grande: pequeña cruz de luz */
 .intro-spark--glint {
   background: #E9FFE6;
   box-shadow: 0 0 10px 3px rgba(46, 230, 90, 0.9);
@@ -406,7 +338,8 @@ body.is-intro {
    - las llantas giran en sentido horario,
    - la carrocería vibra con un rebote corto, como sobre la pista,
    - la sombra se encoge y estira un poco al ritmo del rebote,
-   - estelas de luz salen de la parte trasera hacia la izquierda. */
+   - deja estelas de luz detrás (efecto de larga exposición),
+   - su caja muestra mensajes que suben cada 2 s. */
 .truck {
   position: absolute;
   left: 0;
@@ -459,15 +392,50 @@ body.is-intro {
   animation: truck-shadow-pulse 0.5s var(--ease-sine) infinite alternate;
 }
 
-/* Estelas: trazos que salen disparados hacia atrás */
-.truck__trail {
-  stroke-dasharray: 260 740;
-  animation: truck-trail-run var(--dur, 1s) linear var(--delay, 0s) infinite;
+/* Estelas de luz: los destellos corren alejándose del camión (hacia el final de cada curva) */
+.truck__streak {
+  stroke-dasharray: 90 410;
+  animation: truck-streak-run var(--dur, 1s) linear var(--delay, 0s) infinite;
 }
 
-@keyframes truck-trail-run {
+@keyframes truck-streak-run {
   from { stroke-dashoffset: 0; }
-  to   { stroke-dashoffset: -1000; }
+  to   { stroke-dashoffset: -500; }
+}
+
+/* Las estelas continuas laten suave, como luz viva */
+.truck__lights-core {
+  animation: truck-lights-flicker 1.8s var(--ease-sine) infinite alternate;
+}
+
+@keyframes truck-lights-flicker {
+  from { opacity: 0.6; }
+  to   { opacity: 0.85; }
+}
+
+/* Mensajes de la caja: esperan abajo, el activo está al centro y el que sale se va hacia arriba */
+.truck__ad {
+  opacity: 0;
+  transform: translateY(80px);
+  transition: transform 700ms var(--ease-in-out), opacity 700ms var(--ease-in-out);
+}
+
+.truck__ad.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.truck__ad.is-leaving {
+  opacity: 0;
+  transform: translateY(-80px);
+}
+
+/* Texto de los mensajes: verde del logo, grande y en negrita (mismo alto visual que el logo) */
+.truck__ad-text {
+  fill: #143A29;
+  font: 800 44px "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 1px;
+  text-anchor: middle;
 }
 
 @keyframes truck-shadow-pulse {
@@ -5030,10 +4998,9 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
     transform: translateX(-50%) translateY(26px);
   }
 
-  .intro-flow__glow,
-  .intro-flow__pulse,
-  .intro-road__dash,
-  .truck__trail,
+  .intro__glow,
+  .truck__streak,
+  .truck__lights-core,
   .truck__wheel,
   .truck__body,
   .truck__shadow {
@@ -5042,7 +5009,9 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
 
   /* Marcas: cambian con un fundido, sin desplazarse */
   .intro-brands__logo,
-  .intro-brands__logo.is-leaving {
+  .intro-brands__logo.is-leaving,
+  .truck__ad,
+  .truck__ad.is-leaving {
     transform: none;
   }
 

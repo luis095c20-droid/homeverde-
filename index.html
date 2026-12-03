@@ -17,53 +17,16 @@
 
   <!-- =========================================================
        PANTALLA DE BIENVENIDA
-       Fondo de luces verdes (assets/intro/fondo-intro.jpg) con líneas de luz que fluyen,
-       carretera brillante, marcas de una en una, camión blanco con el logo
-       HOME VERDE avanzando y botón "Bienvenido".
+       Fondo degradado verde-negro con destellos, marcas de una en una,
+       camión blanco que avanza dejando estelas de luz, con mensajes en su caja
+       (HOME VERDE / ¿Lo quieres? / ¡Lo tienes!) y botón "Bienvenido".
        ========================================================= -->
   <section id="intro" class="intro" aria-label="Bienvenida a HOMEVERDE">
 
-    <!-- Fondo: imagen de luces verdes + capas animadas encima.
-         1) La imagen (assets/intro/fondo-intro.jpg) como fondo fijo.
-         2) Líneas de luz: copias vectoriales de las curvas de la imagen por donde
-            corren destellos hacia la izquierda: el paisaje "pasa" mientras el camión avanza.
-         3) Carretera: curva verde brillante sobre la que ruedan las llantas,
-            con luces que corren hacia atrás.
-         4) Destellos: partículas verdes que flotan hacia la izquierda (las crea app.js).
-         Las capas 1 y 2 usan la misma proporción que la imagen y "cover",
-         así las líneas animadas coinciden con las de la foto en PC y celular. -->
+    <!-- Fondo: degradado verde-negro (style.css, sección 3) con un resplandor que respira
+         y destellos tipo bokeh que pasan flotando (las partículas las crea app.js). -->
     <div class="intro__bg" aria-hidden="true">
-
-      <!-- 2) Líneas de luz sobre las curvas de la imagen (sistema 2000 x 1168) -->
-      <svg class="intro-flow" viewBox="0 0 2000 1168" preserveAspectRatio="xMidYMid slice">
-        <!-- Halo suave de cada curva -->
-        <g class="intro-flow__glow">
-          <path d="M95 415 C110 520 220 560 400 602 C600 640 800 640 1000 618 C1200 596 1450 580 1600 592 C1750 604 1900 630 2000 655"/>
-          <path d="M0 886 C400 850 800 760 1100 650 C1300 575 1500 480 1700 420 C1820 385 1900 320 2000 250"/>
-          <path d="M480 1050 C800 945 1100 868 1300 800 C1450 750 1550 700 1660 640"/>
-        </g>
-        <!-- Destellos que recorren las curvas hacia la izquierda (cada uno a su ritmo) -->
-        <g class="intro-flow__pulses">
-        <path class="intro-flow__pulse" d="M95 415 C110 520 220 560 400 602 C600 640 800 640 1000 618 C1200 596 1450 580 1600 592 C1750 604 1900 630 2000 655" pathLength="1000" style="--dur:7s;--delay:-1s"/>
-        <path class="intro-flow__pulse" d="M95 415 C110 520 220 560 400 602 C600 640 800 640 1000 618 C1200 596 1450 580 1600 592 C1750 604 1900 630 2000 655" pathLength="1000" style="--dur:7s;--delay:-4.5s"/>
-        <path class="intro-flow__pulse" d="M0 886 C400 850 800 760 1100 650 C1300 575 1500 480 1700 420 C1820 385 1900 320 2000 250" pathLength="1000" style="--dur:6s;--delay:-0s"/>
-        <path class="intro-flow__pulse" d="M0 886 C400 850 800 760 1100 650 C1300 575 1500 480 1700 420 C1820 385 1900 320 2000 250" pathLength="1000" style="--dur:6s;--delay:-3s"/>
-        <path class="intro-flow__pulse" d="M480 1050 C800 945 1100 868 1300 800 C1450 750 1550 700 1660 640" pathLength="1000" style="--dur:9s;--delay:-2s"/>
-        <path class="intro-flow__pulse" d="M620 520 C800 470 1000 465 1150 490 C1300 512 1450 420 1600 380" pathLength="1000" style="--dur:10s;--delay:-5s"/>
-        </g>
-      </svg>
-
-      <!-- 3) Carretera: su tramo central es plano y coincide con --road-y (donde ruedan las llantas).
-           Se estira a todo el ancho (preserveAspectRatio="none"); el grosor no se deforma. -->
-      <svg class="intro-road" viewBox="0 0 1000 240" preserveAspectRatio="none">
-        <path class="intro-road__glow" d="M0 200 C120 196 220 124 320 121 L680 119 C780 117 880 90 1000 30"/>
-        <path class="intro-road__line" d="M0 200 C120 196 220 124 320 121 L680 119 C780 117 880 90 1000 30"/>
-        <!-- Luces que corren por la carretera hacia atrás (simulan el avance) -->
-        <path class="intro-road__dash" d="M0 200 C120 196 220 124 320 121 L680 119 C780 117 880 90 1000 30" pathLength="1000"/>
-        <path class="intro-road__dash intro-road__dash--2" d="M0 200 C120 196 220 124 320 121 L680 119 C780 117 880 90 1000 30" pathLength="1000"/>
-      </svg>
-
-      <!-- 4) Destellos (app.js agrega aquí las partículas) -->
+      <span class="intro__glow"></span>
       <div class="intro-sparks"></div>
     </div>
 
@@ -139,19 +102,90 @@
               </g>
             </defs>
 
-            <!-- Estelas de velocidad: salen de la parte trasera y se pierden hacia la izquierda -->
+            <!-- Estelas de luz (efecto de foto de larga exposición): el camión las va dejando
+                 atrás. Salen de la parte trasera, se abren en abanico hacia la izquierda
+                 y hacia abajo, y se apagan con la distancia. Tres capas por estela:
+                 halo ancho y suave, línea continua y destellos que corren alejándose. -->
             <defs>
-              <linearGradient id="tk-trail" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="-360" y2="0">
-                <stop offset="0" stop-color="#9DFFAE" stop-opacity="0.9"/>
-                <stop offset="0.35" stop-color="#2EE65A" stop-opacity="0.55"/>
-                <stop offset="1" stop-color="#2EE65A" stop-opacity="0"/>
+              <linearGradient id="tk-lt-green" gradientUnits="userSpaceOnUse" x1="140" y1="0" x2="-900" y2="0">
+                <stop offset="0" stop-color="#E6FFD8"/>
+                <stop offset="0.25" stop-color="#5CFF6E" stop-opacity="0.85"/>
+                <stop offset="0.7" stop-color="#14B847" stop-opacity="0.35"/>
+                <stop offset="1" stop-color="#0B8F3C" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="tk-lt-gold" gradientUnits="userSpaceOnUse" x1="140" y1="0" x2="-900" y2="0">
+                <stop offset="0" stop-color="#FFF4D6"/>
+                <stop offset="0.25" stop-color="#FFC20E" stop-opacity="0.85"/>
+                <stop offset="0.7" stop-color="#E87722" stop-opacity="0.3"/>
+                <stop offset="1" stop-color="#E87722" stop-opacity="0"/>
+              </linearGradient>
+              <!-- Destellos: blancos verdosos que se apagan con la distancia -->
+              <linearGradient id="tk-lt-spark" gradientUnits="userSpaceOnUse" x1="140" y1="0" x2="-900" y2="0">
+                <stop offset="0" stop-color="#FFFFFF"/>
+                <stop offset="0.5" stop-color="#D8FFD0" stop-opacity="0.8"/>
+                <stop offset="1" stop-color="#D8FFD0" stop-opacity="0"/>
+              </linearGradient>
+              <!-- Camino delante del camión: tenue y se pierde a la derecha -->
+              <linearGradient id="tk-road-ahead" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="1150" y2="0">
+                <stop offset="0" stop-color="#5CFF6E" stop-opacity="0.6"/>
+                <stop offset="1" stop-color="#5CFF6E" stop-opacity="0"/>
               </linearGradient>
             </defs>
-            <g class="truck__trails" stroke="url(#tk-trail)" fill="none" stroke-linecap="round">
-              <path class="truck__trail" d="M38 60 C-60 62 -200 58 -360 66" stroke-width="2" pathLength="1000" style="--dur:1.1s;--delay:-0.3s"/>
-              <path class="truck__trail" d="M38 120 C-80 118 -220 124 -380 116" stroke-width="3" pathLength="1000" style="--dur:0.9s;--delay:-0.6s"/>
-              <path class="truck__trail" d="M40 176 C-60 178 -200 172 -340 182" stroke-width="2.5" pathLength="1000" style="--dur:1s;--delay:0s"/>
-              <path class="truck__trail" d="M44 236 C-40 240 -160 236 -300 244" stroke-width="2" pathLength="1000" style="--dur:1.2s;--delay:-0.9s"/>
+            <g class="truck__lights" fill="none" stroke-linecap="round">
+              <!-- Camino: línea brillante bajo las llantas (atrás) y tenue hacia adelante -->
+              <path d="M520 252 L1150 252" stroke="url(#tk-road-ahead)" stroke-width="2"/>
+              <path d="M560 252 L120 252 C-150 252 -500 256 -1000 264" stroke="url(#tk-lt-green)" stroke-width="14" opacity="0.25"/>
+              <path d="M560 252 L120 252 C-150 252 -500 256 -1000 264" stroke="url(#tk-lt-green)" stroke-width="3"/>
+              <path class="truck__streak" d="M560 252 L120 252 C-150 252 -500 256 -1000 264" stroke-width="4" pathLength="1000" style="--dur:0.9s;--delay:-0.2s"/>
+
+              <g class="truck__lights-glow" opacity="0.22">
+              <path d="M120 150 C-120 150 -420 170 -900 190" stroke="url(#tk-lt-green)" stroke-width="11.0"/>
+              <path d="M120 159 C-108 161 -398 182 -850 208" stroke="url(#tk-lt-green)" stroke-width="7.0"/>
+              <path d="M120 168 C-96 172 -376 200 -800 244" stroke="url(#tk-lt-green)" stroke-width="15.0"/>
+              <path d="M120 177 C-84 183 -354 224 -750 298" stroke="url(#tk-lt-gold)" stroke-width="9.0"/>
+              <path d="M120 186 C-72 194 -332 254 -700 370" stroke="url(#tk-lt-green)" stroke-width="13.0"/>
+              <path d="M120 195 C-60 205 -310 290 -650 460" stroke="url(#tk-lt-green)" stroke-width="6.0"/>
+              <path d="M120 204 C-48 216 -288 332 -600 568" stroke="url(#tk-lt-green)" stroke-width="10.0"/>
+              <path d="M120 213 C-36 227 -266 380 -550 694" stroke="url(#tk-lt-green)" stroke-width="16.0"/>
+              <path d="M120 222 C-24 238 -244 434 -500 838" stroke="url(#tk-lt-gold)" stroke-width="8.0"/>
+              <path d="M120 231 C-12 249 -222 494 -450 1000" stroke="url(#tk-lt-green)" stroke-width="12.0"/>
+              <path d="M120 240 C0 260 -200 560 -400 1180" stroke="url(#tk-lt-green)" stroke-width="7.0"/>
+              <path d="M120 249 C12 271 -178 632 -350 1378" stroke="url(#tk-lt-green)" stroke-width="14.0"/>
+              <path d="M120 140 C-100 138 -380 120 -620 -60" stroke="url(#tk-lt-green)" stroke-width="8.0"/>
+              <path d="M120 128 C-60 126 -300 96 -520 -140" stroke="url(#tk-lt-gold)" stroke-width="5.5"/>
+              </g>
+              <g class="truck__lights-core" opacity="0.75">
+              <path d="M120 150 C-120 150 -420 170 -900 190" stroke="url(#tk-lt-green)" stroke-width="2.2"/>
+              <path d="M120 159 C-108 161 -398 182 -850 208" stroke="url(#tk-lt-green)" stroke-width="1.4"/>
+              <path d="M120 168 C-96 172 -376 200 -800 244" stroke="url(#tk-lt-green)" stroke-width="3"/>
+              <path d="M120 177 C-84 183 -354 224 -750 298" stroke="url(#tk-lt-gold)" stroke-width="1.8"/>
+              <path d="M120 186 C-72 194 -332 254 -700 370" stroke="url(#tk-lt-green)" stroke-width="2.6"/>
+              <path d="M120 195 C-60 205 -310 290 -650 460" stroke="url(#tk-lt-green)" stroke-width="1.2"/>
+              <path d="M120 204 C-48 216 -288 332 -600 568" stroke="url(#tk-lt-green)" stroke-width="2"/>
+              <path d="M120 213 C-36 227 -266 380 -550 694" stroke="url(#tk-lt-green)" stroke-width="3.2"/>
+              <path d="M120 222 C-24 238 -244 434 -500 838" stroke="url(#tk-lt-gold)" stroke-width="1.6"/>
+              <path d="M120 231 C-12 249 -222 494 -450 1000" stroke="url(#tk-lt-green)" stroke-width="2.4"/>
+              <path d="M120 240 C0 260 -200 560 -400 1180" stroke="url(#tk-lt-green)" stroke-width="1.4"/>
+              <path d="M120 249 C12 271 -178 632 -350 1378" stroke="url(#tk-lt-green)" stroke-width="2.8"/>
+              <path d="M120 140 C-100 138 -380 120 -620 -60" stroke="url(#tk-lt-green)" stroke-width="1.6"/>
+              <path d="M120 128 C-60 126 -300 96 -520 -140" stroke="url(#tk-lt-gold)" stroke-width="1.1"/>
+              </g>
+              <g class="truck__lights-streaks" stroke="url(#tk-lt-spark)">
+              <path class="truck__streak" d="M120 150 C-120 150 -420 170 -900 190" stroke-width="3.0" pathLength="1000" style="--dur:0.80s;--delay:-0.00s"/>
+              <path class="truck__streak" d="M120 159 C-108 161 -398 182 -850 208" stroke-width="2.2" pathLength="1000" style="--dur:1.05s;--delay:-0.37s"/>
+              <path class="truck__streak" d="M120 168 C-96 172 -376 200 -800 244" stroke-width="3.8" pathLength="1000" style="--dur:1.30s;--delay:-0.74s"/>
+              <path class="truck__streak" d="M120 177 C-84 183 -354 224 -750 298" stroke-width="2.6" pathLength="1000" style="--dur:1.55s;--delay:-1.11s"/>
+              <path class="truck__streak" d="M120 186 C-72 194 -332 254 -700 370" stroke-width="3.4" pathLength="1000" style="--dur:0.80s;--delay:-0.28s"/>
+              <path class="truck__streak" d="M120 195 C-60 205 -310 290 -650 460" stroke-width="2.0" pathLength="1000" style="--dur:1.05s;--delay:-0.65s"/>
+              <path class="truck__streak" d="M120 204 C-48 216 -288 332 -600 568" stroke-width="2.8" pathLength="1000" style="--dur:1.30s;--delay:-1.02s"/>
+              <path class="truck__streak" d="M120 213 C-36 227 -266 380 -550 694" stroke-width="4.0" pathLength="1000" style="--dur:1.55s;--delay:-0.19s"/>
+              <path class="truck__streak" d="M120 222 C-24 238 -244 434 -500 838" stroke-width="2.4" pathLength="1000" style="--dur:0.80s;--delay:-0.56s"/>
+              <path class="truck__streak" d="M120 231 C-12 249 -222 494 -450 1000" stroke-width="3.2" pathLength="1000" style="--dur:1.05s;--delay:-0.93s"/>
+              <path class="truck__streak" d="M120 240 C0 260 -200 560 -400 1180" stroke-width="2.2" pathLength="1000" style="--dur:1.30s;--delay:-0.10s"/>
+              <path class="truck__streak" d="M120 249 C12 271 -178 632 -350 1378" stroke-width="3.6" pathLength="1000" style="--dur:1.55s;--delay:-0.47s"/>
+              <path class="truck__streak" d="M120 140 C-100 138 -380 120 -620 -60" stroke-width="2.4" pathLength="1000" style="--dur:1.30s;--delay:-0.40s"/>
+              <path class="truck__streak" d="M120 128 C-60 126 -300 96 -520 -140" stroke-width="1.9" pathLength="1000" style="--dur:1.50s;--delay:-0.90s"/>
+              </g>
             </g>
 
             <!-- Sombra en el piso -->
@@ -191,8 +225,21 @@
               <path d="M128 191 Q130 170 172 168 Q214 170 216 191 Z" fill="#B9B9B9"/>
               <path d="M134 191 Q137 176 172 175 Q207 176 210 191 Z" fill="#141414"/>
 
-              <!-- Logo HOME VERDE (verde original) centrado en la caja de carga -->
-              <image class="truck__logo" href="assets/homeverde-logo.png" x="76" y="75" width="273" height="50.6"/>
+              <!-- Mensajes de la caja de carga: cambian cada 2 s de abajo hacia arriba
+                   (HOME VERDE -> ¿Lo quieres? -> ¡Lo tienes! -> ...). app.js los alterna.
+                   El recorte evita que se vean fuera de la caja al subir y bajar. -->
+              <clipPath id="tk-ad-clip"><rect x="46" y="22" width="334" height="156"/></clipPath>
+              <g class="truck__ads" clip-path="url(#tk-ad-clip)">
+                <g class="truck__ad is-active">
+                  <image href="assets/homeverde-logo.png" x="76" y="75" width="273" height="50.6"/>
+                </g>
+                <g class="truck__ad">
+                  <text class="truck__ad-text" x="212.5" y="116">¿Lo quieres?</text>
+                </g>
+                <g class="truck__ad">
+                  <text class="truck__ad-text" x="212.5" y="116">¡Lo tienes!</text>
+                </g>
+              </g>
 
               <!-- Cabina -->
               <path d="M388 80 H466 Q484 80 490 96 L501 132 Q505 146 505 160 V198 H388 Z" fill="url(#tk-cab)" stroke="#BDBDBD" stroke-width="1.5"/>

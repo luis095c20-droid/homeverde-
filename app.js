@@ -1,8 +1,8 @@
 /* =============================================================
    HOMEVERDE — Comportamiento
    1. Referencias y preferencias
-   2. Marcas de la bienvenida (de una en una, bucle infinito)
-   3. Pausa del paso de marcas al salir de la bienvenida
+   2. Marcas y mensajes del camión (de uno en uno, bucle infinito)
+   3. Pausa de los carruseles al salir de la bienvenida
    4. Botón "Bienvenido": salida de la bienvenida y entrada al panel
    5. Panel superior: texto animado "HOME VERDE - BOLIVIA"
    6. Panel superior: paridad táctil y botones solo visuales
@@ -39,74 +39,75 @@
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name);
 
 
-  /* ---------- 1.1 Destellos del fondo de la bienvenida ----------
-     Crea partículas verdes que flotan hacia la izquierda (como el polvo de luz
-     de la imagen de fondo). Cada una recibe posición, tamaño, velocidad y retraso
-     al azar; el movimiento lo hace CSS (style.css, sección 4).
-     Con movimiento reducido no se crean. */
+  /* ---------- 1.1 Destellos (bokeh) del fondo de la bienvenida ----------
+     Crea círculos de luz desenfocados, verdes y algunos dorados, que flotan hacia
+     la izquierda, sobre todo en la mitad baja (alrededor del camino).
+     Cada uno recibe posición, tamaño, velocidad y retraso al azar;
+     el movimiento lo hace CSS (style.css, sección 4). Con movimiento reducido no se crean. */
   const sparks = intro.querySelector(".intro-sparks");
   if (sparks && !reduceMotion) {
-    const SPARK_COUNT = window.matchMedia("(max-width: 768px)").matches ? 22 : 40;
+    const SPARK_COUNT = window.matchMedia("(max-width: 768px)").matches ? 24 : 42;
     const rand = (min, max) => min + Math.random() * (max - min);
     for (let i = 0; i < SPARK_COUNT; i++) {
       const spark = document.createElement("span");
-      const glint = i % 9 === 0;                   // una de cada nueve es una estrellita con cruz de luz
-      spark.className = glint ? "intro-spark intro-spark--glint" : "intro-spark";
-      const dur = rand(7, 15);
+      const glint = i % 11 === 0;   // pocas estrellitas con cruz de luz
+      const gold = i % 4 === 1;     // una de cada cuatro es dorada
+      spark.className = "intro-spark" + (glint ? " intro-spark--glint" : "") + (gold ? " intro-spark--gold" : "");
+      const dur = rand(6, 14);
       spark.style.cssText = [
-        `left:${rand(5, 105).toFixed(1)}%`,
-        `top:${rand(30, 92).toFixed(1)}%`,
-        `--size:${(glint ? rand(3, 4.5) : rand(1.5, 4)).toFixed(1)}px`,
+        `left:${rand(0, 105).toFixed(1)}%`,
+        `top:${rand(40, 98).toFixed(1)}%`,
+        `--size:${(glint ? rand(4, 6) : rand(4, 16)).toFixed(1)}px`,
         `--dur:${dur.toFixed(1)}s`,
         `--delay:${(-rand(0, dur)).toFixed(1)}s`,
-        `--dx:${(-rand(18, 45)).toFixed(1)}vw`,
-        `--dy:${rand(-8, 3).toFixed(1)}vh`,
-        `--alpha:${rand(0.45, 1).toFixed(2)}`,
+        `--dx:${(-rand(25, 60)).toFixed(1)}vw`,
+        `--dy:${rand(-3, 3).toFixed(1)}vh`,
+        `--alpha:${rand(0.35, 0.9).toFixed(2)}`,
       ].join(";");
       sparks.appendChild(spark);
     }
   }
 
 
-  /* ---------- 2. Marcas de la bienvenida: de una en una ----------
-     Cada BRAND_STEP ms la marca visible sale por la izquierda (.is-leaving)
-     y la siguiente entra desde la derecha hasta el centro (.is-active).
-     Al llegar a la última vuelve a la primera (bucle infinito).
-     Las transiciones están en style.css, sección 6. */
-  const BRAND_STEP = 2200;
-  const brandLogos = Array.from(intro.querySelectorAll(".intro-brands__logo"));
-  let brandIndex = 0;
-  let brandTimer = null;
-
-  const showBrand = (next) => {
-    const current = brandLogos[brandIndex];
-    const incoming = brandLogos[next];
-
-    current.classList.remove("is-active");
-    current.classList.add("is-leaving");
-
-    // La que sale vuelve a esperar a la derecha (sin animación) cuando termina de irse.
-    setTimeout(() => {
-      current.style.transition = "none";
-      current.classList.remove("is-leaving");
-      current.offsetWidth; // aplica la posición de espera antes de reactivar la transición
-      current.style.transition = "";
-    }, 950);
-
-    incoming.classList.add("is-active");
-    brandIndex = next;
+  /* ---------- 1.2 Carrusel con clases (marcas y mensajes del camión) ----------
+     Muestra un elemento a la vez y lo cambia cada "step" ms:
+     el actual recibe .is-leaving (sale), el siguiente .is-active (entra).
+     Cuando el que salió termina, vuelve a su posición de espera sin animación.
+     Devuelve el id del intervalo para poder detenerlo. */
+  const startCycler = (items, step, leaveMs) => {
+    if (!items.length) return null;
+    let index = 0;
+    items[0].classList.add("is-active");
+    return setInterval(() => {
+      const current = items[index];
+      index = (index + 1) % items.length;
+      current.classList.remove("is-active");
+      current.classList.add("is-leaving");
+      setTimeout(() => {
+        current.style.transition = "none";
+        current.classList.remove("is-leaving");
+        current.getBoundingClientRect(); // aplica la posición de espera antes de reactivar la transición
+        current.style.transition = "";
+      }, leaveMs);
+      items[index].classList.add("is-active");
+    }, step);
   };
 
-  if (brandLogos.length) {
-    brandLogos[0].classList.add("is-active");
-    brandTimer = setInterval(() => showBrand((brandIndex + 1) % brandLogos.length), BRAND_STEP);
-  }
+
+  /* ---------- 2. Marcas (arriba) y mensajes de la caja del camión ----------
+     - Marcas: cada 2,2 s entra una desde la derecha y la anterior sale por la izquierda.
+     - Caja del camión: cada 2 s el mensaje sube y entra el siguiente desde abajo
+       (HOME VERDE -> ¿Lo quieres? -> ¡Lo tienes! -> ...).
+     Las transiciones están en style.css (secciones 6 y 7). */
+  const brandTimer = startCycler(Array.from(intro.querySelectorAll(".intro-brands__logo")), 2200, 950);
+  const adTimer = startCycler(Array.from(intro.querySelectorAll(".truck__ad")), 2000, 750);
 
 
-  /* ---------- 3. Pausa del paso de marcas ----------
-     El camión y el fondo se animan solo con CSS; aquí únicamente se detiene
-     el intervalo de las marcas cuando se sale de la bienvenida. */
-  const stopCycle = () => clearInterval(brandTimer);
+  /* ---------- 3. Pausa de los carruseles al salir de la bienvenida ---------- */
+  const stopCycle = () => {
+    clearInterval(brandTimer);
+    clearInterval(adTimer);
+  };
 
 
   /* ---------- 4. Botón "Bienvenido": salida de la bienvenida ----------
