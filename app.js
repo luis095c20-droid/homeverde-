@@ -26,7 +26,7 @@
   const home = document.getElementById("home");
   const header = home.querySelector(".hv-header");
 
-  // Si el usuario pide menos movimiento, no titilan las estrellas ni sale animado el camión.
+  // Si el usuario pide menos movimiento, el camión no sale animado.
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Convierte un tiempo CSS ("3s" o "800ms") a milisegundos.
@@ -35,65 +35,8 @@
     return v.endsWith("ms") ? parseFloat(v) : parseFloat(v) * 1000;
   };
 
-  // Lee una variable CSS definida en :root (style.css, sección 1).
-  const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name);
 
-
-  /* ---------- 1.1 Estrellas que titilan y estrella fugaz ----------
-     Crea estrellas en posiciones al azar; cada una brilla, se apaga y flota despacio
-     a su ritmo (duración, retraso y desplazamiento al azar). Algunas, más grandes,
-     llevan cruz de luz. Cada 3,5 a 7 s cruza una estrella fugaz.
-     No se pone ninguna sobre la franja de las marcas, para que estas se lean bien.
-     El parpadeo lo hace CSS (style.css, sección 4). Con movimiento reducido no se crean. */
-  const stars = intro.querySelector(".intro-stars");
-  const brandsBox = intro.querySelector(".intro-brands");
-  if (stars && !reduceMotion) {
-    const STAR_COUNT = window.matchMedia("(max-width: 768px)").matches ? 45 : 85;
-    const rand = (min, max) => min + Math.random() * (max - min);
-    // Franja de las marcas en % del alto de la bienvenida (con un margen alrededor)
-    const introRect = intro.getBoundingClientRect();
-    const b = brandsBox ? brandsBox.getBoundingClientRect() : null;
-    const bandTop = b ? ((b.top - introRect.top - b.height) / introRect.height) * 100 : -1;
-    const bandBottom = b ? ((b.bottom - introRect.top + b.height) / introRect.height) * 100 : -1;
-    for (let i = 0; i < STAR_COUNT; i++) {
-      let top = rand(1, 99);
-      while (top > bandTop && top < bandBottom) top = rand(1, 99);
-      const flare = i % 6 === 0;
-      const star = document.createElement("span");
-      star.className = "intro-star" + (flare ? " intro-star--flare" : "");
-      star.style.cssText = [
-        `left:${rand(1, 99).toFixed(1)}%`,
-        `top:${top.toFixed(1)}%`,
-        `--size:${(flare ? rand(2.8, 4) : rand(1.4, 2.8)).toFixed(1)}px`,
-        `--dur:${rand(2, 4.5).toFixed(1)}s`,
-        `--delay:${(-rand(0, 5)).toFixed(1)}s`,
-        `--peak:${rand(0.8, 1).toFixed(2)}`,
-        `--float:${rand(6, 12).toFixed(1)}s`,
-        `--fx:${rand(-14, 14).toFixed(1)}px`,
-        `--fy:${rand(-10, 10).toFixed(1)}px`,
-      ].join(";");
-      stars.appendChild(star);
-    }
-  }
-
-  // Estrella fugaz: aparece en la mitad de arriba o en la franja de abajo (lejos de las marcas)
-  const meteor = intro.querySelector(".intro-meteor");
-  let meteorTimer = null;
-  if (meteor && !reduceMotion) {
-    const launchMeteor = () => {
-      const r = (min, max) => min + Math.random() * (max - min);
-      meteor.classList.remove("is-flying");
-      meteor.style.left = `${r(35, 95).toFixed(1)}%`;
-      meteor.style.top = `${(Math.random() < 0.6 ? r(3, 14) : r(76, 90)).toFixed(1)}%`;
-      meteor.getBoundingClientRect(); // reinicia la animación
-      meteor.classList.add("is-flying");
-      meteorTimer = setTimeout(launchMeteor, r(3500, 7000));
-    };
-    meteorTimer = setTimeout(launchMeteor, 1500);
-  }
-
-
-  /* ---------- 1.2 Carrusel con clases (marcas y mensajes del camión) ----------
+  /* ---------- 1.1 Carrusel con clases (marcas y mensajes del camión) ----------
      Muestra un elemento a la vez y lo cambia cada "step" ms:
      el actual recibe .is-leaving (sale), el siguiente .is-active (entra).
      Cuando el que salió termina, vuelve a su posición de espera sin animación.
@@ -131,7 +74,6 @@
   const stopCycle = () => {
     clearInterval(brandTimer);
     clearInterval(adTimer);
-    clearTimeout(meteorTimer);
   };
 
 
