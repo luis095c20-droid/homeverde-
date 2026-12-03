@@ -39,6 +39,35 @@
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name);
 
 
+  /* ---------- 1.1 Destellos del fondo de la bienvenida ----------
+     Crea partículas verdes que flotan hacia la izquierda (como el polvo de luz
+     de la imagen de fondo). Cada una recibe posición, tamaño, velocidad y retraso
+     al azar; el movimiento lo hace CSS (style.css, sección 4).
+     Con movimiento reducido no se crean. */
+  const sparks = intro.querySelector(".intro-sparks");
+  if (sparks && !reduceMotion) {
+    const SPARK_COUNT = window.matchMedia("(max-width: 768px)").matches ? 22 : 40;
+    const rand = (min, max) => min + Math.random() * (max - min);
+    for (let i = 0; i < SPARK_COUNT; i++) {
+      const spark = document.createElement("span");
+      const glint = i % 9 === 0;                   // una de cada nueve es una estrellita con cruz de luz
+      spark.className = glint ? "intro-spark intro-spark--glint" : "intro-spark";
+      const dur = rand(7, 15);
+      spark.style.cssText = [
+        `left:${rand(5, 105).toFixed(1)}%`,
+        `top:${rand(30, 92).toFixed(1)}%`,
+        `--size:${(glint ? rand(3, 4.5) : rand(1.5, 4)).toFixed(1)}px`,
+        `--dur:${dur.toFixed(1)}s`,
+        `--delay:${(-rand(0, dur)).toFixed(1)}s`,
+        `--dx:${(-rand(18, 45)).toFixed(1)}vw`,
+        `--dy:${rand(-8, 3).toFixed(1)}vh`,
+        `--alpha:${rand(0.45, 1).toFixed(2)}`,
+      ].join(";");
+      sparks.appendChild(spark);
+    }
+  }
+
+
   /* ---------- 2. Marcas de la bienvenida: de una en una ----------
      Cada BRAND_STEP ms la marca visible sale por la izquierda (.is-leaving)
      y la siguiente entra desde la derecha hasta el centro (.is-active).
