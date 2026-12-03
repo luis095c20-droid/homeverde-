@@ -1,8 +1,8 @@
 /* =============================================================
    HOMEVERDE — Comportamiento
    1. Referencias y preferencias
-   2. Marcas de la bienvenida (de una en una, bucle infinito)
-   3. Pausa del paso de marcas al salir de la bienvenida
+   2. Marcas y mensajes del camión (de uno en uno, bucle infinito)
+   3. Pausa de los carruseles al salir de la bienvenida
    4. Botón "Bienvenido": salida de la bienvenida y entrada al panel
    5. Panel superior: texto animado "HOME VERDE - BOLIVIA"
    6. Panel superior: paridad táctil y botones solo visuales
@@ -26,7 +26,7 @@
   const home = document.getElementById("home");
   const header = home.querySelector(".hv-header");
 
-  // Si el usuario pide menos movimiento, no hay alternancia de color ni salida animada del camión.
+  // Si el usuario pide menos movimiento, no titilan las estrellas ni sale animado el camión.
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Convierte un tiempo CSS ("3s" o "800ms") a milisegundos.
@@ -39,45 +39,100 @@
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name);
 
 
-  /* ---------- 2. Marcas de la bienvenida: de una en una ----------
-     Cada BRAND_STEP ms la marca visible sale por la izquierda (.is-leaving)
-     y la siguiente entra desde la derecha hasta el centro (.is-active).
-     Al llegar a la última vuelve a la primera (bucle infinito).
-     Las transiciones están en style.css, sección 6. */
-  const BRAND_STEP = 2200;
-  const brandLogos = Array.from(intro.querySelectorAll(".intro-brands__logo"));
-  let brandIndex = 0;
-  let brandTimer = null;
+  /* ---------- 1.1 Estrellas que titilan y estrella fugaz ----------
+     Crea estrellas en posiciones al azar; cada una brilla, se apaga y flota despacio
+     a su ritmo (duración, retraso y desplazamiento al azar). Algunas, más grandes,
+     llevan cruz de luz. Cada 3,5 a 7 s cruza una estrella fugaz.
+     No se pone ninguna sobre la franja de las marcas, para que estas se lean bien.
+     El parpadeo lo hace CSS (style.css, sección 4). Con movimiento reducido no se crean. */
+  const stars = intro.querySelector(".intro-stars");
+  const brandsBox = intro.querySelector(".intro-brands");
+  if (stars && !reduceMotion) {
+    const STAR_COUNT = window.matchMedia("(max-width: 768px)").matches ? 45 : 85;
+    const rand = (min, max) => min + Math.random() * (max - min);
+    // Franja de las marcas en % del alto de la bienvenida (con un margen alrededor)
+    const introRect = intro.getBoundingClientRect();
+    const b = brandsBox ? brandsBox.getBoundingClientRect() : null;
+    const bandTop = b ? ((b.top - introRect.top - b.height) / introRect.height) * 100 : -1;
+    const bandBottom = b ? ((b.bottom - introRect.top + b.height) / introRect.height) * 100 : -1;
+    for (let i = 0; i < STAR_COUNT; i++) {
+      let top = rand(1, 99);
+      while (top > bandTop && top < bandBottom) top = rand(1, 99);
+      const flare = i % 6 === 0;
+      const star = document.createElement("span");
+      star.className = "intro-star" + (flare ? " intro-star--flare" : "");
+      star.style.cssText = [
+        `left:${rand(1, 99).toFixed(1)}%`,
+        `top:${top.toFixed(1)}%`,
+        `--size:${(flare ? rand(2.8, 4) : rand(1.4, 2.8)).toFixed(1)}px`,
+        `--dur:${rand(2, 4.5).toFixed(1)}s`,
+        `--delay:${(-rand(0, 5)).toFixed(1)}s`,
+        `--peak:${rand(0.8, 1).toFixed(2)}`,
+        `--float:${rand(6, 12).toFixed(1)}s`,
+        `--fx:${rand(-14, 14).toFixed(1)}px`,
+        `--fy:${rand(-10, 10).toFixed(1)}px`,
+      ].join(";");
+      stars.appendChild(star);
+    }
+  }
 
-  const showBrand = (next) => {
-    const current = brandLogos[brandIndex];
-    const incoming = brandLogos[next];
-
-    current.classList.remove("is-active");
-    current.classList.add("is-leaving");
-
-    // La que sale vuelve a esperar a la derecha (sin animación) cuando termina de irse.
-    setTimeout(() => {
-      current.style.transition = "none";
-      current.classList.remove("is-leaving");
-      current.offsetWidth; // aplica la posición de espera antes de reactivar la transición
-      current.style.transition = "";
-    }, 950);
-
-    incoming.classList.add("is-active");
-    brandIndex = next;
-  };
-
-  if (brandLogos.length) {
-    brandLogos[0].classList.add("is-active");
-    brandTimer = setInterval(() => showBrand((brandIndex + 1) % brandLogos.length), BRAND_STEP);
+  // Estrella fugaz: aparece en la mitad de arriba o en la franja de abajo (lejos de las marcas)
+  const meteor = intro.querySelector(".intro-meteor");
+  let meteorTimer = null;
+  if (meteor && !reduceMotion) {
+    const launchMeteor = () => {
+      const r = (min, max) => min + Math.random() * (max - min);
+      meteor.classList.remove("is-flying");
+      meteor.style.left = `${r(35, 95).toFixed(1)}%`;
+      meteor.style.top = `${(Math.random() < 0.6 ? r(3, 14) : r(76, 90)).toFixed(1)}%`;
+      meteor.getBoundingClientRect(); // reinicia la animación
+      meteor.classList.add("is-flying");
+      meteorTimer = setTimeout(launchMeteor, r(3500, 7000));
+    };
+    meteorTimer = setTimeout(launchMeteor, 1500);
   }
 
 
-  /* ---------- 3. Pausa del paso de marcas ----------
-     El camión y el fondo se animan solo con CSS; aquí únicamente se detiene
-     el intervalo de las marcas cuando se sale de la bienvenida. */
-  const stopCycle = () => clearInterval(brandTimer);
+  /* ---------- 1.2 Carrusel con clases (marcas y mensajes del camión) ----------
+     Muestra un elemento a la vez y lo cambia cada "step" ms:
+     el actual recibe .is-leaving (sale), el siguiente .is-active (entra).
+     Cuando el que salió termina, vuelve a su posición de espera sin animación.
+     Devuelve el id del intervalo para poder detenerlo. */
+  const startCycler = (items, step, leaveMs) => {
+    if (!items.length) return null;
+    let index = 0;
+    items[0].classList.add("is-active");
+    return setInterval(() => {
+      const current = items[index];
+      index = (index + 1) % items.length;
+      current.classList.remove("is-active");
+      current.classList.add("is-leaving");
+      setTimeout(() => {
+        current.style.transition = "none";
+        current.classList.remove("is-leaving");
+        current.getBoundingClientRect(); // aplica la posición de espera antes de reactivar la transición
+        current.style.transition = "";
+      }, leaveMs);
+      items[index].classList.add("is-active");
+    }, step);
+  };
+
+
+  /* ---------- 2. Marcas (arriba) y mensajes de la caja del camión ----------
+     - Marcas: cada 2,2 s entra una desde la derecha y la anterior sale por la izquierda.
+     - Caja del camión: cada 2 s el mensaje sube y entra el siguiente desde abajo
+       (HOME VERDE -> ¿Lo quieres? -> ¡Lo tienes! -> ...).
+     Las transiciones están en style.css (secciones 6 y 7). */
+  const brandTimer = startCycler(Array.from(intro.querySelectorAll(".intro-brands__logo")), 2200, 950);
+  const adTimer = startCycler(Array.from(intro.querySelectorAll(".truck__ad")), 2000, 750);
+
+
+  /* ---------- 3. Pausa de los carruseles al salir de la bienvenida ---------- */
+  const stopCycle = () => {
+    clearInterval(brandTimer);
+    clearInterval(adTimer);
+    clearTimeout(meteorTimer);
+  };
 
 
   /* ---------- 4. Botón "Bienvenido": salida de la bienvenida ----------
