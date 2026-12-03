@@ -155,9 +155,10 @@ body.is-intro {
 
   /* Carretera: altura donde se apoyan las llantas (un poco debajo del centro).
      En pantallas muy bajas se limita para que el botón siga cabiendo debajo. */
-  --road-y: min(calc(50% + 0.08 * var(--bg-h)), calc(100% - 90px));
-  /* Marcas: encima del camión, con un espacio proporcional a la pantalla */
-  --brands-y: calc(var(--road-y) - var(--truck-h) - clamp(36px, 8vh, 90px) - var(--brand-h) / 2);
+  --road-y: min(calc(50% + 0.1 * var(--bg-h)), calc(100% - 90px));
+  /* Marcas: en la parte superior, separadas del camión con un espacio amplio
+     proporcional al alto de la pantalla (no quedan pegadas al techo de la caja) */
+  --brands-y: calc(var(--road-y) - var(--truck-h) - clamp(64px, 16vh, 170px) - var(--brand-h) / 2);
 
   /* Color fijo de las marcas: verde oscuro de la marca */
   --logo-color: var(--hv-primary-dark);
