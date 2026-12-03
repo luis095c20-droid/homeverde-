@@ -2,7 +2,7 @@
    HOMEVERDE — Comportamiento
    1. Referencias y preferencias
    2. Marcas de la bienvenida (de una en una, bucle infinito)
-   3. Alternancia de color del camión (cada 3 s)
+   3. Pausa del paso de marcas al salir de la bienvenida
    4. Botón "Bienvenido": salida de la bienvenida y entrada al panel
    5. Panel superior: texto animado "HOME VERDE - BOLIVIA"
    6. Panel superior: paridad táctil y botones solo visuales
@@ -74,39 +74,14 @@
   }
 
 
-  /* ---------- 3. Alternancia de color: solo el camión ----------
-     Cada 3 s el camión pasa de "green" a "light" y viceversa.
-     El fondo (assets/intro/fondo.jpg) y el logo (crema) NO cambian.
-     El cambio visual lo hace CSS con transiciones; aquí solo se cambia data-phase.
-     Los tiempos salen de las variables CSS --intro-hold y --intro-transition. */
-  const hold = toMs(cssVar("--intro-hold"));
-  const transition = toMs(cssVar("--intro-transition"));
-
-  let cycleTimer = null;
-
-  const setPhase = (phase) => {
-    intro.dataset.phase = phase;
-  };
-
-  // Cada color dura hold + transition (3 s en total).
-  const scheduleNext = () => {
-    cycleTimer = setTimeout(() => {
-      setPhase(intro.dataset.phase === "green" ? "light" : "green");
-      scheduleNext();
-    }, hold + transition);
-  };
-
-  // Detiene la alternancia del camión y el paso de marcas (al salir de la bienvenida).
-  const stopCycle = () => {
-    clearTimeout(cycleTimer);
-    clearInterval(brandTimer);
-  };
-
-  if (!reduceMotion) scheduleNext();
+  /* ---------- 3. Pausa del paso de marcas ----------
+     El camión y el fondo se animan solo con CSS; aquí únicamente se detiene
+     el intervalo de las marcas cuando se sale de la bienvenida. */
+  const stopCycle = () => clearInterval(brandTimer);
 
 
   /* ---------- 4. Botón "Bienvenido": salida de la bienvenida ----------
-     1) Detiene la alternancia de color.
+     1) Detiene el paso de marcas.
      2) Añade .is-leaving: el camión arranca, logo y botón se desvanecen y la intro se funde.
      3) Muestra la vista principal con el panel superior (Fase 2) y,
         al terminar, retira la bienvenida del documento. */
