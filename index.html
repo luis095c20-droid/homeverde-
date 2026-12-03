@@ -615,12 +615,20 @@
            ===================================================== -->
       <section id="marcas" class="marcas-sec" aria-labelledby="marcas-sec-title">
         <div class="marcas-sec__inner">
-          <!-- Título centrado: primera parte en negrita, resto regular (igual que el Diseño B) -->
-          <h2 id="marcas-sec-title" class="marcas-sec__title">
-            <strong>Conoce las marcas</strong> con las que trabajamos
-          </h2>
+          <!-- Encabezado: título centrado (negrita + regular, igual que el Diseño B)
+               y a su lado el mismo botón cupón "Ver más". El botón aún no navega:
+               a futuro abrirá la vista con todas las marcas (data-action="ver-marcas"). -->
+          <header class="marcas-sec__header">
+            <h2 id="marcas-sec-title" class="marcas-sec__title">
+              <strong>Conoce las marcas</strong> con las que trabajamos
+            </h2>
+            <button class="marcas-sec__coupon" type="button" data-action="ver-marcas"
+                    aria-label="Ver más: todas las marcas">
+              <span class="marcas-sec__coupon-body">Ver más</span>
+            </button>
+          </header>
 
-          <!-- Cuadrícula: 4 por fila en PC y 2 por fila en celular (se llena desde app.js) -->
+          <!-- Cuadrícula: 8 marcas, 4 por fila en PC y 2 por fila en celular (se llena desde app.js) -->
           <ul class="marcas-sec__grid" role="list"></ul>
         </div>
       </section>

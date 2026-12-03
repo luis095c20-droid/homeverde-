@@ -2548,9 +2548,11 @@ body.is-intro {
 
 /* Botón cupón: el botón exterior lleva la sombra (drop-shadow respeta las muescas)
    y el cuerpo interior lleva el color amarillo y la silueta de ticket.
-   El Diseño C (.cat-tpl-c__coupon) usa exactamente el mismo botón. */
+   El Diseño C (.cat-tpl-c__coupon) y Conoce las marcas (.marcas-sec__coupon)
+   usan exactamente el mismo botón. */
 .cat-tpl-b__coupon,
-.cat-tpl-c__coupon {
+.cat-tpl-c__coupon,
+.marcas-sec__coupon {
   flex: none;
   padding: 0;
   border: 0;
@@ -2564,7 +2566,8 @@ body.is-intro {
 
 /* Silueta de cupón: dos muescas semicirculares a los costados (máscara CSS) */
 .cat-tpl-b__coupon-body,
-.cat-tpl-c__coupon-body {
+.cat-tpl-c__coupon-body,
+.marcas-sec__coupon-body {
   --notch: 9px;
   position: relative;
   display: block;
@@ -2585,7 +2588,8 @@ body.is-intro {
 
 /* Borde interior punteado del ticket (sin tocar las muescas) */
 .cat-tpl-b__coupon-body::before,
-.cat-tpl-c__coupon-body::before {
+.cat-tpl-c__coupon-body::before,
+.marcas-sec__coupon-body::before {
   content: "";
   position: absolute;
   inset: 4px 15px;
@@ -2855,7 +2859,8 @@ body.is-intro {
 /* --- Hover (solo con mouse) y su equivalente al tocar en celular (.is-touched) --- */
 @media (hover: hover) and (pointer: fine) {
   .cat-tpl-b__coupon:hover,
-  .cat-tpl-c__coupon:hover {
+  .cat-tpl-c__coupon:hover,
+  .marcas-sec__coupon:hover {
     transform: translateY(-2px) scale(1.03);
     filter: drop-shadow(0 8px 16px rgba(232, 160, 14, 0.5)) brightness(1.05);
   }
@@ -2884,7 +2889,8 @@ body.is-intro {
 }
 
 .cat-tpl-b__coupon.is-touched,
-.cat-tpl-c__coupon.is-touched {
+.cat-tpl-c__coupon.is-touched,
+.marcas-sec__coupon.is-touched {
   transform: scale(1.03);
   filter: drop-shadow(0 8px 16px rgba(232, 160, 14, 0.5)) brightness(1.05);
 }
@@ -2900,6 +2906,7 @@ body.is-intro {
 /* Foco con teclado */
 .cat-tpl-b__coupon:focus-visible,
 .cat-tpl-c__coupon:focus-visible,
+.marcas-sec__coupon:focus-visible,
 .cat-tpl-b__banner:focus-visible {
   outline: 3px solid var(--hv-cta-lime);
   outline-offset: 4px;
@@ -2943,6 +2950,16 @@ body.is-intro {
   margin: 0 auto;
 }
 
+/* Encabezado: título + botón cupón "Ver más" en una fila centrada (como .cat-tpl-b__header);
+   en pantallas angostas el botón baja debajo del título */
+.marcas-sec__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 22px;
+}
+
 /* Título: misma tipografía que el encabezado del Diseño B (negrita + regular) */
 .marcas-sec__title {
   margin: 0;
@@ -2978,68 +2995,82 @@ body.is-intro {
   );
 }
 
-/* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/horrible-rabbit-39 */
-/* MIT License, Copyright (c) adamgiebl (Adam Giebl) */
-/* Tarjeta-botón acolchada (antes .card). Las sombras interiores dan el relieve
-   y las exteriores en capas la hacen flotar. Las medidas de las sombras y del
-   redondeo son variables para poder reducirlas en celular sin perder el acabado. */
+/* From Uiverse.io by chase2k25 - https://uiverse.io/chase2k25/wise-moose-23 */
+/* MIT License, Copyright (c) chase2k25 (chandu.exe) */
+/* Tarjeta-botón blanca y cuadrada (antes .card-container). Las sombras exteriores
+   la despegan del fondo, las interiores le dan un borde en relieve y ::before
+   pasa un brillo diagonal en bucle. El redondeo es variable para reducirlo en celular. */
 .marca-card {
-  --marca-radius: 43px;
-  --marca-in-1: -20px;                 /* sombras interiores (de la más corta a la más larga) */
-  --marca-in-2: -31px;
-  --marca-in-3: -67px;
-  --marca-lift: 0px;                   /* elevación: cambia en hover y al presionar */
-  --marca-out: 1;                      /* intensidad de las sombras exteriores */
+  --marca-radius: 30px;
+  position: relative;                  /* referencia del brillo (::before) */
   display: flex;                       /* logo centrado horizontal y verticalmente */
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 190 / 254;             /* proporción original de la tarjeta */
+  aspect-ratio: 1 / 1;                 /* cuadrada, como la original (200 × 200) */
   padding: 0;
   border: 0;
   border-radius: var(--marca-radius);
-  background: rgb(223, 225, 235);
+  /* Blanco: los logos nuevos son PNG negros y se leen mejor sobre fondo claro */
+  background: linear-gradient(135deg, #FFFFFF, #F1F1F1);
   cursor: pointer;
-  transform: translateY(var(--marca-lift));
   box-shadow:
-    rgba(0, 0, 0, 0.17) 0px var(--marca-in-1) 25px 0px inset,
-    rgba(0, 0, 0, 0.15) 0px var(--marca-in-2) 30px 0px inset,
-    rgba(0, 0, 0, 0.1) 0px var(--marca-in-3) 40px 0px inset,
-    rgba(0, 0, 0, calc(0.06 * var(--marca-out))) 0px 2px 1px,
-    rgba(0, 0, 0, calc(0.09 * var(--marca-out))) 0px 4px 2px,
-    rgba(0, 0, 0, calc(0.09 * var(--marca-out))) 0px 8px 4px,
-    rgba(0, 0, 0, calc(0.09 * var(--marca-out))) 0px 16px 8px,
-    rgba(0, 0, 0, calc(0.09 * var(--marca-out))) 0px 32px 16px;
+    6px 6px 12px rgba(0, 0, 0, 0.3),
+    -6px -6px 12px rgba(255, 255, 255, 0.3),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.4),
+    inset -2px -2px 4px rgba(0, 0, 0, 0.5);
   transition:
-    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
-    box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1);
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Logo PNG centrado; una sombra mínima da contorno a los logos blancos (Master-G) */
+/* Brillo diagonal que va y vuelve cada 2 s sobre la tarjeta */
+.marca-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    45deg,
+    transparent,
+    rgba(255, 255, 255, 0.7),
+    transparent
+  );
+  background-size: 200% 200%;
+  animation: marca-card-shine 2s infinite ease-in-out;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+@keyframes marca-card-shine {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Logo PNG negro centrado, por encima del brillo para que se vea nítido.
+   Los PNG están recortados al borde del logo, así que el tope de ancho manda
+   en los logos alargados (Sony, Samsung) y el de alto en los compactos (JBL). */
 .marca-card__logo {
+  position: relative;
+  z-index: 1;
   display: block;
-  max-width: 72%;
-  max-height: 55%;
+  max-width: 68%;
+  max-height: 38%;
   object-fit: contain;
-  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.18));
   pointer-events: none;
   user-select: none;
 }
 
-/* Elevación suave al pasar el mouse (solo en equipos con cursor) */
-@media (hover: hover) and (pointer: fine) {
-  .marca-card:hover {
-    --marca-lift: -6px;
-    --marca-out: 1.25;
-  }
-}
-
-/* Sensación de presión al hacer clic o tocar: baja y las sombras exteriores se acortan */
+/* Al presionar, la tarjeta se hunde un poco */
 .marca-card:active {
-  --marca-lift: 2px;
-  --marca-out: 0.45;
-  transition-duration: 90ms;
+  transform: scale(0.97);
 }
 
 .marca-card:focus-visible {
@@ -4625,14 +4656,16 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
   }
 
   .cat-tpl-b__coupon-body,
-  .cat-tpl-c__coupon-body {
+  .cat-tpl-c__coupon-body,
+  .marcas-sec__coupon-body {
     --notch: 7px;
     padding: 9px 30px;
     font-size: 14px;
   }
 
   .cat-tpl-b__coupon-body::before,
-  .cat-tpl-c__coupon-body::before {
+  .cat-tpl-c__coupon-body::before,
+  .marcas-sec__coupon-body::before {
     inset: 3px 12px;
   }
 
@@ -4697,15 +4730,12 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
   }
 
   .marca-card {
-    --marca-radius: 40px;
-    --marca-in-1: -18px;
-    --marca-in-2: -28px;
-    --marca-in-3: -60px;
+    --marca-radius: 26px;
   }
 }
 
-/* Marcas · celular (≤ 640 px): 2 por fila; redondeo y sombras interiores
-   reducidos en proporción para que la tarjeta chica conserve el acolchado */
+/* Marcas · celular (≤ 640 px): 2 por fila; redondeo reducido en proporción
+   para que la tarjeta chica conserve la forma */
 @media (max-width: 640px) {
   .marcas-sec {
     --marcas-cols: 2;
@@ -4720,10 +4750,7 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
   }
 
   .marca-card {
-    --marca-radius: 32px;
-    --marca-in-1: -14px;
-    --marca-in-2: -22px;
-    --marca-in-3: -47px;
+    --marca-radius: 24px;
   }
 }
 
@@ -5065,11 +5092,19 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
     transform: none;
   }
 
-  /* Marcas: sin elevación ni hundimiento; solo cambian las sombras */
+  /* Marcas: sin brillo en movimiento ni hundimiento al presionar */
+  .marca-card::before {
+    animation: none;
+  }
+
   .marca-card,
-  .marca-card:hover,
   .marca-card:active {
     transform: none;
+  }
+
+  .marcas-sec__coupon:hover,
+  .marcas-sec__coupon.is-touched {
+    transform: none !important;
   }
 
   /* ¿Necesitas ayuda?: los accesos aparecen al instante, sin vuelo ni giro */

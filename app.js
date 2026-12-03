@@ -2064,17 +2064,19 @@
   /* --- A) Configuración de marcas ---
      id:     identificador en minúsculas; se usa en data-marca (filtro futuro de productos)
      nombre: nombre visible para lectores de pantalla y texto alternativo del logo
-     logo:   ruta del PNG en assets/logo_marcas/ */
+     logo:   ruta del PNG negro en assets/logo_marcas/
+     En la página principal se muestran solo estas 8, en este orden.
+     El resto de logos de la carpeta (Daewoo, Electrolux, Indurama, Mabe, Oster,
+     RCA, Westin) se verá en "Ver más", la vista con todas las marcas (pendiente). */
   const MARCAS = [
-    { id: "jbl",     nombre: "JBL",     logo: "assets/logo_marcas/jbl.png" },
-    { id: "jvc",     nombre: "JVC",     logo: "assets/logo_marcas/jvc.png" },
-    { id: "kenwood", nombre: "Kenwood", logo: "assets/logo_marcas/kenwood.png" },
-    { id: "lg",      nombre: "LG",      logo: "assets/logo_marcas/lg.png" },
-    { id: "master",  nombre: "Master",  logo: "assets/logo_marcas/master.png" },
-    { id: "rca",     nombre: "RCA",     logo: "assets/logo_marcas/rca.png" },
-    { id: "tcl",     nombre: "TCL",     logo: "assets/logo_marcas/tcl.png" },
-    { id: "xiaomi",  nombre: "Xiaomi",  logo: "assets/logo_marcas/xiaomi.png" },
+    { id: "sony",    nombre: "Sony",    logo: "assets/logo_marcas/sony.png" },
     { id: "samsung", nombre: "Samsung", logo: "assets/logo_marcas/samsung.png" },
+    { id: "lg",      nombre: "LG",      logo: "assets/logo_marcas/lg.png" },
+    { id: "jvc",     nombre: "JVC",     logo: "assets/logo_marcas/jvc.png" },
+    { id: "jbl",     nombre: "JBL",     logo: "assets/logo_marcas/jbl.png" },
+    { id: "xiaomi",  nombre: "Xiaomi",  logo: "assets/logo_marcas/xiaomi.png" },
+    { id: "hisense", nombre: "Hisense", logo: "assets/logo_marcas/hisense.png" },
+    { id: "tcl",     nombre: "TCL",     logo: "assets/logo_marcas/tcl.png" },
   ];
 
   /* --- B) Dibujo de la sección ---
@@ -2110,6 +2112,12 @@
   }
 
   renderSeccionMarcas(MARCAS);
+
+  /* --- C) Botón cupón "Ver más" junto al título ---
+     Mismo botón que en los Diseños B y C. Por ahora no navega: lleva
+     data-action="ver-marcas" para abrir, más adelante, la vista con todas las marcas. */
+  const marcasCoupon = home.querySelector(".marcas-sec__coupon");
+  if (marcasCoupon) addTouchFeedback(marcasCoupon);
 
 
   /* ---------- 13. Banner 4 informativo (Fase 12) ----------
