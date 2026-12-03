@@ -13,7 +13,7 @@
   11. Categorías con plantillas (Fases 8, 9 y 11): configuración, Diseños A, B y C y despachador A/B/C
   12. Conoce las marcas (Fase 10): arreglo MARCAS y renderSeccionMarcas()
   13. Banner 4 informativo (Fase 12): textos editables BANNER4_TEXTOS
-  14. ¿Necesitas ayuda? (Fase 13): botón radial, apertura por toque en celular
+  14. ¿Necesitas ayuda? (Fase 13): 4 accesos en órbita, solo CSS (sin código aquí)
   15. Pie de página (Fase 14): desplegables del acordeón en celular
    ============================================================= */
 
@@ -2144,40 +2144,11 @@
   renderBanner4(BANNER4_TEXTOS);
 
 
-  /* ---------- 14. ¿Necesitas ayuda? Botón radial (Fase 13) ----------
-     En PC el botón se despliega solo con :hover (style.css, 9.17).
-     En celular no existe hover: tocar el botón central alterna .is-open,
-     y tocar fuera o pulsar Escape lo cierra. Con teclado funciona igual (Enter/Espacio).
-     Los 4 accesos llevan data-ayuda ("soporte", "pedidos", "garantia", "servicio")
-     para conectarles su enlace más adelante. */
-  function initAyudaRadial() {
-    const group = home.querySelector(".ayuda-radial__group");
-    if (!group) return;
-    const mainBtn = group.querySelector(".ayuda-radial__main");
-
-    const setOpen = (open) => {
-      group.classList.toggle("is-open", open);
-      mainBtn.setAttribute("aria-expanded", String(open));
-      mainBtn.setAttribute("aria-label", open ? "Ocultar opciones de ayuda" : "Mostrar opciones de ayuda");
-    };
-
-    mainBtn.addEventListener("click", () => setOpen(!group.classList.contains("is-open")));
-
-    // Tocar o hacer clic fuera del grupo lo cierra
-    document.addEventListener("click", (e) => {
-      if (group.classList.contains("is-open") && !group.contains(e.target)) setOpen(false);
-    });
-
-    // Escape lo cierra y devuelve el foco al botón central
-    group.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && group.classList.contains("is-open")) {
-        setOpen(false);
-        mainBtn.focus();
-      }
-    });
-  }
-
-  initAyudaRadial();
+  /* ---------- 14. ¿Necesitas ayuda? (Fase 13) ----------
+     Ya no necesita JavaScript: los 4 accesos se ven siempre y giran en órbita
+     solo con CSS (style.css, 9.17). Cada uno lleva data-ayuda
+     ("servicio-tecnico", "pedidos-por-mayor", "atencion-al-cliente", "garantia")
+     para conectarle su enlace más adelante. */
 
 
   /* ---------- 15. Pie de página (Fase 14): desplegables en celular ----------
