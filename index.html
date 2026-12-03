@@ -17,28 +17,20 @@
 
   <!-- =========================================================
        PANTALLA DE BIENVENIDA
-       Fondo de galaxia verde con estrellas que titilan, marcas de una en una,
+       Fondo de imagen fija (crema con franja verde), marcas de una en una,
        camión blanco que avanza con mensajes en su caja
        (HOME VERDE / ¿Lo quieres? / ¡Lo tienes!) y botón "Bienvenido".
        ========================================================= -->
   <section id="intro" class="intro" aria-label="Bienvenida a HOMEVERDE">
 
-    <!-- Fondo: imagen de galaxia verde (style.css, sección 3).
-         Encima, estrellas que brillan, se apagan y flotan despacio, y de vez en cuando
-         una estrella fugaz (las maneja app.js, sección 1.1)
-         y un velo oscuro suave detrás de las marcas para que se lean bien. -->
-    <div class="intro__bg" aria-hidden="true">
-      <span class="intro__veil"></span>
-      <div class="intro-stars"></div>
-      <span class="intro-meteor"></span>
-    </div>
-    </div>
+    <!-- Fondo: imagen fija crema con la franja verde (assets/intro/fondo-intro.jpg),
+         definida en style.css, sección 3. Sin animación. -->
 
     <!-- Contenido: 1) marcas de una en una, 2) camión con el logo HOME VERDE en su caja, 3) botón -->
     <div class="intro__content">
 
       <!-- Marcas oficiales: pasan de una en una (entran por la derecha, salen por la izquierda).
-           Cada PNG de assets/intro/ se usa como máscara para pintarlo en blanco crema.
+           Cada PNG de assets/intro/ se usa como máscara para pintarlo en verde oscuro.
            app.js decide cuál se ve en cada momento. -->
       <div class="intro-brands" role="img" aria-label="Marcas oficiales: JVC, LG, Sony, RCA, Samsung, TCL y Xiaomi">
         <div class="intro-brands__track">
