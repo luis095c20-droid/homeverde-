@@ -156,24 +156,24 @@ body.is-intro {
   /* Escala de referencia para ubicar el contenido: el mayor entre el alto
      de la pantalla y 2/3 del ancho (así las proporciones se mantienen en PC y celular). */
   --bg-h: max(100%, 66.667vw);
-  /* Punto de referencia del logo (37,5 % de esa escala) */
+  /* Punto de referencia de la parte superior (37,5 % de esa escala) */
   --focus-y: calc(50% - 0.125 * var(--bg-h));
 
   /* Alto uniforme de los logos de marcas */
-  --brand-h: clamp(30px, 3.6vw, 46px);
-  /* Tamaño del camión (todo el camión está medido en "em") y su alto total */
-  --truck-fs: clamp(10px, 1.5vw, 14px);
-  --truck-h: calc(7.2 * var(--truck-fs));
+  --brand-h: clamp(34px, 4.2vw, 56px);
+  /* Tamaño del camión (todo el camión está medido en "em").
+     Es más grande para que el logo HOME VERDE quepa en su caja. */
+  --truck-fs: clamp(15px, 2.2vw, 24px);
 
-  /* Base del logo (su posición no cambia) */
-  --logo-bottom-y: calc(var(--focus-y) - var(--brand-h) / 2 - clamp(28px, 5vh, 56px));
+  /* Marcas: arriba, en el lugar donde antes estaba el logo HOME VERDE
+     (centro de una franja de alto --top-h que termina sobre el foco). */
+  --top-h: calc(clamp(250px, 50vw, 540px) * 352 / 1900);
+  --brands-y: calc(var(--focus-y) - var(--brand-h) / 2 - clamp(28px, 5vh, 56px) - var(--top-h) / 2);
   /* Altura donde se apoyan las llantas del camión (hacia el centro de la pantalla).
      En pantallas muy bajas se limita para que el botón siga cabiendo debajo. */
   --road-y: min(calc(50% + 0.15 * var(--bg-h)), calc(100% - 80px));
-  /* Las marcas pasan justo a la mitad entre la base del logo y el techo del camión */
-  --brands-y: calc((var(--logo-bottom-y) + var(--road-y) - var(--truck-h)) / 2);
 
-  /* Color fijo del logo y de las marcas: blanco crema */
+  /* Color fijo de las marcas: blanco crema */
   --logo-color: var(--hv-hdr-text);
 
   /* Camión, estado "green" (inicial): cabina blanca y ventana verde */
@@ -288,28 +288,12 @@ body.is-intro {
 }
 
 
-/* ---------- 5. Bienvenida: logo ----------
-   Orden vertical: logo (arriba) -> marcas (a la mitad) -> camión -> botón.
-   Cada pieza se ubica respecto al foco y a la línea del fondo.
-   El PNG del logo se usa como máscara: conserva su forma exacta
-   y el color se controla con background-color. */
+/* ---------- 5. Bienvenida: contenedor del contenido ----------
+   Orden vertical: marcas (arriba) -> camión con el logo HOME VERDE -> botón.
+   Cada pieza se ubica con las variables de la sección 3. */
 .intro__content {
   position: absolute;
   inset: 0;
-}
-
-.intro__logo {
-  position: absolute;
-  left: 0;
-  right: 0;
-  margin-inline: auto;
-  /* La base del logo queda por encima de la pista de marcas */
-  bottom: calc(100% - var(--logo-bottom-y));
-  width: clamp(250px, 50vw, 540px);
-  aspect-ratio: 1900 / 352;
-  background-color: var(--logo-color);
-  -webkit-mask: url("assets/homeverde-logo.png") center / contain no-repeat;
-  mask: url("assets/homeverde-logo.png") center / contain no-repeat;
 }
 
 
@@ -402,6 +386,7 @@ body.is-intro {
 
 /* Carrocería con su pequeño rebote */
 .truck__body {
+  position: relative;   /* referencia para el logo de la caja */
   width: 13em;
   margin-bottom: 0.6em;
   animation: truck-bounce 1s linear infinite;
@@ -412,6 +397,22 @@ body.is-intro {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* Logo HOME VERDE (assets/homeverde-logo.png, en su verde original) centrado en la caja de carga.
+   La caja ocupa x 6.5–127.5 y y 1.5–91.5 del dibujo (viewBox 198 x 93):
+   centro en 33,8 % del ancho y 50 % del alto; el logo usa el 84 % del ancho de la caja.
+   Está dentro de la carrocería, así que rebota y sale junto con el camión. */
+.truck__logo {
+  position: absolute;
+  left: 33.84%;
+  top: 50%;
+  width: 51.3%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 @keyframes truck-bounce {
@@ -507,32 +508,27 @@ body.is-intro {
 
 /* ---------- 8.1 Bienvenida en celular (max-width: 768px) ----------
    El fondo sigue cubriendo toda la pantalla (cover + center, definido arriba)
-   y nada se desborda a los lados. Logo y marcas un poco más grandes en proporción. */
+   y nada se desborda a los lados. Marcas y camión un poco más grandes en proporción. */
 @media (max-width: 768px) {
   .intro {
-    --brand-h: 32px;
-    --truck-fs: 11px;
+    --brand-h: 38px;
+    --truck-fs: 17px;
+    --top-h: calc(min(74vw, 400px) * 352 / 1900);
     overflow-x: hidden;
-  }
-
-  .intro__logo {
-    width: min(74vw, 400px);
   }
 }
 
 
 /* ---------- 8.2 Bienvenida: entrada inicial y salida ---------- */
 
-/* Entrada al cargar: logo, marcas, camión y botón aparecen escalonados */
-.intro__logo,
+/* Entrada al cargar: marcas, camión y botón aparecen escalonados */
 .intro-brands,
 .truck,
 .start-btn {
   animation: intro-enter 1100ms var(--ease-out) backwards;
 }
 
-.intro__logo   { animation-delay: 150ms; }
-.intro-brands  { animation-delay: 280ms; }
+.intro-brands  { animation-delay: 200ms; }
 .truck         { animation-delay: 400ms; }
 .start-btn     { animation-delay: 540ms; }
 
@@ -544,8 +540,8 @@ body.is-intro {
 }
 
 /* Salida al pulsar "Bienvenido" (app.js añade .is-leaving):
-   1) el camión arranca y sale por la derecha,
-   2) logo, marcas y botón se desvanecen,
+   1) el camión (con su logo) arranca y sale por la derecha,
+   2) marcas y botón se desvanecen,
    3) toda la bienvenida se funde y deja ver la vista principal. */
 .intro {
   transition: opacity 800ms var(--ease-out) 700ms;
@@ -561,7 +557,6 @@ body.is-intro {
   transition: transform 1100ms var(--ease-in-out);
 }
 
-.intro.is-leaving .intro__logo,
 .intro.is-leaving .intro-brands,
 .intro.is-leaving .start-btn {
   opacity: 0;
@@ -4256,13 +4251,6 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
   }
 }
 
-/* Bienvenida en celular */
-@media (max-width: 600px) {
-  .intro__logo {
-    width: min(84vw, 380px);
-  }
-}
-
 /* Panel · pantallas medianas: las acciones muestran solo su ícono
    (el texto sigue disponible para lectores de pantalla) */
 @media (max-width: 1180px) {
@@ -5027,7 +5015,6 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
     transform: none;
   }
 
-  .intro__logo,
   .intro-brands,
   .truck,
   .start-btn {
@@ -5036,7 +5023,6 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
   }
 
   .intro.is-leaving .truck__vehicle,
-  .intro.is-leaving .intro__logo,
   .intro.is-leaving .intro-brands,
   .intro.is-leaving .start-btn {
     transform: none;
