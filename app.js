@@ -26,7 +26,7 @@
   const home = document.getElementById("home");
   const header = home.querySelector(".hv-header");
 
-  // Si el usuario pide menos movimiento, no hay alternancia de color ni salida animada del camión.
+  // Si el usuario pide menos movimiento, no titilan las estrellas ni sale animado el camión.
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Convierte un tiempo CSS ("3s" o "800ms") a milisegundos.
@@ -39,32 +39,36 @@
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name);
 
 
-  /* ---------- 1.1 Destellos (bokeh) del fondo de la bienvenida ----------
-     Crea círculos de luz desenfocados, verdes y algunos dorados, que flotan hacia
-     la izquierda, sobre todo en la mitad baja (alrededor del camino).
-     Cada uno recibe posición, tamaño, velocidad y retraso al azar;
-     el movimiento lo hace CSS (style.css, sección 4). Con movimiento reducido no se crean. */
-  const sparks = intro.querySelector(".intro-sparks");
-  if (sparks && !reduceMotion) {
-    const SPARK_COUNT = window.matchMedia("(max-width: 768px)").matches ? 24 : 42;
+  /* ---------- 1.1 Estrellas que titilan sobre la galaxia ----------
+     Crea estrellas en posiciones al azar; cada una se enciende y se apaga a su ritmo
+     (duración y retraso al azar). Unas pocas, más grandes, llevan cruz de luz.
+     No se pone ninguna sobre la franja de las marcas, para que estas se lean bien.
+     El parpadeo lo hace CSS (style.css, sección 4). Con movimiento reducido no se crean. */
+  const stars = intro.querySelector(".intro-stars");
+  const brandsBox = intro.querySelector(".intro-brands");
+  if (stars && !reduceMotion) {
+    const STAR_COUNT = window.matchMedia("(max-width: 768px)").matches ? 38 : 70;
     const rand = (min, max) => min + Math.random() * (max - min);
-    for (let i = 0; i < SPARK_COUNT; i++) {
-      const spark = document.createElement("span");
-      const glint = i % 11 === 0;   // pocas estrellitas con cruz de luz
-      const gold = i % 4 === 1;     // una de cada cuatro es dorada
-      spark.className = "intro-spark" + (glint ? " intro-spark--glint" : "") + (gold ? " intro-spark--gold" : "");
-      const dur = rand(6, 14);
-      spark.style.cssText = [
-        `left:${rand(0, 105).toFixed(1)}%`,
-        `top:${rand(40, 98).toFixed(1)}%`,
-        `--size:${(glint ? rand(4, 6) : rand(4, 16)).toFixed(1)}px`,
-        `--dur:${dur.toFixed(1)}s`,
-        `--delay:${(-rand(0, dur)).toFixed(1)}s`,
-        `--dx:${(-rand(25, 60)).toFixed(1)}vw`,
-        `--dy:${rand(-3, 3).toFixed(1)}vh`,
-        `--alpha:${rand(0.35, 0.9).toFixed(2)}`,
+    // Franja de las marcas en % del alto de la bienvenida (con un margen alrededor)
+    const introRect = intro.getBoundingClientRect();
+    const b = brandsBox ? brandsBox.getBoundingClientRect() : null;
+    const bandTop = b ? ((b.top - introRect.top - b.height) / introRect.height) * 100 : -1;
+    const bandBottom = b ? ((b.bottom - introRect.top + b.height) / introRect.height) * 100 : -1;
+    for (let i = 0; i < STAR_COUNT; i++) {
+      let top = rand(1, 99);
+      while (top > bandTop && top < bandBottom) top = rand(1, 99);
+      const flare = i % 9 === 0;
+      const star = document.createElement("span");
+      star.className = "intro-star" + (flare ? " intro-star--flare" : "");
+      star.style.cssText = [
+        `left:${rand(1, 99).toFixed(1)}%`,
+        `top:${top.toFixed(1)}%`,
+        `--size:${(flare ? rand(2.5, 3.5) : rand(1.2, 2.6)).toFixed(1)}px`,
+        `--dur:${rand(2, 5).toFixed(1)}s`,
+        `--delay:${(-rand(0, 5)).toFixed(1)}s`,
+        `--peak:${rand(0.65, 1).toFixed(2)}`,
       ].join(";");
-      sparks.appendChild(spark);
+      stars.appendChild(star);
     }
   }
 

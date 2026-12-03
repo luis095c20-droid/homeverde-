@@ -17,17 +17,19 @@
 
   <!-- =========================================================
        PANTALLA DE BIENVENIDA
-       Fondo degradado verde-negro con destellos, marcas de una en una,
-       camión blanco que avanza dejando estelas de luz, con mensajes en su caja
+       Fondo de galaxia verde con estrellas que titilan, marcas de una en una,
+       camión blanco que avanza con mensajes en su caja
        (HOME VERDE / ¿Lo quieres? / ¡Lo tienes!) y botón "Bienvenido".
        ========================================================= -->
   <section id="intro" class="intro" aria-label="Bienvenida a HOMEVERDE">
 
-    <!-- Fondo: degradado verde-negro (style.css, sección 3) con un resplandor que respira
-         y destellos tipo bokeh que pasan flotando (las partículas las crea app.js). -->
+    <!-- Fondo: imagen de galaxia verde (style.css, sección 3).
+         Encima, una capa de estrellas que se encienden y apagan (las crea app.js, sección 1.1)
+         y un velo oscuro suave detrás de las marcas para que se lean bien. -->
     <div class="intro__bg" aria-hidden="true">
-      <span class="intro__glow"></span>
-      <div class="intro-sparks"></div>
+      <span class="intro__veil"></span>
+      <div class="intro-stars"></div>
+    </div>
     </div>
 
     <!-- Contenido: 1) marcas de una en una, 2) camión con el logo HOME VERDE en su caja, 3) botón -->
@@ -48,224 +50,164 @@
         </div>
       </div>
 
-      <!-- Camión de reparto (dibujo vectorial propio, vista lateral mirando a la derecha).
-           viewBox 540 x 280: caja de carga, cabina, chasis, dos llantas y sombra.
+      <!-- Camión de reparto (dibujo vectorial propio basado en la foto de referencia,
+           vista lateral mirando a la derecha). viewBox 600 x 320:
+           caja de carga blanca con riel inferior y reflectores rojos, cabina con dormitorio
+           y deflector de aire en el techo, tanque de combustible plateado, parachoques
+           trasero, tres ejes (dos atrás y uno adelante) y sombra.
            Animación (style.css, sección 7): las llantas giran, la carrocería vibra
            y la sombra acompaña, simulando que el camión avanza. -->
       <div class="truck">
         <div class="truck__vehicle">
-          <svg class="truck__svg" viewBox="0 0 540 280" role="img" aria-label="Camión de reparto HOMEVERDE" xmlns="http://www.w3.org/2000/svg">
+          <svg class="truck__svg" viewBox="0 0 600 320" role="img" aria-label="Camión de reparto HOMEVERDE" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <!-- Sombra difusa bajo el camión -->
               <radialGradient id="tk-shadow">
-                <stop offset="0" stop-color="#000" stop-opacity="0.75"/>
-                <stop offset="0.6" stop-color="#000" stop-opacity="0.35"/>
+                <stop offset="0" stop-color="#000" stop-opacity="0.6"/>
                 <stop offset="1" stop-color="#000" stop-opacity="0"/>
               </radialGradient>
-              <!-- Caja de carga: blanco grisáceo con luz arriba -->
+              <!-- Blanco de la caja: luz arriba, un poco de sombra abajo -->
               <linearGradient id="tk-box" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#FAFAFA"/>
-                <stop offset="0.75" stop-color="#ECECEC"/>
-                <stop offset="1" stop-color="#D9D9D9"/>
+                <stop offset="0" stop-color="#FFFFFF"/>
+                <stop offset="0.75" stop-color="#F2F4F3"/>
+                <stop offset="1" stop-color="#D8DDDA"/>
               </linearGradient>
-              <!-- Cabina: blanca con sombra hacia abajo -->
+              <!-- Blanco de la cabina -->
               <linearGradient id="tk-cab" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stop-color="#FFFFFF"/>
-                <stop offset="0.7" stop-color="#F0F0F0"/>
-                <stop offset="1" stop-color="#CFCFCF"/>
+                <stop offset="1" stop-color="#DDE2DF"/>
               </linearGradient>
-              <!-- Vidrio de la cabina: gris oscuro con reflejo -->
+              <!-- Vidrios oscuros con reflejo -->
               <linearGradient id="tk-glass" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#5E6468"/>
-                <stop offset="0.45" stop-color="#3A3F43"/>
-                <stop offset="1" stop-color="#23272A"/>
+                <stop offset="0" stop-color="#4C5D66"/>
+                <stop offset="0.45" stop-color="#1B262C"/>
+                <stop offset="1" stop-color="#0C1215"/>
+              </linearGradient>
+              <!-- Metal plateado (tanque y parachoques) -->
+              <linearGradient id="tk-metal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#F5F7F8"/>
+                <stop offset="0.4" stop-color="#AEB5BA"/>
+                <stop offset="0.6" stop-color="#E6EAEC"/>
+                <stop offset="1" stop-color="#737B80"/>
               </linearGradient>
               <!-- Aro de la llanta -->
               <radialGradient id="tk-rim">
-                <stop offset="0" stop-color="#3C3C3C"/>
-                <stop offset="0.8" stop-color="#262626"/>
-                <stop offset="1" stop-color="#121212"/>
+                <stop offset="0" stop-color="#E8EBED"/>
+                <stop offset="1" stop-color="#868D92"/>
               </radialGradient>
-              <!-- Llanta completa (se reutiliza en las dos ruedas) -->
+              <!-- Llanta (se reutiliza en los tres ejes). Las marcas de la goma y los pernos
+                   hacen visible el giro. -->
               <g id="tk-wheel">
-                <circle r="37" fill="#161616"/>
-                <circle r="31" fill="none" stroke="#2B2B2B" stroke-width="3"/>
-                <circle r="21" fill="url(#tk-rim)" stroke="#6E6E6E" stroke-width="2"/>
-                <!-- Tuercas: hacen visible el giro -->
-                <g fill="#8C8C8C">
-                  <circle cx="0" cy="-13" r="2.6"/><circle cx="9.2" cy="-9.2" r="2.6"/>
-                  <circle cx="13" cy="0" r="2.6"/><circle cx="9.2" cy="9.2" r="2.6"/>
-                  <circle cx="0" cy="13" r="2.6"/><circle cx="-9.2" cy="9.2" r="2.6"/>
-                  <circle cx="-13" cy="0" r="2.6"/><circle cx="-9.2" cy="-9.2" r="2.6"/>
+                <circle r="30" fill="#141414"/>
+                <circle r="27.5" fill="none" stroke="#2E2E2E" stroke-width="3" stroke-dasharray="5 4"/>
+                <circle r="17" fill="url(#tk-rim)" stroke="#3A3F42" stroke-width="1.5"/>
+                <circle r="6" fill="#5B6165"/>
+                <g fill="#3A3F42">
+                  <circle cx="0" cy="-11" r="1.8"/><circle cx="9.5" cy="-5.5" r="1.8"/>
+                  <circle cx="9.5" cy="5.5" r="1.8"/><circle cx="0" cy="11" r="1.8"/>
+                  <circle cx="-9.5" cy="5.5" r="1.8"/><circle cx="-9.5" cy="-5.5" r="1.8"/>
                 </g>
-                <circle r="7" fill="#1E1E1E" stroke="#5A5A5A" stroke-width="1.5"/>
+                <path d="M-4 -15 A15 15 0 0 1 10 -11" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2"/>
               </g>
             </defs>
-
-            <!-- Estelas de luz (efecto de foto de larga exposición): el camión las va dejando
-                 atrás. Salen de la parte trasera, se abren en abanico hacia la izquierda
-                 y hacia abajo, y se apagan con la distancia. Tres capas por estela:
-                 halo ancho y suave, línea continua y destellos que corren alejándose. -->
-            <defs>
-              <linearGradient id="tk-lt-green" gradientUnits="userSpaceOnUse" x1="140" y1="0" x2="-900" y2="0">
-                <stop offset="0" stop-color="#E6FFD8"/>
-                <stop offset="0.25" stop-color="#5CFF6E" stop-opacity="0.85"/>
-                <stop offset="0.7" stop-color="#14B847" stop-opacity="0.35"/>
-                <stop offset="1" stop-color="#0B8F3C" stop-opacity="0"/>
-              </linearGradient>
-              <linearGradient id="tk-lt-gold" gradientUnits="userSpaceOnUse" x1="140" y1="0" x2="-900" y2="0">
-                <stop offset="0" stop-color="#FFF4D6"/>
-                <stop offset="0.25" stop-color="#FFC20E" stop-opacity="0.85"/>
-                <stop offset="0.7" stop-color="#E87722" stop-opacity="0.3"/>
-                <stop offset="1" stop-color="#E87722" stop-opacity="0"/>
-              </linearGradient>
-              <!-- Destellos: blancos verdosos que se apagan con la distancia -->
-              <linearGradient id="tk-lt-spark" gradientUnits="userSpaceOnUse" x1="140" y1="0" x2="-900" y2="0">
-                <stop offset="0" stop-color="#FFFFFF"/>
-                <stop offset="0.5" stop-color="#D8FFD0" stop-opacity="0.8"/>
-                <stop offset="1" stop-color="#D8FFD0" stop-opacity="0"/>
-              </linearGradient>
-              <!-- Camino delante del camión: tenue y se pierde a la derecha -->
-              <linearGradient id="tk-road-ahead" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="1150" y2="0">
-                <stop offset="0" stop-color="#5CFF6E" stop-opacity="0.6"/>
-                <stop offset="1" stop-color="#5CFF6E" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-            <g class="truck__lights" fill="none" stroke-linecap="round">
-              <!-- Camino: línea brillante bajo las llantas (atrás) y tenue hacia adelante -->
-              <path d="M520 252 L1150 252" stroke="url(#tk-road-ahead)" stroke-width="2"/>
-              <path d="M560 252 L120 252 C-150 252 -500 256 -1000 264" stroke="url(#tk-lt-green)" stroke-width="14" opacity="0.25"/>
-              <path d="M560 252 L120 252 C-150 252 -500 256 -1000 264" stroke="url(#tk-lt-green)" stroke-width="3"/>
-              <path class="truck__streak" d="M560 252 L120 252 C-150 252 -500 256 -1000 264" stroke-width="4" pathLength="1000" style="--dur:0.9s;--delay:-0.2s"/>
-
-              <g class="truck__lights-glow" opacity="0.22">
-              <path d="M120 150 C-120 150 -420 170 -900 190" stroke="url(#tk-lt-green)" stroke-width="11.0"/>
-              <path d="M120 159 C-108 161 -398 182 -850 208" stroke="url(#tk-lt-green)" stroke-width="7.0"/>
-              <path d="M120 168 C-96 172 -376 200 -800 244" stroke="url(#tk-lt-green)" stroke-width="15.0"/>
-              <path d="M120 177 C-84 183 -354 224 -750 298" stroke="url(#tk-lt-gold)" stroke-width="9.0"/>
-              <path d="M120 186 C-72 194 -332 254 -700 370" stroke="url(#tk-lt-green)" stroke-width="13.0"/>
-              <path d="M120 195 C-60 205 -310 290 -650 460" stroke="url(#tk-lt-green)" stroke-width="6.0"/>
-              <path d="M120 204 C-48 216 -288 332 -600 568" stroke="url(#tk-lt-green)" stroke-width="10.0"/>
-              <path d="M120 213 C-36 227 -266 380 -550 694" stroke="url(#tk-lt-green)" stroke-width="16.0"/>
-              <path d="M120 222 C-24 238 -244 434 -500 838" stroke="url(#tk-lt-gold)" stroke-width="8.0"/>
-              <path d="M120 231 C-12 249 -222 494 -450 1000" stroke="url(#tk-lt-green)" stroke-width="12.0"/>
-              <path d="M120 240 C0 260 -200 560 -400 1180" stroke="url(#tk-lt-green)" stroke-width="7.0"/>
-              <path d="M120 249 C12 271 -178 632 -350 1378" stroke="url(#tk-lt-green)" stroke-width="14.0"/>
-              <path d="M120 140 C-100 138 -380 120 -620 -60" stroke="url(#tk-lt-green)" stroke-width="8.0"/>
-              <path d="M120 128 C-60 126 -300 96 -520 -140" stroke="url(#tk-lt-gold)" stroke-width="5.5"/>
-              </g>
-              <g class="truck__lights-core" opacity="0.75">
-              <path d="M120 150 C-120 150 -420 170 -900 190" stroke="url(#tk-lt-green)" stroke-width="2.2"/>
-              <path d="M120 159 C-108 161 -398 182 -850 208" stroke="url(#tk-lt-green)" stroke-width="1.4"/>
-              <path d="M120 168 C-96 172 -376 200 -800 244" stroke="url(#tk-lt-green)" stroke-width="3"/>
-              <path d="M120 177 C-84 183 -354 224 -750 298" stroke="url(#tk-lt-gold)" stroke-width="1.8"/>
-              <path d="M120 186 C-72 194 -332 254 -700 370" stroke="url(#tk-lt-green)" stroke-width="2.6"/>
-              <path d="M120 195 C-60 205 -310 290 -650 460" stroke="url(#tk-lt-green)" stroke-width="1.2"/>
-              <path d="M120 204 C-48 216 -288 332 -600 568" stroke="url(#tk-lt-green)" stroke-width="2"/>
-              <path d="M120 213 C-36 227 -266 380 -550 694" stroke="url(#tk-lt-green)" stroke-width="3.2"/>
-              <path d="M120 222 C-24 238 -244 434 -500 838" stroke="url(#tk-lt-gold)" stroke-width="1.6"/>
-              <path d="M120 231 C-12 249 -222 494 -450 1000" stroke="url(#tk-lt-green)" stroke-width="2.4"/>
-              <path d="M120 240 C0 260 -200 560 -400 1180" stroke="url(#tk-lt-green)" stroke-width="1.4"/>
-              <path d="M120 249 C12 271 -178 632 -350 1378" stroke="url(#tk-lt-green)" stroke-width="2.8"/>
-              <path d="M120 140 C-100 138 -380 120 -620 -60" stroke="url(#tk-lt-green)" stroke-width="1.6"/>
-              <path d="M120 128 C-60 126 -300 96 -520 -140" stroke="url(#tk-lt-gold)" stroke-width="1.1"/>
-              </g>
-              <g class="truck__lights-streaks" stroke="url(#tk-lt-spark)">
-              <path class="truck__streak" d="M120 150 C-120 150 -420 170 -900 190" stroke-width="3.0" pathLength="1000" style="--dur:0.80s;--delay:-0.00s"/>
-              <path class="truck__streak" d="M120 159 C-108 161 -398 182 -850 208" stroke-width="2.2" pathLength="1000" style="--dur:1.05s;--delay:-0.37s"/>
-              <path class="truck__streak" d="M120 168 C-96 172 -376 200 -800 244" stroke-width="3.8" pathLength="1000" style="--dur:1.30s;--delay:-0.74s"/>
-              <path class="truck__streak" d="M120 177 C-84 183 -354 224 -750 298" stroke-width="2.6" pathLength="1000" style="--dur:1.55s;--delay:-1.11s"/>
-              <path class="truck__streak" d="M120 186 C-72 194 -332 254 -700 370" stroke-width="3.4" pathLength="1000" style="--dur:0.80s;--delay:-0.28s"/>
-              <path class="truck__streak" d="M120 195 C-60 205 -310 290 -650 460" stroke-width="2.0" pathLength="1000" style="--dur:1.05s;--delay:-0.65s"/>
-              <path class="truck__streak" d="M120 204 C-48 216 -288 332 -600 568" stroke-width="2.8" pathLength="1000" style="--dur:1.30s;--delay:-1.02s"/>
-              <path class="truck__streak" d="M120 213 C-36 227 -266 380 -550 694" stroke-width="4.0" pathLength="1000" style="--dur:1.55s;--delay:-0.19s"/>
-              <path class="truck__streak" d="M120 222 C-24 238 -244 434 -500 838" stroke-width="2.4" pathLength="1000" style="--dur:0.80s;--delay:-0.56s"/>
-              <path class="truck__streak" d="M120 231 C-12 249 -222 494 -450 1000" stroke-width="3.2" pathLength="1000" style="--dur:1.05s;--delay:-0.93s"/>
-              <path class="truck__streak" d="M120 240 C0 260 -200 560 -400 1180" stroke-width="2.2" pathLength="1000" style="--dur:1.30s;--delay:-0.10s"/>
-              <path class="truck__streak" d="M120 249 C12 271 -178 632 -350 1378" stroke-width="3.6" pathLength="1000" style="--dur:1.55s;--delay:-0.47s"/>
-              <path class="truck__streak" d="M120 140 C-100 138 -380 120 -620 -60" stroke-width="2.4" pathLength="1000" style="--dur:1.30s;--delay:-0.40s"/>
-              <path class="truck__streak" d="M120 128 C-60 126 -300 96 -520 -140" stroke-width="1.9" pathLength="1000" style="--dur:1.50s;--delay:-0.90s"/>
-              </g>
-            </g>
 
             <!-- Sombra en el piso -->
-            <ellipse class="truck__shadow" cx="272" cy="252" rx="262" ry="15" fill="url(#tk-shadow)"/>
+            <ellipse class="truck__shadow" cx="305" cy="292" rx="300" ry="11" fill="url(#tk-shadow)"/>
 
-            <!-- Carrocería: vibra en bloque (caja, logo, chasis y cabina) -->
+            <!-- Carrocería: todo lo que rebota junto -->
             <g class="truck__body">
-              <!-- Chasis negro y soporte del parachoques trasero -->
-              <rect x="50" y="190" width="420" height="10" fill="#1B1B1B"/>
-              <path d="M40 196 H66 V206 H40 Z" fill="#2A2A2A"/>
-              <!-- Tanque de combustible -->
-              <rect x="268" y="196" width="80" height="18" rx="3" fill="#1F1F1F"/>
-              <!-- Barra protectora lateral entre las llantas -->
-              <path d="M214 208 L262 203" stroke="#9A9A9A" stroke-width="4" stroke-linecap="round"/>
-              <path d="M350 205 L392 205" stroke="#9A9A9A" stroke-width="4" stroke-linecap="round"/>
+              <!-- Chasis -->
+              <rect x="30" y="234" width="548" height="12" fill="#2B2F31"/>
 
               <!-- Caja de carga -->
-              <rect x="42" y="18" width="342" height="164" rx="2" fill="url(#tk-box)" stroke="#C9C9C9" stroke-width="1.5"/>
-              <!-- Borde inferior de la caja con cinta reflectiva roja y amarilla -->
-              <rect x="50" y="182" width="350" height="9" fill="#5C5C5C"/>
-              <g fill="#D8432F">
-                <rect x="58" y="184" width="10" height="5"/><rect x="78" y="184" width="10" height="5"/>
-                <rect x="98" y="184" width="10" height="5"/><rect x="118" y="184" width="10" height="5"/>
-                <rect x="222" y="184" width="10" height="5"/><rect x="242" y="184" width="10" height="5"/>
-                <rect x="262" y="184" width="10" height="5"/><rect x="282" y="184" width="10" height="5"/>
-                <rect x="302" y="184" width="10" height="5"/><rect x="322" y="184" width="10" height="5"/>
+              <rect x="18" y="34" width="382" height="196" rx="4" fill="url(#tk-box)" stroke="#C3CAC6" stroke-width="1.5"/>
+              <rect x="18" y="34" width="382" height="6" rx="3" fill="#E9EDEB"/>
+              <!-- Borde de la puerta trasera y bisagras -->
+              <line x1="26" y1="40" x2="26" y2="224" stroke="#CDD3D0" stroke-width="1.5"/>
+              <g fill="#B9C0BC">
+                <rect x="19" y="64" width="6" height="10" rx="1"/>
+                <rect x="19" y="126" width="6" height="10" rx="1"/>
+                <rect x="19" y="188" width="6" height="10" rx="1"/>
               </g>
-              <g fill="#F2B632">
-                <rect x="68" y="184" width="10" height="5"/><rect x="88" y="184" width="10" height="5"/>
-                <rect x="108" y="184" width="10" height="5"/>
-                <rect x="232" y="184" width="10" height="5"/><rect x="252" y="184" width="10" height="5"/>
-                <rect x="272" y="184" width="10" height="5"/><rect x="292" y="184" width="10" height="5"/>
-                <rect x="312" y="184" width="10" height="5"/><rect x="332" y="184" width="10" height="5"/>
-              </g>
+              <!-- Luz trasera roja -->
+              <rect x="18" y="196" width="5" height="20" rx="1.5" fill="#D7263D"/>
 
-              <!-- Guardabarros trasero (arco gris sobre la llanta) -->
-              <path d="M128 191 Q130 170 172 168 Q214 170 216 191 Z" fill="#B9B9B9"/>
-              <path d="M134 191 Q137 176 172 175 Q207 176 210 191 Z" fill="#141414"/>
-
-              <!-- Mensajes de la caja de carga: cambian cada 2 s de abajo hacia arriba
-                   (HOME VERDE -> ¿Lo quieres? -> ¡Lo tienes! -> ...). app.js los alterna.
-                   El recorte evita que se vean fuera de la caja al subir y bajar. -->
-              <clipPath id="tk-ad-clip"><rect x="46" y="22" width="334" height="156"/></clipPath>
-              <g class="truck__ads" clip-path="url(#tk-ad-clip)">
-                <g class="truck__ad is-active">
-                  <image href="assets/homeverde-logo.png" x="76" y="75" width="273" height="50.6"/>
-                </g>
-                <g class="truck__ad">
-                  <text class="truck__ad-text" x="212.5" y="116">¿Lo quieres?</text>
-                </g>
-                <g class="truck__ad">
-                  <text class="truck__ad-text" x="212.5" y="116">¡Lo tienes!</text>
-                </g>
+              <!-- Riel inferior de la caja con reflectores rojos -->
+              <rect x="18" y="222" width="382" height="13" fill="#3A3F42"/>
+              <g fill="#E0303F">
+                <rect x="44" y="226" width="14" height="5" rx="1"/>
+                <rect x="104" y="226" width="14" height="5" rx="1"/>
+                <rect x="164" y="226" width="14" height="5" rx="1"/>
+                <rect x="224" y="226" width="14" height="5" rx="1"/>
+                <rect x="284" y="226" width="14" height="5" rx="1"/>
+                <rect x="344" y="226" width="14" height="5" rx="1"/>
               </g>
 
-              <!-- Cabina -->
-              <path d="M388 80 H466 Q484 80 490 96 L501 132 Q505 146 505 160 V198 H388 Z" fill="url(#tk-cab)" stroke="#BDBDBD" stroke-width="1.5"/>
-              <!-- Ventana -->
-              <path d="M404 92 H463 Q474 92 478 104 L484 128 Q485 134 479 134 H404 Z" fill="url(#tk-glass)"/>
-              <!-- Reflejo en el vidrio -->
-              <path d="M412 96 L436 96 L418 130 L404 130 L404 108 Z" fill="#FFFFFF" opacity="0.08"/>
-              <!-- Línea de la puerta y manija -->
-              <path d="M398 86 V196" stroke="#C4C4C4" stroke-width="1.5"/>
-              <path d="M482 140 V196" stroke="#C4C4C4" stroke-width="1.5"/>
-              <rect x="408" y="142" width="14" height="4" rx="2" fill="#2B2B2B"/>
+              <!-- Parachoques trasero antiempotramiento -->
+              <g fill="#8E969B" stroke="#4A5155" stroke-width="1">
+                <rect x="30" y="235" width="5" height="22"/>
+                <rect x="50" y="235" width="5" height="22"/>
+                <rect x="20" y="254" width="42" height="7" rx="1.5"/>
+              </g>
+              <!-- Faldón detrás de las llantas traseras -->
+              <rect x="196" y="236" width="7" height="44" rx="1.5" fill="#111"/>
+
+              <!-- Deflector de aire sobre la cabina -->
+              <path d="M402 38 L414 38 C462 42 500 66 516 96 L404 96 Z" fill="url(#tk-cab)" stroke="#C3CAC6" stroke-width="1.5"/>
+              <!-- Cabina con dormitorio -->
+              <path d="M404 96 L516 96 C522 96 527 99 530 104 L556 152 L580 160 C588 163 592 170 592 180 L592 236 L404 236 Z"
+                    fill="url(#tk-cab)" stroke="#BEC5C1" stroke-width="1.5"/>
+              <!-- Rejillas del dormitorio -->
+              <g stroke="#C9CFCC" stroke-width="2" stroke-linecap="round">
+                <line x1="418" y1="150" x2="452" y2="150"/>
+                <line x1="418" y1="157" x2="452" y2="157"/>
+                <line x1="418" y1="164" x2="452" y2="164"/>
+              </g>
+              <!-- Ventana pequeña del dormitorio -->
+              <rect x="418" y="108" width="34" height="20" rx="4" fill="url(#tk-glass)"/>
+              <!-- Puerta -->
+              <path d="M470 102 L520 102 L548 156 L548 222 L470 222 Z" fill="none" stroke="#B4BBB7" stroke-width="1.5"/>
+              <!-- Ventana de la puerta y parabrisas -->
+              <path d="M478 108 L515 108 L538 152 L478 152 Z" fill="url(#tk-glass)"/>
+              <path d="M522 108 L528 108 L552 152 L545 152 Z" fill="url(#tk-glass)"/>
+              <path d="M482 112 L500 112 L488 140 Z" fill="#FFFFFF" fill-opacity="0.18"/>
+              <!-- Manija -->
+              <rect x="480" y="164" width="14" height="3" rx="1.5" fill="#7F878C"/>
               <!-- Espejo retrovisor -->
-              <path d="M487 104 L495 104 L495 148 L489 148 Z" fill="#1E1E1E"/>
-              <path d="M484 118 L488 118" stroke="#1E1E1E" stroke-width="3"/>
-              <!-- Luz lateral naranja -->
-              <rect x="496" y="168" width="6" height="9" rx="1.5" fill="#F08A24"/>
-              <!-- Parachoques delantero y estribo -->
-              <path d="M455 192 H508 Q510 192 510 195 V210 Q510 214 506 214 H455 Z" fill="#1A1A1A"/>
-              <rect x="390" y="198" width="60" height="8" fill="#232323"/>
-              <!-- Guardabarros delantero -->
-              <path d="M388 198 Q392 172 430 170 Q468 172 472 198 Z" fill="#141414"/>
+              <line x1="548" y1="124" x2="560" y2="128" stroke="#2B2F31" stroke-width="2"/>
+              <rect x="558" y="110" width="6" height="34" rx="2" fill="#2B2F31"/>
+              <!-- Parrilla y faro delantero -->
+              <rect x="585" y="168" width="7" height="52" rx="2" fill="#B9C0C4"/>
+              <path d="M568 176 L590 176 L590 192 L572 192 Z" fill="#FFF3C8" stroke="#9AA1A5" stroke-width="1"/>
+              <!-- Peldaño -->
+              <rect x="476" y="226" width="24" height="5" rx="1.5" fill="#5A6165"/>
+              <!-- Parachoques delantero -->
+              <rect x="556" y="222" width="42" height="16" rx="3" fill="url(#tk-metal)" stroke="#6F777B" stroke-width="1"/>
+
+              <!-- Tanque de combustible plateado con sus correas -->
+              <rect x="410" y="232" width="62" height="26" rx="12" fill="url(#tk-metal)" stroke="#6F777B" stroke-width="1"/>
+              <g stroke="#5B6266" stroke-width="3">
+                <line x1="425" y1="232" x2="425" y2="258"/>
+                <line x1="457" y1="232" x2="457" y2="258"/>
+              </g>
+
+              <!-- Guardafango delantero -->
+              <path d="M498 240 Q498 212 535 212 Q572 212 572 240 Z" fill="#141414"/>
+
+              <!-- Mensajes de la caja: suben de uno en uno cada 2 s (app.js, sección 2).
+                   El recorte evita que se vean fuera de la caja. -->
+              <clipPath id="tk-ad-clip"><rect x="30" y="44" width="358" height="174"/></clipPath>
+              <g class="truck__ads" clip-path="url(#tk-ad-clip)">
+                <g class="truck__ad is-active"><image href="assets/homeverde-logo.png" x="54" y="104" width="310" height="57.5"/></g>
+                <g class="truck__ad"><text class="truck__ad-text" x="209" y="150">¿Lo quieres?</text></g>
+                <g class="truck__ad"><text class="truck__ad-text" x="209" y="150">¡Lo tienes!</text></g>
+              </g>
             </g>
 
-            <!-- Llantas: giran sobre su propio centro -->
-            <g transform="translate(172 215)"><use class="truck__wheel" href="#tk-wheel"/></g>
-            <g transform="translate(430 215)"><use class="truck__wheel" href="#tk-wheel"/></g>
+            <!-- Llantas: giran sobre su propio centro (dos ejes atrás y uno adelante) -->
+            <g transform="translate(92 262)"><use class="truck__wheel" href="#tk-wheel"/></g>
+            <g transform="translate(160 262)"><use class="truck__wheel" href="#tk-wheel"/></g>
+            <g transform="translate(535 262)"><use class="truck__wheel" href="#tk-wheel"/></g>
           </svg>
         </div>
       </div>

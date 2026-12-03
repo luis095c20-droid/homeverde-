@@ -4,7 +4,7 @@
      1. Variables (paleta, tiempos, curvas)
      2. Base
      3. Bienvenida: contenedor y estados de color
-     4. Bienvenida: fondo animado (resplandor y bokeh)
+     4. Bienvenida: estrellas que titilan sobre la galaxia
      5. Bienvenida: logo
      6. Bienvenida: pista de marcas oficiales
      7. Bienvenida: camión sobre el camino
@@ -131,7 +131,7 @@ body.is-intro {
 
 
 /* ---------- 3. Bienvenida: contenedor, posiciones y colores ----------
-   Fondo: degradado verde-negro con resplandor y destellos (sección 4).
+   Fondo: imagen de galaxia verde con estrellas que titilan (sección 4).
    Las marcas se quedan fijas en crema.
    El camión es blanco con el logo HOME VERDE en su caja (sección 7).
    Orden vertical: marcas -> camión sobre la carretera (--road-y) -> botón. */
@@ -140,9 +140,8 @@ body.is-intro {
   inset: 0;
   z-index: 10;
   overflow: hidden;   /* nada de la animación sobresale ni crea scroll horizontal */
-  /* Fondo: verde profundo detrás del camión que se funde a negro en los bordes */
-  background:
-    radial-gradient(ellipse 70% 48% at 50% 56%, #0B4A24 0%, #062E16 30%, #02160A 58%, #010603 82%, #000 100%);
+  /* Fondo: galaxia verde (imagen fija; solo titilan las estrellas de la sección 4) */
+  background: #000 url("assets/intro/galaxia.jpg") center / cover no-repeat;
 
   /* Escala de referencia para ubicar el contenido: el mayor entre el alto
      de la pantalla y 2/3 del ancho (así las proporciones se mantienen en PC y celular). */
@@ -150,10 +149,10 @@ body.is-intro {
 
   /* Alto uniforme de los logos de marcas */
   --brand-h: clamp(34px, 4.2vw, 56px);
-  /* Ancho del camión (dibujo de 540 x 280); en pantallas bajas también se limita por el alto */
+  /* Ancho del camión (dibujo de 600 x 320); en pantallas bajas también se limita por el alto */
   --truck-w: min(clamp(280px, 32vw, 460px), 62vh);
-  /* Alto del camión desde el techo hasta la base de las llantas (252 de 280) */
-  --truck-h: calc(var(--truck-w) * 252 / 540);
+  /* Alto del camión desde el techo de la caja (y = 34) hasta la base de las llantas (y = 292) */
+  --truck-h: calc(var(--truck-w) * 258 / 600);
 
   /* Carretera: altura donde se apoyan las llantas (un poco debajo del centro).
      En pantallas muy bajas se limita para que el botón siga cabiendo debajo. */
@@ -172,13 +171,13 @@ body.is-intro {
   --btn-glow: rgba(248, 250, 240, 0.28);
 }
 
-/* ---------- 4. Bienvenida: fondo animado ----------
-   Sobre el degradado verde-negro:
-   - un resplandor verde detrás del camión que respira despacio,
-   - destellos tipo bokeh (círculos de luz desenfocados, verdes y dorados)
-     que flotan hacia la izquierda, como luces de la calle al pasar.
-   Las estelas de luz del camión están en su dibujo (sección 7).
-   Todo se anima con transform/opacity. */
+/* ---------- 4. Bienvenida: estrellas que titilan ----------
+   La galaxia es una imagen fija (sección 3). Encima:
+   - estrellas que se encienden y se apagan despacio, cada una a su ritmo
+     (app.js, sección 1.1, las crea con posición, tamaño y tiempos al azar;
+     no pone ninguna sobre la franja de las marcas),
+   - un velo oscuro muy suave detrás de las marcas para que se lean bien.
+   Solo se anima opacity/transform. */
 .intro__bg {
   position: absolute;
   inset: 0;
@@ -186,75 +185,56 @@ body.is-intro {
   pointer-events: none;
 }
 
-/* Resplandor que respira, centrado a la altura de la carretera */
-.intro__glow {
+/* Velo oscuro detrás de las marcas (las estrellas de la imagen no compiten con ellas) */
+.intro__veil {
   position: absolute;
   left: 50%;
-  top: var(--road-y);
-  width: 140vmax;
-  height: 70vmax;
-  margin: -35vmax 0 0 -70vmax;
-  background: radial-gradient(closest-side, rgba(46, 230, 90, 0.12), rgba(46, 230, 90, 0) 100%);
-  animation: intro-glow-breathe 5s var(--ease-sine) infinite alternate;
-  will-change: transform, opacity;
+  top: var(--brands-y);
+  width: min(110%, 760px);
+  height: calc(var(--brand-h) * 3.2);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(0, 8, 4, 0.55), rgba(0, 8, 4, 0) 100%);
 }
 
-@keyframes intro-glow-breathe {
-  from { opacity: 0.55; transform: scale(0.94); }
-  to   { opacity: 1;    transform: scale(1.05); }
-}
-
-/* --- Destellos (partículas) ---
-   app.js crea cada partícula con su posición, tamaño, duración y retraso. */
-.intro-sparks {
+.intro-stars {
   position: absolute;
   inset: 0;
 }
 
-/* Bokeh: círculo de luz desenfocado (verde por defecto) */
-.intro-spark {
+/* Estrella: punto blanco con un halo verdoso */
+.intro-star {
   position: absolute;
-  width: var(--size, 4px);
-  height: var(--size, 4px);
+  width: var(--size, 2px);
+  height: var(--size, 2px);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(170, 255, 170, 0.95) 0%, rgba(46, 230, 90, 0.55) 45%, rgba(46, 230, 90, 0) 72%);
-  opacity: 0;
-  animation: intro-spark-drift var(--dur, 9s) linear var(--delay, 0s) infinite;
-  will-change: transform, opacity;
+  background: #FFFFFF;
+  box-shadow: 0 0 calc(var(--size, 2px) * 2.5) calc(var(--size, 2px) * 0.6) rgba(190, 255, 225, 0.7);
+  opacity: 0.1;
+  animation: intro-star-twinkle var(--dur, 3s) var(--ease-sine) var(--delay, 0s) infinite;
+  will-change: opacity, transform;
 }
 
-/* Bokeh dorado (como las luces cálidas de la foto de referencia) */
-.intro-spark--gold {
-  background: radial-gradient(circle, rgba(255, 236, 180, 0.95) 0%, rgba(255, 170, 40, 0.55) 45%, rgba(255, 170, 40, 0) 72%);
-}
-
-/* Destello grande: pequeña cruz de luz */
-.intro-spark--glint {
-  background: #E9FFE6;
-  box-shadow: 0 0 10px 3px rgba(46, 230, 90, 0.9);
-}
-
-.intro-spark--glint::before,
-.intro-spark--glint::after {
+/* Estrellas grandes: pequeña cruz de luz */
+.intro-star--flare::before,
+.intro-star--flare::after {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 600%;
+  width: 700%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(220, 255, 215, 0.9), transparent);
+  background: linear-gradient(90deg, transparent, rgba(235, 255, 245, 0.9), transparent);
   transform: translate(-50%, -50%);
 }
 
-.intro-spark--glint::after {
+.intro-star--flare::after {
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
-@keyframes intro-spark-drift {
-  0%   { transform: translate3d(0, 0, 0);                  opacity: 0; }
-  15%  { opacity: var(--alpha, 0.9); }
-  85%  { opacity: var(--alpha, 0.9); }
-  100% { transform: translate3d(var(--dx, -30vw), var(--dy, -4vh), 0); opacity: 0; }
+/* Brilla y se apaga: casi invisible -> brillo máximo -> casi invisible */
+@keyframes intro-star-twinkle {
+  0%, 100% { opacity: 0.08; transform: scale(0.6); }
+  50%      { opacity: var(--peak, 1); transform: scale(1); }
 }
 
 
@@ -338,17 +318,16 @@ body.is-intro {
    - las llantas giran en sentido horario,
    - la carrocería vibra con un rebote corto, como sobre la pista,
    - la sombra se encoge y estira un poco al ritmo del rebote,
-   - deja estelas de luz detrás (efecto de larga exposición),
    - su caja muestra mensajes que suben cada 2 s. */
 .truck {
   position: absolute;
   left: 0;
   right: 0;
   margin-inline: auto;
-  /* Las llantas terminan en y = 252 de 280: se baja el dibujo 28/540 de su ancho */
-  bottom: calc(100% - var(--road-y) - var(--truck-w) * 28 / 540);
+  /* Las llantas terminan en y = 292 de 320: se baja el dibujo 28/600 de su ancho */
+  bottom: calc(100% - var(--road-y) - var(--truck-w) * 28 / 600);
   width: var(--truck-w);
-  aspect-ratio: 540 / 280;
+  aspect-ratio: 600 / 320;
 }
 
 /* Vehículo completo: es lo que sale por la derecha al pulsar "Bienvenido" (sección 8.2) */
@@ -392,31 +371,10 @@ body.is-intro {
   animation: truck-shadow-pulse 0.5s var(--ease-sine) infinite alternate;
 }
 
-/* Estelas de luz: los destellos corren alejándose del camión (hacia el final de cada curva) */
-.truck__streak {
-  stroke-dasharray: 90 410;
-  animation: truck-streak-run var(--dur, 1s) linear var(--delay, 0s) infinite;
-}
-
-@keyframes truck-streak-run {
-  from { stroke-dashoffset: 0; }
-  to   { stroke-dashoffset: -500; }
-}
-
-/* Las estelas continuas laten suave, como luz viva */
-.truck__lights-core {
-  animation: truck-lights-flicker 1.8s var(--ease-sine) infinite alternate;
-}
-
-@keyframes truck-lights-flicker {
-  from { opacity: 0.6; }
-  to   { opacity: 0.85; }
-}
-
 /* Mensajes de la caja: esperan abajo, el activo está al centro y el que sale se va hacia arriba */
 .truck__ad {
   opacity: 0;
-  transform: translateY(80px);
+  transform: translateY(100px);
   transition: transform 700ms var(--ease-in-out), opacity 700ms var(--ease-in-out);
 }
 
@@ -427,13 +385,13 @@ body.is-intro {
 
 .truck__ad.is-leaving {
   opacity: 0;
-  transform: translateY(-80px);
+  transform: translateY(-100px);
 }
 
 /* Texto de los mensajes: verde del logo, grande y en negrita (mismo alto visual que el logo) */
 .truck__ad-text {
   fill: #143A29;
-  font: 800 44px "Helvetica Neue", Arial, sans-serif;
+  font: 800 50px "Helvetica Neue", Arial, sans-serif;
   letter-spacing: 1px;
   text-anchor: middle;
 }
@@ -4998,9 +4956,6 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
     transform: translateX(-50%) translateY(26px);
   }
 
-  .intro__glow,
-  .truck__streak,
-  .truck__lights-core,
   .truck__wheel,
   .truck__body,
   .truck__shadow {
