@@ -700,7 +700,8 @@
            enfocarlos con el teclado para poder hacer clic (solo CSS, sin JS).
            Estilos en style.css (9.17). Íconos en assets/serviciotec/.
            Cada acceso lleva data-ayuda: Servicio técnico, Pedidos por mayor y Atención
-           abren WhatsApp y Garantía abre su PDF (app.js, sección 14).
+           abren WhatsApp (app.js, sección 14); Garantía abre su documento
+           en la ventana de documentos (data-documento, sección 23).
            ===================================================== -->
       <section class="ayuda-radial" aria-labelledby="ayuda-radial-title">
         <!-- Título editable -->
@@ -727,7 +728,7 @@
               <span class="ayuda-radial__label">Atención al cliente</span>
             </button>
             <!-- Arranca abajo a la izquierda · hover naranja -->
-            <button class="ayuda-radial__btn ayuda-radial__btn--garantia" type="button" data-ayuda="garantia">
+            <button class="ayuda-radial__btn ayuda-radial__btn--garantia" type="button" data-ayuda="garantia" data-documento="politica-de-garantia">
               <img class="ayuda-radial__icon" src="assets/serviciotec/garantia.png" alt="" width="34" height="34" loading="lazy" decoding="async">
               <span class="ayuda-radial__label">Garantía</span>
             </button>
@@ -1258,6 +1259,32 @@
     </dialog>
 
     <!-- =====================================================
+         VENTANA DE DOCUMENTOS (Privacidad, Términos, Garantía y Servicio técnico)
+         Se abre dentro de la misma página con cualquier enlace o botón que lleve
+         data-documento="nombre-del-archivo" (sin extensión).
+         · Muestra la página assets/legal/<nombre>.html (se lee bien en celular).
+         · "Descargar PDF" baja assets/legal/<nombre>.pdf.
+         Se llena desde app.js (sección 23). Estilos en style.css (9.23).
+         ===================================================== -->
+    <dialog class="hv-doc" id="hv-doc" aria-labelledby="hv-doc-titulo">
+      <div class="hv-doc__box">
+        <!-- Barra superior: título, descargar y cerrar -->
+        <div class="hv-doc__bar">
+          <h2 id="hv-doc-titulo" class="hv-doc__titulo" data-doc="titulo">Documento</h2>
+          <a class="hv-doc__descargar" data-doc="descargar" href="#" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+            <span>Descargar PDF</span>
+          </a>
+          <button class="hv-pd__close hv-doc__close" type="button" data-doc="cerrar" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <!-- Contenido del documento -->
+        <iframe class="hv-doc__marco" data-doc="marco" title="Documento" src="about:blank"></iframe>
+      </div>
+    </dialog>
+
+    <!-- =====================================================
          FASE 14 · PIE DE PÁGINA (FOOTER)
          Fondo oscuro de borde a borde (estilo Sony Store Bolivia), por encima
          del fondo de estrellas. Estilos en style.css (9.18; celular en 10).
@@ -1354,20 +1381,25 @@
             <div class="hv-footer__panel-inner">
               <!-- EDITAR AQUÍ · Línea 1 (gris tenue): -->
               <p class="hv-footer__legal-line hv-footer__legal-line--muted">© 2026 HOMEVERDE. TODOS LOS DERECHOS RESERVADOS.</p>
-              <!-- EDITAR AQUÍ · Línea 2 (blanco en negrita). Abre el PDF de la Política de Privacidad
-                   (assets/legal/; su fuente editable está en HOMEVERDE PRO/documentos/legales/). -->
+              <!-- EDITAR AQUÍ · Línea 2 (blanco en negrita). Los enlaces legales llevan data-documento:
+                   se abren en la ventana de documentos (app.js, sección 23); el href al PDF queda de respaldo.
+                   Las páginas y los PDF están en assets/legal/. -->
               <p class="hv-footer__legal-line hv-footer__legal-line--strong hv-footer__legal-line--privacidad">
-                <a class="hv-footer__legal-link" href="assets/legal/politica-de-privacidad.pdf" target="_blank" rel="noopener">POLÍTICA DE PRIVACIDAD DE LA EMPRESA HOMEVERDE, LTDA.</a>
+                <a class="hv-footer__legal-link" href="assets/legal/politica-de-privacidad.pdf" data-documento="politica-de-privacidad">POLÍTICA DE PRIVACIDAD DE LA EMPRESA HOMEVERDE, LTDA.</a>
                 <span>© 2026 HOMEVERDE LTDA. TODOS LOS DERECHOS RESERVADOS.</span>
               </p>
               <!-- EDITAR AQUÍ · Línea 3 (blanco en negrita, mismo estilo que la Política de Privacidad).
-                   Abre el PDF de los Términos y Condiciones (assets/legal/). -->
+                   Abre los Términos y Condiciones en la ventana de documentos. -->
               <p class="hv-footer__legal-line hv-footer__legal-line--strong hv-footer__legal-line--terminos">
-                <a class="hv-footer__legal-link" href="assets/legal/terminos-y-condiciones.pdf" target="_blank" rel="noopener">TÉRMINOS Y CONDICIONES DE LA EMPRESA HOMEVERDE, LTDA.</a>
+                <a class="hv-footer__legal-link" href="assets/legal/terminos-y-condiciones.pdf" data-documento="terminos-y-condiciones">TÉRMINOS Y CONDICIONES DE LA EMPRESA HOMEVERDE, LTDA.</a>
               </p>
-              <!-- EDITAR AQUÍ · Línea 4 (mismo estilo). Abre el PDF de la Política de Garantía (assets/legal/). -->
+              <!-- EDITAR AQUÍ · Línea 4 (mismo estilo). Abre la Política de Garantía en la ventana de documentos. -->
               <p class="hv-footer__legal-line hv-footer__legal-line--strong hv-footer__legal-line--garantia">
-                <a class="hv-footer__legal-link" href="assets/legal/politica-de-garantia.pdf" target="_blank" rel="noopener">POLÍTICA DE GARANTÍA DE LA EMPRESA HOMEVERDE, LTDA.</a>
+                <a class="hv-footer__legal-link" href="assets/legal/politica-de-garantia.pdf" data-documento="politica-de-garantia">POLÍTICA DE GARANTÍA DE LA EMPRESA HOMEVERDE, LTDA.</a>
+              </p>
+              <!-- EDITAR AQUÍ · Línea 5 (mismo estilo). Abre la Política de Servicio Técnico en la ventana de documentos. -->
+              <p class="hv-footer__legal-line hv-footer__legal-line--strong hv-footer__legal-line--servicio">
+                <a class="hv-footer__legal-link" href="assets/legal/politica-de-servicio-tecnico.pdf" data-documento="politica-de-servicio-tecnico">POLÍTICA DE SERVICIO TÉCNICO DE LA EMPRESA HOMEVERDE, LTDA.</a>
               </p>
             </div>
           </div>

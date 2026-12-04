@@ -31,6 +31,7 @@
         9.20 Detalle de producto (ventana <dialog>)
         9.21 Carrito, nota de venta, pedido enviado y aviso "Agregado al carrito"
        9.22 Acceso (Google / invitado), corazón de favoritos y vista #/favoritos
+        9.23 Ventana de documentos (Privacidad, Términos, Garantía y Servicio técnico)
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -5724,6 +5725,98 @@ body.hv-sin-scroll {
 }
 
 
+/* ===== 9.23 Ventana de documentos (Privacidad, Términos, Garantía y Servicio técnico) =====
+   <dialog id="hv-doc">: app.js (sección 23) la abre con data-documento.
+   Barra con título, "Descargar PDF" y ✕; debajo, la página del documento en un marco.
+   PC: ventana centrada de lectura. Celular: ocupa casi toda la pantalla (ver sección 10). */
+.hv-doc {
+  width: min(860px, calc(100vw - 40px));
+  height: calc(100vh - 40px);
+  height: calc(100dvh - 40px);
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--hv-white);
+  color: var(--hv-text);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.hv-doc::backdrop {
+  background: rgba(5, 30, 20, 0.55);
+}
+
+.hv-doc[open] {
+  animation: hv-pd-in 260ms var(--ease-out);
+}
+
+.hv-doc__box {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Barra superior */
+.hv-doc__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 22px;
+  border-bottom: 1px solid var(--hv-border);
+}
+
+.hv-doc__titulo {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 800 18px/1.25 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-dark);
+}
+
+/* Botón "Descargar PDF" (píldora verde) */
+.hv-doc__descargar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--hv-primary-dark);
+  color: var(--hv-white);
+  font: 700 13.5px/1 "Helvetica Neue", Arial, sans-serif;
+  text-decoration: none;
+}
+
+.hv-doc__descargar:hover {
+  background: var(--hv-primary-mid);
+}
+
+.hv-doc__descargar svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* La ✕ va en la barra (no flota como en el detalle de producto) */
+.hv-doc__close {
+  position: static;
+  flex-shrink: 0;
+}
+
+/* Marco con la página del documento */
+.hv-doc__marco {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--hv-white);
+}
+
+
 /* ---------- 10. Celular y tablet ---------- */
 
 /* Pie de página en celular: acordeón estilo Dismac.
@@ -5850,7 +5943,7 @@ body.hv-sin-scroll {
     margin-left: 0;
   }
 
-  /* Orden en celular: © tenue → Privacidad → Términos y Condiciones → Garantía → © negrita.
+  /* Orden en celular: © tenue → Privacidad → Términos → Garantía → Servicio técnico → © negrita.
      La línea 2 "se abre" (display: contents) para que su enlace y su copyright
      se puedan ordenar por separado dentro del desplegable. */
   .hv-footer__legal .hv-footer__panel-inner {
@@ -5868,7 +5961,8 @@ body.hv-sin-scroll {
   }
 
   .hv-footer__legal .hv-footer__legal-line--terminos,
-  .hv-footer__legal .hv-footer__legal-line--garantia {
+  .hv-footer__legal .hv-footer__legal-line--garantia,
+  .hv-footer__legal .hv-footer__legal-line--servicio {
     padding-bottom: 0;                 /* ya no es lo último: no lleva el aire final */
   }
 
@@ -6861,6 +6955,39 @@ body.hv-sin-scroll {
   }
 }
 
+
+/* Ventana de documentos en celular (sección 9.23): casi toda la pantalla y
+   "Descargar PDF" queda solo con su ícono para que el título tenga espacio */
+@media (max-width: 560px) {
+  .hv-doc {
+    width: calc(100vw - 16px);
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+    border-radius: 16px;
+  }
+
+  .hv-doc__bar {
+    gap: 8px;
+    padding: 10px 10px 10px 16px;
+  }
+
+  .hv-doc__titulo {
+    font-size: 16px;
+  }
+
+  .hv-doc__descargar {
+    padding: 10px;
+  }
+
+  .hv-doc__descargar span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 
 /* ---------- 11. Movimiento reducido ----------
    Sin desplazamientos ni rebotes: solo estado crema fijo y fundidos de opacidad.

@@ -1,0 +1,122 @@
+/* =============================================================
+   HOMEVERDE — Estilo común de los documentos legales (PDF)
+   Se usa en politica-de-privacidad.html, terminos-y-condiciones.html,
+   politica-de-garantia.html y politica-de-servicio-tecnico.html.
+   Las páginas se ven dentro de la ventana del sitio (app.js, sección 24)
+   y de ellas se imprimen los PDF (HOMEVERDE PRO/documentos/legales/generar-pdf.ps1).
+   ============================================================= */
+
+/* Hoja A4 con márgenes de impresión */
+@page {
+  size: A4;
+  margin: 18mm 18mm 20mm;
+}
+
+/* Texto base: legible y sobrio */
+body {
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: #1f2a24;
+  margin: 0;
+}
+
+/* Encabezado: logo + franja verde */
+.doc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 3px solid #1f6b3a;
+  margin-bottom: 18px;
+}
+
+.doc-header img {
+  height: 34px;
+}
+
+.doc-header .doc-empresa {
+  font-size: 8.5pt;
+  color: #5b6b62;
+  text-align: right;
+  line-height: 1.4;
+}
+
+/* Título y fecha */
+h1 {
+  font-size: 19pt;
+  color: #1f6b3a;
+  margin: 0 0 4px;
+  letter-spacing: 0.01em;
+}
+
+.doc-fecha {
+  font-size: 9pt;
+  color: #5b6b62;
+  margin: 0 0 18px;
+}
+
+/* Secciones numeradas */
+h2 {
+  font-size: 12pt;
+  color: #1f6b3a;
+  margin: 20px 0 6px;
+  break-after: avoid;
+}
+
+p, li {
+  margin: 0 0 7px;
+}
+
+ul {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+/* Recuadro destacado (resumen o aviso) */
+.doc-nota {
+  background: #eef6f0;
+  border-left: 4px solid #1f6b3a;
+  padding: 10px 14px;
+  margin: 0 0 14px;
+  break-inside: avoid;
+}
+
+/* Pie del documento */
+.doc-pie {
+  margin-top: 26px;
+  padding-top: 10px;
+  border-top: 1px solid #d6dfd9;
+  font-size: 8.5pt;
+  color: #5b6b62;
+}
+
+a {
+  color: #1f6b3a;
+}
+
+/* En pantalla (ventana del sitio): aire alrededor y ancho de lectura.
+   No afecta al PDF, que usa los márgenes de @page. */
+@media screen {
+  body {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 20px 32px;
+  }
+}
+
+/* Celular: encabezado y título más compactos */
+@media screen and (max-width: 560px) {
+  body {
+    padding: 18px 16px 28px;
+    font-size: 15px;
+  }
+
+  .doc-header img {
+    height: 28px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
