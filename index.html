@@ -851,7 +851,7 @@
     <!-- =====================================================
          DETALLE DE PRODUCTO (ventana sobre la página)
          Se abre al tocar un producto en la portada o en el catálogo.
-         Fotos (hasta 5), marca, precio, descuento, garantía y descripción.
+         Fotos (hasta 5), marca, precio normal tachado y precio de descuento, garantía y descripción.
          Se cierra con la ✕, tocando fuera, con Escape o con el botón "atrás" del celular.
          Se llena desde app.js (sección 18). Estilos en style.css (9.20).
          ===================================================== -->
@@ -865,7 +865,6 @@
         <div class="hv-pd__gallery">
           <div class="hv-pd__stage">
             <img class="hv-pd__img" data-pd="foto" src="assets/homeverde-logo.png" alt="">
-            <span class="hv-pd__badge" data-pd="badge" hidden></span>
             <button class="hv-pd__arrow hv-pd__arrow--prev" type="button" data-pd="anterior" aria-label="Foto anterior">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
             </button>
@@ -886,7 +885,6 @@
           <div class="hv-pd__prices">
             <s class="hv-pd__price-old" data-pd="precio-antes" hidden></s>
             <strong class="hv-pd__price" data-pd="precio"></strong>
-            <span class="hv-pd__save" data-pd="ahorro" hidden></span>
           </div>
           <p class="hv-pd__warranty" data-pd="garantia-linea" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.7 7 9 4-1.3 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
