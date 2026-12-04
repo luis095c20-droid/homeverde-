@@ -10,7 +10,18 @@
 
   <!-- Estilos y comportamiento propios del panel (no usa style.css ni app.js de la tienda) -->
   <link rel="stylesheet" href="panel.css">
+  <!-- panel.js: base (sesión, menú, herramientas compartidas y Roles).
+       panel/*.js: un archivo por módulo; cada uno se registra en panel.js -->
   <script src="panel.js" defer></script>
+  <script src="panel/dashboard.js" defer></script>
+  <script src="panel/pedidos.js" defer></script>
+  <script src="panel/productos.js" defer></script>
+  <script src="panel/categorias.js" defer></script>
+  <script src="panel/inventario.js" defer></script>
+  <script src="panel/clientes.js" defer></script>
+  <script src="panel/reportes.js" defer></script>
+  <script src="panel/configuracion.js" defer></script>
+  <script src="panel/historial.js" defer></script>
 </head>
 <body class="pn">
 
@@ -172,6 +183,30 @@
       </div>
     </div>
   </dialog>
+
+  <!-- =========================================================
+       VENTANA GENÉRICA DE FORMULARIO
+       La llenan los módulos: producto, categoría, marca, importar inventario…
+       data-ancho="grande" la hace más ancha (producto, importación).
+       ========================================================= -->
+  <dialog class="pn-dialogo pn-dialogo--ventana" id="pn-ventana" aria-labelledby="pn-ventana-titulo">
+    <form class="pn-dialogo__caja" data-pn="ventana-form" novalidate>
+      <div class="pn-dialogo__cabecera">
+        <h2 id="pn-ventana-titulo" data-pn="ventana-titulo">Ventana</h2>
+        <button class="pn-icono-btn" type="button" data-pn="cerrar-ventana" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <!-- Contenido del formulario (lo pone cada módulo) -->
+      <div class="pn-dialogo__cuerpo" data-pn="ventana-cuerpo"></div>
+      <p class="pn-dialogo__fallo" data-pn="ventana-fallo" role="alert" hidden></p>
+      <div class="pn-dialogo__acciones">
+        <button class="pn-btn" type="button" data-pn="cerrar-ventana">Cancelar</button>
+        <button class="pn-btn pn-btn--primario" type="submit" data-pn="ventana-guardar">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
 
   <!-- Aviso corto abajo (guardado, error…) -->
   <div class="pn-toast" data-pn="toast" role="status" aria-live="polite" hidden></div>

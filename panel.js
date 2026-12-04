@@ -7,7 +7,9 @@
    5. Arranque: comprobar que es trabajador y armar el panel
    6. Cerrar sesión segura
    7. Módulo: Roles de trabajadores
-   8. Módulos que llegan en las siguientes partes
+   8. Caja de herramientas "PN" para los demás módulos y arranque
+   Los demás módulos viven en la carpeta panel/ (un archivo por módulo) y se
+   registran con PN.modulo("id", dibujar). Todos usan las herramientas de aquí.
    ============================================================= */
 
 (() => {
@@ -193,6 +195,290 @@
   const iniciales = (nombre) => String(nombre || "").trim().split(/\s+/).slice(0, 2)
     .map((p) => p[0]?.toUpperCase() || "").join("") || "HV";
 
+  // Texto para comparar en buscadores: sin mayúsculas ni tildes ("Línea" → "linea")
+  const normal = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+  // Precio en bolivianos con formato boliviano: 4799.5 → "Bs 4.799,50"
+  const bs = (monto) => {
+    const [entero, dec] = Number(monto || 0).toFixed(2).split(".");
+    return `Bs ${entero.replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${dec}`;
+  };
+
+  // Fechas en hora de Bolivia: "04/12/2026 14:35" y "04/12/2026"
+  const fechaHora = (iso) => (iso ? new Date(iso).toLocaleString("es-BO", {
+    timeZone: "America/La_Paz", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
+  }) : "—");
+  const fecha = (iso) => (iso ? new Date(iso).toLocaleDateString("es-BO", {
+    timeZone: "America/La_Paz", day: "2-digit", month: "2-digit", year: "numeric",
+  }) : "—");
+
+  // Identificador sin tildes ni espacios para categorías y marcas ("Línea Blanca" → "linea_blanca")
+  const crearSlug = (texto) => normal(texto).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "item";
+
+
+  /* ---------- 3b. Herramientas compartidas por los módulos ----------
+     A) Archivos en Supabase Storage (fotos, logos, PDFs)
+     B) Librerías que se cargan solo cuando se usan (Excel y PDF)
+     C) Ventana genérica de formulario (productos, categorías, marcas…)
+     D) Descargar archivos */
+
+  /* --- A) Storage ---
+     Carpetas públicas: productos y marcas (Inventario y Administrador), categorias y
+     documentos (solo Administrador). La ruta guardada en la tabla es la del archivo dentro
+     de su carpeta; la tienda arma la dirección pública con ella. */
+  const SIN_FOTO = "assets/homeverde-logo.png";
+  const urlArchivo = (ruta, carpeta) => {
+    if (!ruta) return SIN_FOTO;
+    if (/^(https?:)?\/\//.test(ruta) || ruta.startsWith("assets/")) return ruta;
+    return `${SUPABASE_URL}/storage/v1/object/public/${carpeta}/${ruta}`;
+  };
+  // Solo se borran de Storage los archivos subidos desde el panel (no los de assets/)
+  const esDeStorage = (ruta) => Boolean(ruta) && !/^(https?:)?\/\//.test(ruta) && !ruta.startsWith("assets/");
+
+  async function subirArchivo(carpeta, ruta, archivo, tipo) {
+    const pase = await paseVigente();
+    if (!pase) throw new Error(mensajeDeError(null, 401));
+    let res;
+    try {
+      res = await fetch(`${SUPABASE_URL}/storage/v1/object/${carpeta}/${ruta}`, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY, Authorization: `Bearer ${pase}`,
+          "Content-Type": tipo || archivo.type || "application/octet-stream", "x-upsert": "true",
+        },
+        body: archivo,
+      });
+    } catch {
+      throw new Error(mensajeDeError(null, 0));
+    }
+    if (!res.ok) {
+      const datos = await res.json().catch(() => null);
+      if (res.status === 413 || /size/i.test(datos?.message || "")) throw new Error("El archivo es demasiado pesado.");
+      throw new Error(res.status === 403 || res.status === 400
+        ? "No se pudo subir el archivo (revisa el tipo de archivo y tu cargo)."
+        : mensajeDeError(datos, res.status));
+    }
+    return ruta;
+  }
+
+  // Borra archivos de Storage. Si falla no detiene nada (solo quedaría un archivo suelto).
+  async function borrarArchivos(carpeta, rutas) {
+    const lista = rutas.filter(esDeStorage);
+    if (!lista.length) return;
+    const pase = await paseVigente();
+    await fetch(`${SUPABASE_URL}/storage/v1/object/${carpeta}`, {
+      method: "DELETE",
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${pase}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: lista }),
+    }).catch(() => {});
+  }
+
+  // Foto lista para la tienda: se achica (máx. 1400 px) y se convierte a WebP (pesa mucho menos)
+  async function aWebp(archivo, maximo = 1400) {
+    if (!/^image\//.test(archivo.type)) throw new Error("Elige una imagen (JPG, PNG o WebP).");
+    const url = URL.createObjectURL(archivo);
+    try {
+      const img = await new Promise((ok, mal) => {
+        const i = new Image();
+        i.onload = () => ok(i);
+        i.onerror = () => mal(new Error("No se pudo leer la imagen."));
+        i.src = url;
+      });
+      const escala = Math.min(1, maximo / Math.max(img.naturalWidth, img.naturalHeight));
+      const lienzo = document.createElement("canvas");
+      lienzo.width = Math.round(img.naturalWidth * escala);
+      lienzo.height = Math.round(img.naturalHeight * escala);
+      lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
+      const blob = await new Promise((ok) => lienzo.toBlob(ok, "image/webp", 0.86));
+      if (!blob) throw new Error("Tu navegador no pudo convertir la imagen.");
+      return blob;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  /* --- B) Librerías bajo demanda ---
+     Excel (SheetJS) y PDF (jsPDF + tablas) pesan; se descargan solo al exportar o importar. */
+  const scriptsCargados = {};
+  const cargarScript = (src) => (scriptsCargados[src] ??= new Promise((ok, mal) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = ok;
+    s.onerror = () => { delete scriptsCargados[src]; mal(new Error("No se pudo cargar la herramienta. Revisa tu conexión.")); };
+    document.head.append(s);
+  }));
+  async function libreriaExcel() {
+    await cargarScript("assets/vendor/xlsx.full.min.js");
+    return window.XLSX;
+  }
+  async function libreriaPdf() {
+    await cargarScript("assets/vendor/jspdf.umd.min.js");
+    await cargarScript("assets/vendor/jspdf.plugin.autotable.min.js");
+    return window.jspdf.jsPDF;
+  }
+  // Lector de PDF (para importar el inventario desde un PDF)
+  async function lectorPdf() {
+    const pdfjs = await import(new URL("assets/vendor/pdf.min.mjs", document.baseURI).href);
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL("assets/vendor/pdf.worker.min.mjs", document.baseURI).href;
+    return pdfjs;
+  }
+
+  // Logo para los PDFs: se achica a 480 px de ancho (así el PDF pesa poco) y se guarda
+  let logoPdf = null;
+  async function logoParaPdf() {
+    if (logoPdf) return logoPdf;
+    const img = await new Promise((ok, mal) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = mal;
+      i.src = "assets/homeverde-logo.png";
+    });
+    const lienzo = document.createElement("canvas");
+    lienzo.width = 480;
+    lienzo.height = Math.round((img.naturalHeight / img.naturalWidth) * 480);
+    lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
+    logoPdf = { datos: lienzo.toDataURL("image/png"), proporcion: lienzo.height / lienzo.width };
+    return logoPdf;
+  }
+
+  // PDF con el encabezado de Home Verde (logo, título y fecha). Devuelve { doc, y } listo para tablas.
+  async function nuevoPdf(titulo, subtitulo = "", horizontal = false) {
+    const JsPDF = await libreriaPdf();
+    const doc = new JsPDF({ unit: "mm", format: "a4", orientation: horizontal ? "landscape" : "portrait", compress: true });
+    const ancho = doc.internal.pageSize.getWidth();
+    try {
+      const logo = await logoParaPdf();
+      doc.addImage(logo.datos, "PNG", 14, 10, 48, 48 * logo.proporcion);
+    } catch { /* sin logo: el PDF sale igual */ }
+    doc.setFont("helvetica", "bold").setFontSize(15).setTextColor(5, 56, 36).text(titulo, 14, 28);
+    doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(90);
+    doc.text(`Generado: ${fechaHora(new Date().toISOString())} · ${yo?.nombre || ""}`, ancho - 14, 15, { align: "right" });
+    if (subtitulo) doc.text(subtitulo, 14, 34);
+    return { doc, y: subtitulo ? 39 : 34 };
+  }
+  // Estilo común de las tablas de los PDFs
+  const ESTILO_TABLA_PDF = {
+    styles: { font: "helvetica", fontSize: 8.5, cellPadding: 1.8 },
+    headStyles: { fillColor: [5, 56, 36], textColor: 255, fontStyle: "bold" },
+    alternateRowStyles: { fillColor: [242, 244, 243] },
+    margin: { left: 14, right: 14 },
+  };
+  // Número de página al pie de cada hoja
+  function numerarPaginas(doc) {
+    const total = doc.getNumberOfPages();
+    for (let i = 1; i <= total; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8).setTextColor(120);
+      doc.text(`HOMEVERDE · Página ${i} de ${total}`, doc.internal.pageSize.getWidth() / 2,
+        doc.internal.pageSize.getHeight() - 7, { align: "center" });
+    }
+  }
+
+  /* --- C) Ventana genérica de formulario ---
+     ventana({ titulo, html, ancho, textoGuardar, alAbrir(form), alGuardar(form) })
+     alGuardar puede lanzar un error: el mensaje se muestra dentro de la ventana.
+     Si devuelve false, la ventana queda abierta. */
+  const dialogoVentana = document.getElementById("pn-ventana");
+  const formVentana = $("ventana-form");
+  let guardarVentana = null;
+
+  function ventana({ titulo, html, ancho = "", textoGuardar = "Guardar", sinGuardar = false, alAbrir, alGuardar }) {
+    $("ventana-titulo").textContent = titulo;
+    $("ventana-cuerpo").innerHTML = html;
+    $("ventana-fallo").hidden = true;
+    dialogoVentana.dataset.ancho = ancho;
+    const boton = $("ventana-guardar");
+    boton.textContent = textoGuardar;
+    boton.hidden = sinGuardar;
+    boton.disabled = false;
+    guardarVentana = alGuardar;
+    alAbrir?.(formVentana);
+    dialogoVentana.showModal();
+    $("ventana-cuerpo").scrollTop = 0;
+    formVentana.querySelector("input:not([type=hidden]):not([disabled]), textarea, select")?.focus();
+    return formVentana;
+  }
+  const cerrarVentana = () => dialogoVentana.close();
+  function falloVentana(texto) {
+    $("ventana-fallo").textContent = texto;
+    $("ventana-fallo").hidden = !texto;
+    if (texto) $("ventana-fallo").scrollIntoView({ block: "nearest" });
+  }
+  dialogoVentana.querySelectorAll('[data-pn="cerrar-ventana"]').forEach((b) => b.addEventListener("click", cerrarVentana));
+  formVentana.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!guardarVentana) return;
+    const boton = $("ventana-guardar");
+    const texto = boton.textContent;
+    falloVentana("");
+    boton.disabled = true;
+    boton.textContent = "Guardando…";
+    try {
+      const resultado = await guardarVentana(formVentana);
+      if (resultado !== false) cerrarVentana();
+    } catch (error) {
+      falloVentana(error.message);
+    } finally {
+      boton.disabled = false;
+      boton.textContent = texto;
+    }
+  });
+
+  /* --- D) Descargar ---
+     Guarda un archivo en la computadora o celular del trabajador. */
+  function descargar(blob, nombre) {
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement("a"), { href: url, download: nombre });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  const hoyArchivo = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/La_Paz" }); // 2026-12-04
+
+  // Cabecera de módulo (título, texto y botones a la derecha)
+  const cabecera = (titulo, texto, botones = "") => `
+    <div class="pn-cabecera">
+      <div>
+        <h1 class="pn-cabecera__titulo">${escapar(titulo)}</h1>
+        ${texto ? `<p class="pn-cabecera__texto">${texto}</p>` : ""}
+      </div>
+      ${botones ? `<div class="pn-cabecera__botones">${botones}</div>` : ""}
+    </div>`;
+  // Buscador reutilizable
+  const buscador = (placeholder, valor = "", clave = "buscar") => `
+    <label class="pn-buscador">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <span class="pn-oculto">${escapar(placeholder)}</span>
+      <input type="search" placeholder="${escapar(placeholder)}" data-campo="${clave}" value="${escapar(valor)}">
+    </label>`;
+  const cargandoHtml = (texto = "Cargando…") =>
+    `<div class="pn-cargando-lista"><span class="pn-spinner" aria-hidden="true"></span> ${escapar(texto)}</div>`;
+  const errorHtml = (error) => `<p class="pn-vacio pn-vacio--error">${escapar(error.message || error)}</p>`;
+  // Íconos sueltos que repiten varios módulos
+  const ICONO = {
+    mas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    excel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12l5 6M14 12l-5 6"/></svg>',
+    pdf: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+    subir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',
+    bajar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>',
+    imprimir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3"/><path d="M7 14h10v7H7z"/></svg>',
+  };
+
+  // Color del stock: rojo menos de 5, dorado de 5 a 9
+  const nivelStock = (n) => (n < 5 ? "rojo" : n < 10 ? "oro" : "ok");
+
+  // Estados del pedido (nombre visible y color)
+  const ESTADOS = {
+    pendiente: { nombre: "Pendiente", color: "oro" },
+    confirmado: { nombre: "Confirmado", color: "azul" },
+    enviado: { nombre: "Enviado", color: "lila" },
+    entregado: { nombre: "Entregado", color: "verde" },
+    cancelado: { nombre: "Cancelado", color: "rojo" },
+  };
+  const ESTADOS_VENTA = ["confirmado", "enviado", "entregado"]; // cuentan como venta
+  const DEPARTAMENTOS = ["La Paz", "Santa Cruz", "Cochabamba", "Oruro", "Potosí", "Chuquisaca", "Tarija", "Beni", "Pando"];
+
 
   /* ---------- 4. Barra lateral, menú y navegación ----------
      La dirección guarda el módulo abierto (#/roles, #/productos…): al recargar se queda
@@ -226,7 +512,8 @@
   });
   menu.addEventListener("click", () => menuCelular(false));
 
-  // Qué dibuja cada módulo (los que faltan muestran "en construcción", sección 8)
+  // Qué dibuja cada módulo. Roles está en este archivo; los demás se registran
+  // desde panel/*.js con PN.modulo() (sección 8).
   const DIBUJAR = {
     roles: () => dibujarRoles(),
   };
@@ -250,6 +537,7 @@
     $("topbar-modulo").textContent = titulo;
     document.title = `${titulo} | Panel HOMEVERDE`;
 
+    cerrarVentana();
     (DIBUJAR[modulo.id] || (() => dibujarPendiente(modulo)))();
     document.getElementById("pn-main").scrollTop = 0;
     window.scrollTo(0, 0);
@@ -396,7 +684,6 @@
       </div>`).join("");
 
     // B) Buscar: nombre, correo o celular (sin importar mayúsculas ni tildes)
-    const normal = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     const q = normal(filtroPersonal.trim());
     const filas = q
       ? personal.filter((p) => [p.nombre, p.correo, p.celular].some((v) => normal(v).includes(q)))
@@ -555,35 +842,33 @@
   }
 
 
-  /* ---------- 8. Módulos que llegan en las siguientes partes ----------
-     Mientras se construyen, muestran qué tendrán. */
-  const PROXIMAMENTE = {
-    dashboard: "Ingresos confirmados, pedidos por estado, productos más vendidos y alertas de inventario.",
-    pedidos: "Tarjetas de pedidos con filtros por estado, cambio de estado con confirmación y PDF de cada pedido.",
-    productos: "Tabla de productos con buscador, nuevo producto, edición con doble precio y fotos.",
-    categorias: "Categorías (mostrar en portada y plantilla A, B o C) y marcas con su logo.",
-    inventario: "Reposición rápida (−1, +1), importar y descargar el inventario en Excel o PDF.",
-    clientes: "Listado de clientes registrados con buscador por nombre o celular.",
-    reportes: "Reportes de pedidos (y de inventario para el Administrador Principal) con exportación.",
-    configuracion: "Números de WhatsApp, redes sociales y documentos legales.",
-    historial: "Bitácora de todo lo que hace el personal, por módulo, trabajador y fecha.",
-  };
-
+  /* ---------- 8. Caja de herramientas y arranque ----------
+     window.PN reúne lo que comparten los módulos de la carpeta panel/.
+     El panel arranca cuando ya se leyeron todos los archivos (DOMContentLoaded),
+     así cada módulo ya está registrado. */
   function dibujarPendiente(modulo) {
-    contenido.innerHTML = `
-      <div class="pn-cabecera">
-        <div>
-          <h1 class="pn-cabecera__titulo">${escapar(tituloModulo(modulo))}</h1>
-          <p class="pn-cabecera__texto">${escapar(PROXIMAMENTE[modulo.id] || "")}</p>
-        </div>
-      </div>
-      <div class="pn-tarjeta pn-proximamente">
-        <svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[modulo.id]}</svg>
-        <h2>Este módulo se está construyendo</h2>
-        <p>Llega en la siguiente parte del panel. Por ahora ya funciona <strong>Roles de trabajadores</strong>${yo.rol === "superadmin" ? "" : " (solo para el Administrador Principal)"}.</p>
-      </div>`;
+    contenido.innerHTML = cabecera(tituloModulo(modulo), "") +
+      `<div class="pn-tarjeta pn-proximamente"><h2>No se pudo cargar este módulo</h2>
+       <p>Recarga la página. Si sigue igual, revisa tu conexión.</p></div>`;
   }
 
+  window.PN = {
+    // Datos y conexión
+    api, SUPABASE_URL, get yo() { return yo; }, esAdmin: () => yo?.rol === "superadmin",
+    CARGOS, ESTADOS, ESTADOS_VENTA, DEPARTAMENTOS,
+    // Pantalla
+    contenido, $, escapar, aviso, confirmar, ventana, cerrarVentana, falloVentana,
+    cabecera, buscador, cargandoHtml, errorHtml, ICONO,
+    // Formatos
+    normal, bs, fecha, fechaHora, crearSlug, nivelStock, hoyArchivo,
+    // Archivos
+    urlArchivo, esDeStorage, subirArchivo, borrarArchivos, aWebp, descargar,
+    libreriaExcel, nuevoPdf, ESTILO_TABLA_PDF, numerarPaginas, lectorPdf,
+    // Registro de módulos
+    modulo: (id, dibujar) => { DIBUJAR[id] = dibujar; },
+    // ¿El módulo sigue abierto? (evita pintar datos que llegaron tarde en otro módulo)
+    abierto: (id) => location.hash === `#/${id}`,
+  };
 
-  arrancar();
+  document.addEventListener("DOMContentLoaded", arrancar);
 })();
