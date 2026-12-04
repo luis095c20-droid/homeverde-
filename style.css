@@ -5850,7 +5850,7 @@ body.hv-sin-scroll {
     margin-left: 0;
   }
 
-  /* Orden en celular: © tenue → Política de Privacidad → Términos y Condiciones → © negrita.
+  /* Orden en celular: © tenue → Privacidad → Términos y Condiciones → Garantía → © negrita.
      La línea 2 "se abre" (display: contents) para que su enlace y su copyright
      se puedan ordenar por separado dentro del desplegable. */
   .hv-footer__legal .hv-footer__panel-inner {
@@ -5867,7 +5867,8 @@ body.hv-sin-scroll {
     padding-bottom: 20px;              /* ahora es lo último del desplegable */
   }
 
-  .hv-footer__legal .hv-footer__legal-line--terminos {
+  .hv-footer__legal .hv-footer__legal-line--terminos,
+  .hv-footer__legal .hv-footer__legal-line--garantia {
     padding-bottom: 0;                 /* ya no es lo último: no lleva el aire final */
   }
 
