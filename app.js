@@ -15,6 +15,7 @@
   13. Banner 4 informativo (Fase 12): textos editables BANNER4_TEXTOS
   14. ¿Necesitas ayuda? (Fase 13): 4 accesos en órbita, solo CSS (sin código aquí)
   15. Pie de página (Fase 14): desplegables del acordeón en celular
+  16. Datos de la tienda desde Supabase (catálogo y marcas, con respaldo local)
    ============================================================= */
 
 (() => {
@@ -778,7 +779,9 @@
      Los botones solo llevan atributos data-* (data-categoria, data-action, data-producto-id):
      todavía no navegan ni agregan al carrito. */
 
-  // ▼▼▼ A) CONFIGURACIÓN DE CATEGORÍAS ▼▼▼
+  // ▼▼▼ A) CONFIGURACIÓN DE CATEGORÍAS (RESPALDO LOCAL) ▼▼▼
+  // Los datos reales vienen de Supabase (sección 16). Este arreglo solo se usa si la base
+  // de datos no responde, para que la portada nunca quede vacía.
   // Campos de cada producto: id, nombre, marca, codigo, precioAntes, precio, imagen, categoria, ventas.
   // El carrusel muestra los más vendidos primero ("ventas" de mayor a menor), hasta MAX_DESTACADOS.
   const MAX_DESTACADOS = 15;
@@ -1040,7 +1043,7 @@
         </div>
         <p class="cat-tpl-a__seal">${ICONS.check}<span>${escapeHtml(sello)}</span></p>
         <h3 class="cat-tpl-a__name" title="${escapeHtml(producto.nombre)}">${escapeHtml(producto.nombre)}</h3>
-        <p class="cat-tpl-a__code">${escapeHtml(producto.codigo)}</p>
+        <p class="cat-tpl-a__code">${escapeHtml(producto.marcaNombre || producto.codigo || "")}</p>
         <div class="cat-tpl-a__prices">
           ${producto.precioAntes > producto.precio
             ? `<s class="cat-tpl-a__price-old"><span class="hv-sr-only">Antes: </span>${priceText(producto.precioAntes)}</s>`
@@ -2036,7 +2039,10 @@
     "bajo-marcas": home.querySelector("#hv-cat-templates-bajo-marcas"),
   };
 
-  [...CATEGORIAS_DESTACADAS]
+  // Dibuja todas las categorías de portada (desde Supabase o desde el respaldo local).
+  function renderCategorias(listaCategorias) {
+    Object.values(ZONAS_CATEGORIAS).forEach((host) => host?.replaceChildren());
+    [...listaCategorias]
     .sort((a, b) => (a.orden || 0) - (b.orden || 0))
     .forEach((cat) => {
       const plantilla = PLANTILLAS[cat.plantilla];
@@ -2053,6 +2059,7 @@
       host.appendChild(section); // primero en la página, para poder medir las tarjetas
       plantilla.init?.(section);
     });
+  }
 
 
   /* ---------- 12. Conoce las marcas (Fase 10) ----------
@@ -2061,7 +2068,7 @@
      la acomoda sola (4 por fila en PC, 2 en celular) sin tocar el HTML ni el CSS.
      A futuro este arreglo vendrá de la base de datos / panel administrativo. */
 
-  /* --- A) Configuración de marcas ---
+  /* --- A) Configuración de marcas (RESPALDO LOCAL: las reales vienen de Supabase, sección 16) ---
      id:     identificador en minúsculas; se usa en data-marca (filtro futuro de productos)
      nombre: nombre visible para lectores de pantalla y texto alternativo del logo
      logo:   ruta del PNG negro en assets/logo_marcas/
@@ -2111,7 +2118,7 @@
     grid.replaceChildren(...items); // reemplaza todo: sirve también para volver a dibujar
   }
 
-  renderSeccionMarcas(MARCAS);
+  // El dibujo se hace en la sección 16, cuando llegan los datos (o con este respaldo).
 
   /* --- C) Botón cupón "Ver más" junto al título ---
      Mismo botón que en los Diseños B y C. Por ahora no navega: lleva
@@ -2171,4 +2178,136 @@
   }
 
   initFooterAcordeon();
+
+
+  /* ---------- 16. Datos de la tienda desde Supabase ----------
+     La portada lee categorías, productos, fotos, ventas y marcas de la base de datos
+     (Supabase, proyecto "homeverde"). Se usa la API REST directamente, sin librerías.
+     · La clave "publishable" es pública a propósito: la seguridad la dan los permisos
+       por rol (RLS) de la base de datos. Nunca poner aquí la clave secret / service_role.
+     · Si la base de datos no responde en TIEMPO_ESPERA_MS, se dibuja el respaldo local
+       (CATEGORIAS_DESTACADAS y MARCAS), así la portada nunca queda vacía.
+     A) Conexión   B) Lectura   C) Conversión al formato de las plantillas   D) Arranque */
+
+  /* --- A) Conexión --- */
+  const SUPABASE_URL = "https://cpntlauasawazttjajky.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_HBD55cuDPQmFJvgs_NRJGA_op4OHfhf";
+  const TIEMPO_ESPERA_MS = 6000;
+  // Sin foto: logo de Home Verde. Blanco en productos (sus tarjetas son oscuras)
+  // y verde en marcas (sus tarjetas son blancas).
+  const SIN_FOTO = { productos: "assets/logo-blanco.png", marcas: "assets/homeverde-logo.png",
+                     categorias: "assets/homeverde-logo.png" };
+  // Las categorías con orden 1 y 2 van debajo del Banner 3; las demás, debajo de "Conoce las marcas"
+  // (Tecnología y cualquier categoría nueva se apilan ahí, encima de "¿Necesitas ayuda?").
+  const ORDEN_MAX_ZONA_PRINCIPAL = 2;
+
+  // Pide datos a la API REST de Supabase (tablas con GET, funciones con POST /rpc/).
+  async function consultarSupabase(ruta, { rpc = false, signal } = {}) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${rpc ? `rpc/${ruta}` : ruta}`, {
+      method: rpc ? "POST" : "GET",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: rpc ? "{}" : undefined,
+      signal,
+    });
+    if (!res.ok) throw new Error(`Supabase ${res.status} en ${ruta}`);
+    return res.json();
+  }
+
+  // Ruta de imagen lista para usar: las de assets/ o URLs completas tal cual;
+  // las subidas desde el panel se piden a la carpeta pública de Storage.
+  const urlImagen = (ruta, carpeta) => {
+    if (!ruta) return SIN_FOTO[carpeta];
+    if (/^(https?:)?\/\//.test(ruta) || ruta.startsWith("assets/")) return ruta;
+    return `${SUPABASE_URL}/storage/v1/object/public/${carpeta}/${ruta}`;
+  };
+
+  /* --- B) Lectura: todo en paralelo --- */
+  async function leerDatosTienda(signal) {
+    const [categorias, productos, ventas, marcas] = await Promise.all([
+      consultarSupabase("categorias?select=*&mostrar_en_portada=eq.true&order=orden_portada", { signal }),
+      consultarSupabase(
+        "productos?select=id,nombre,precio,precio_descuento,mostrar_descuento,categoria_id," +
+        "elegido_plantilla_c,marca:marcas(slug,nombre),fotos:producto_fotos(ruta,es_portada,orden)",
+        { signal }),
+      consultarSupabase("ventas_por_producto", { rpc: true, signal }),
+      consultarSupabase("marcas?select=slug,nombre,logo&en_portada=eq.true&order=orden_portada", { signal }),
+    ]);
+    return { categorias, productos, ventas, marcas };
+  }
+
+  /* --- C) Conversión al formato que ya usan las plantillas A, B y C --- */
+  function convertirDatos({ categorias, productos, ventas, marcas }) {
+    const unidades = new Map(ventas.map((v) => [v.producto_id, Number(v.unidades)]));
+
+    const aProducto = (p, slugCategoria) => {
+      // Foto de portada (o la primera por orden); sin foto → logo de Home Verde
+      const fotos = [...(p.fotos || [])].sort((a, b) => (b.es_portada - a.es_portada) || (a.orden - b.orden));
+      const conDescuento = p.mostrar_descuento && p.precio_descuento != null;
+      return {
+        id: p.id,
+        nombre: p.nombre,
+        marca: p.marca?.slug || "",
+        marcaNombre: p.marca?.nombre || "",
+        precioAntes: Number(p.precio),                                   // tachado solo si es mayor
+        precio: Number(conDescuento ? p.precio_descuento : p.precio),
+        imagen: urlImagen(fotos[0]?.ruta, "productos"),
+        categoria: slugCategoria,
+        ventas: unidades.get(p.id) || 0,
+        elegidoC: p.elegido_plantilla_c,
+      };
+    };
+
+    const listaCategorias = categorias
+      .filter((c) => c.plantilla)
+      .map((c) => {
+        let prods = productos.filter((p) => p.categoria_id === c.id).map((p) => aProducto(p, c.slug));
+        // Plantilla C manual: solo los productos elegidos por el administrador
+        if (c.plantilla === "C" && c.seleccion_c === "manual") prods = prods.filter((p) => p.elegidoC);
+        return {
+          id: c.slug,
+          plantilla: c.plantilla,
+          orden: c.orden_portada,
+          zona: c.orden_portada <= ORDEN_MAX_ZONA_PRINCIPAL ? "principal" : "bajo-marcas",
+          titulo: c.titulo || c.nombre,
+          subtitulo: c.subtitulo || "",
+          encabezadoNegrita: c.encabezado_negrita || "",
+          encabezado: c.encabezado || "",
+          kicker: c.kicker || "",
+          sello: c.sello || "",
+          textoBoton: c.texto_boton || "Ver más",
+          imagenPc: urlImagen(c.imagen_pc, "categorias"),
+          imagenMovil: urlImagen(c.imagen_movil || c.imagen_pc, "categorias"),
+          productos: prods,
+        };
+      });
+
+    const listaMarcas = marcas.map((m) => ({
+      id: m.slug,
+      nombre: m.nombre,
+      logo: urlImagen(m.logo, "marcas"),
+    }));
+
+    return { categorias: listaCategorias, marcas: listaMarcas };
+  }
+
+  /* --- D) Arranque: Supabase primero; si falla o tarda, el respaldo local --- */
+  async function iniciarDatosTienda() {
+    const control = new AbortController();
+    const temporizador = setTimeout(() => control.abort(), TIEMPO_ESPERA_MS);
+    let datos;
+    try {
+      datos = convertirDatos(await leerDatosTienda(control.signal));
+      home.dataset.fuenteDatos = "supabase";
+    } catch (error) {
+      console.warn("HOMEVERDE: no se pudo leer Supabase, se usa el respaldo local.", error);
+      datos = { categorias: CATEGORIAS_DESTACADAS, marcas: MARCAS };
+      home.dataset.fuenteDatos = "respaldo";
+    } finally {
+      clearTimeout(temporizador);
+    }
+    renderCategorias(datos.categorias);
+    renderSeccionMarcas(datos.marcas);
+  }
+
+  iniciarDatosTienda();
 })();
