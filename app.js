@@ -18,7 +18,9 @@
   16. Datos de la tienda desde Supabase (catálogo y marcas, con respaldo local)
   17. Catálogo: direcciones (#/catalogo…), buscador, filtros y todas las marcas
   18. Detalle de producto (ventana con fotos, precio, garantía y descripción)
-  19. Arranque: datos de la tienda y vista según la dirección
+  19. Carrito: guardado en el navegador, contador del panel y vista #/carrito
+  20. Nota de venta: datos del cliente, pedido en Supabase, PDF y WhatsApp
+  21. Arranque: datos de la tienda y vista según la dirección
    ============================================================= */
 
 (() => {
@@ -166,7 +168,17 @@
      - Al elegir uno, el botón muestra ese departamento y la lista se cierra.
      - Se cierra también al tocar fuera, con Escape o al salir con Tab.
      - Con teclado: flechas para moverse, Enter o Espacio para elegir.
-     En esta fase la elección solo se muestra en el botón (no filtra productos). */
+     La elección se guarda en este navegador (localStorage "hv-departamento"): se recuerda
+     al volver, llena el departamento de la nota de venta y elige el número de WhatsApp
+     del pedido (La Paz o interior). No filtra productos. */
+  const CLAVE_DEPARTAMENTO = "hv-departamento";
+  const leerDepartamento = () => {
+    try { return localStorage.getItem(CLAVE_DEPARTAMENTO) || ""; } catch { return ""; }
+  };
+  // Muestra un departamento en el botón (y lo guarda). La define el selector de abajo;
+  // la nota de venta (sección 20) la usa para que el panel y el formulario coincidan.
+  let marcarDepartamento = () => {};
+
   const locationWrap = home.querySelector(".hv-location-wrap");
 
   if (locationWrap) {
@@ -193,12 +205,25 @@
       if (returnFocus) locationBtn.focus({ preventScroll: true });
     };
 
-    // Marca el departamento elegido y lo muestra en el botón.
-    const selectOption = (option) => {
+    // Marca un departamento por su nombre, lo muestra en el botón y lo guarda en el navegador.
+    marcarDepartamento = (nombre, guardar = true) => {
+      const option = options.find((o) => o.textContent.trim() === nombre);
+      if (!option) return;
       options.forEach((o) => o.setAttribute("aria-selected", String(o === option)));
-      locationText.textContent = option.textContent.trim();
+      locationText.textContent = nombre;
+      if (guardar) {
+        try { localStorage.setItem(CLAVE_DEPARTAMENTO, nombre); } catch { /* navegador sin almacenamiento */ }
+      }
+    };
+
+    // Elegido desde la lista: se marca y se cierra la lista.
+    const selectOption = (option) => {
+      marcarDepartamento(option.textContent.trim());
       closeMenu(true);
     };
+
+    // Al cargar la página: el departamento que eligió la última vez
+    marcarDepartamento(leerDepartamento(), false);
 
     locationBtn.addEventListener("click", () => (isOpen() ? closeMenu() : openMenu()));
 
@@ -2184,7 +2209,7 @@
      Se lee TODO el catálogo una sola vez: la portada usa una parte y el catálogo (sección 17)
      y el detalle de producto (sección 18) usan el resto, sin volver a pedir datos.
      A) Conexión   B) Lectura   C) Conversión al formato de las plantillas
-     D) Respaldo local para el catálogo   E) Carga (se llama en la sección 19) */
+     D) Respaldo local para el catálogo   E) Carga (se llama en la sección 21) */
 
   /* --- A) Conexión --- */
   const SUPABASE_URL = "https://cpntlauasawazttjajky.supabase.co";
@@ -2221,9 +2246,10 @@
   /* --- B) Lectura: todo en paralelo ---
      categorías y marcas: todas (la portada filtra las suyas en C);
      productos: solo los que tienen categoría (los de "Sin categoría" no llegan: lo impide la base de datos);
-     topCategorias: las 2 más vendidas para los botones del panel superior. */
+     topCategorias: las 2 más vendidas para los botones del panel superior;
+     configuracion: los números de WhatsApp de pedidos (La Paz e interior). */
   async function leerDatosTienda(signal) {
-    const [categorias, productos, ventas, marcas, topCategorias] = await Promise.all([
+    const [categorias, productos, ventas, marcas, topCategorias, configuracion] = await Promise.all([
       consultarSupabase("categorias?select=*&order=nombre", { signal }),
       consultarSupabase(
         "productos?select=id,nombre,descripcion,garantia,precio,precio_descuento,mostrar_descuento,categoria_id," +
@@ -2232,12 +2258,13 @@
       consultarSupabase("ventas_por_producto", { rpc: true, signal }),
       consultarSupabase("marcas?select=slug,nombre,logo,en_portada,orden_portada&order=nombre", { signal }),
       consultarSupabase("categorias_mas_vendidas", { rpc: true, signal }),
+      consultarSupabase("configuracion?select=whatsapp_lapaz,whatsapp_interior&id=eq.1", { signal }),
     ]);
-    return { categorias, productos, ventas, marcas, topCategorias };
+    return { categorias, productos, ventas, marcas, topCategorias, configuracion };
   }
 
   /* --- C) Conversión al formato que ya usan las plantillas A, B y C --- */
-  function convertirDatos({ categorias, productos, ventas, marcas, topCategorias }) {
+  function convertirDatos({ categorias, productos, ventas, marcas, topCategorias, configuracion }) {
     const unidades = new Map(ventas.map((v) => [v.producto_id, Number(v.unidades)]));
     const categoriaPorId = new Map(categorias.map((c) => [c.id, c]));
 
@@ -2308,6 +2335,7 @@
       categorias: categorias.map((c) => ({ id: c.slug, nombre: c.nombre, palabras: c.palabras_filtro || [] })),
       marcas: marcas.map(aMarca),
       top: (topCategorias || []).map((c) => ({ id: c.slug, nombre: c.nombre })),
+      whatsapp: { lapaz: configuracion?.[0]?.whatsapp_lapaz || "", interior: configuracion?.[0]?.whatsapp_interior || "" },
     };
 
     return { categorias: listaCategorias, marcas: listaMarcas, catalogo };
@@ -2338,6 +2366,7 @@
       categorias: CATEGORIAS_DESTACADAS.map((c) => ({ id: c.id, nombre: c.titulo, palabras: [] })),
       marcas: MARCAS,
       top: [],
+      whatsapp: { lapaz: "", interior: "" },
     };
   }
 
@@ -2368,6 +2397,7 @@
        · (vacío)                       → portada (.hv-main)
        · #/catalogo?categoria=…&marca=…&rasgo=…&q=…&orden=…  → catálogo filtrado (#hv-catalogo)
        · #/marcas                      → todas las marcas (#hv-marcas-todas)
+       · #/carrito, #/nota-venta, #/pedido-enviado → pasos del pedido (secciones 19 y 20)
      El panel superior y el pie se quedan siempre. Así el botón "atrás" del navegador
      y del celular vuelve a la vista anterior, y cada búsqueda o categoría tiene su propio enlace.
      A) Referencias y estado      B) Búsqueda por texto        C) Direcciones
@@ -2452,6 +2482,9 @@
       };
     }
     if (ruta === "/marcas") return { vista: "marcas" };
+    if (ruta === "/carrito") return { vista: "carrito" };
+    if (ruta === "/nota-venta") return { vista: "nota" };
+    if (ruta === "/pedido-enviado") return { vista: "listo" };
     return { vista: "portada" };
   }
 
@@ -2496,6 +2529,9 @@
     mostrarVista(ruta.vista, desplazar);
     if (ruta.vista === "catalogo") dibujarCatalogo(ruta);
     if (ruta.vista === "marcas") dibujarTodasLasMarcas();
+    if (ruta.vista === "carrito") dibujarCarrito();
+    if (ruta.vista === "nota") dibujarNota();
+    if (ruta.vista === "listo") dibujarListo();
     searchInput.value = ruta.vista === "catalogo" ? ruta.q : "";
   }
 
@@ -2630,15 +2666,22 @@
 
   /* --- G) Cambio de vista --- */
   const TITULO_PORTADA = document.title;
+  // Cada vista y su sección en el HTML (solo una se ve a la vez)
+  const VISTAS = {
+    portada: mainPortada,
+    catalogo: vistaCatalogo,
+    marcas: vistaMarcas,
+    carrito: document.getElementById("hv-carrito"),
+    nota: document.getElementById("hv-nota"),
+    listo: document.getElementById("hv-pedido-listo"),
+  };
 
   function mostrarVista(vista, desplazar) {
     const antes = vistaActual;
     if (antes === "portada" && vista !== "portada") scrollPortada = window.scrollY;
     vistaActual = vista;
 
-    mainPortada.hidden = vista !== "portada";
-    vistaCatalogo.hidden = vista !== "catalogo";
-    vistaMarcas.hidden = vista !== "marcas";
+    Object.entries(VISTAS).forEach(([nombre, el]) => { el.hidden = nombre !== vista; });
     cerrarFiltros();
 
     if (vista === "portada") {
@@ -2649,7 +2692,7 @@
     if (!desplazar) return;
     window.scrollTo({ top: 0, behavior: "instant" });
     // Lectores de pantalla y teclado: el foco pasa al título de la vista nueva
-    const titulo = vista === "catalogo" ? enCatalogo("titulo") : vistaMarcas.querySelector(".marcas-sec__title");
+    const titulo = vista === "catalogo" ? enCatalogo("titulo") : VISTAS[vista].querySelector("h1");
     if (!home.hidden) titulo?.focus({ preventScroll: true });
   }
 
@@ -2688,9 +2731,19 @@
       case "ver-producto":
         abrirDetalle(el.dataset.productoId);
         return;
-      case "favorito":
       case "agregar-carrito":
-        return; // Favoritos y carrito se programan en los siguientes pasos
+        agregarAlCarrito(el.dataset.productoId, el); // sección 19
+        return;
+      case "ver-carrito":
+        event.preventDefault(); // también es un enlace (<a href="#/carrito">)
+        toast.hidden = true;
+        navegar("#/carrito");
+        return;
+      case "ver-nota":
+        navegar("#/nota-venta");
+        return;
+      case "favorito":
+        return; // Favoritos se programan en el siguiente paso
     }
 
     if (el.dataset.marca) {
@@ -2815,9 +2868,12 @@
       if (texto) texto.textContent = cat.nombre;
     });
 
+    actualizarContador(); // quita del carrito los productos que ya no existen
     const ruta = leerRuta();
     if (ruta.vista === "catalogo") dibujarCatalogo(ruta);
     if (ruta.vista === "marcas") dibujarTodasLasMarcas();
+    if (ruta.vista === "carrito") dibujarCarrito();
+    if (ruta.vista === "nota") dibujarNota();
   }
 
 
@@ -2884,7 +2940,7 @@
     enDetalle("descripcion").textContent = p.descripcion;
     enDetalle("descripcion").closest(".hv-pd__desc").hidden = !p.descripcion;
 
-    // Carrito y favoritos llevan el id del producto (se programan en los siguientes pasos)
+    // Carrito (sección 19) y favoritos (siguiente paso) llevan el id del producto
     enDetalle("carrito").dataset.productoId = p.id;
     enDetalle("favorito").dataset.productoId = p.id;
     enDetalle("favorito").setAttribute("aria-label", `Agregar ${p.nombre} a favoritos`);
@@ -2939,9 +2995,526 @@
   });
 
 
-  /* ---------- 19. Arranque ----------
+  /* ---------- 19. Carrito ----------
+     Se guarda solo en este navegador (localStorage "hv-carrito"): [{ id, cantidad }, …].
+     Los precios no se guardan: siempre se toman del catálogo actual (y al enviar el pedido,
+     la base de datos vuelve a calcularlos). Nunca se muestra el stock ni se limita por él.
+     A) Guardado   B) Contador del panel y aviso   C) Agregar / cambiar / quitar   D) Vista #/carrito */
+
+  /* --- A) Guardado --- */
+  const CLAVE_CARRITO = "hv-carrito";
+  const MAX_UNIDADES = 99; // por producto
+
+  function leerCarrito() {
+    try {
+      const datos = JSON.parse(localStorage.getItem(CLAVE_CARRITO) || "[]");
+      return Array.isArray(datos) ? datos.filter((i) => i && i.id != null && i.cantidad > 0) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function guardarCarrito(items) {
+    try { localStorage.setItem(CLAVE_CARRITO, JSON.stringify(items)); } catch { /* sin almacenamiento */ }
+    actualizarContador();
+  }
+
+  const productoPorId = (id) => catalogo?.productos.find((p) => String(p.id) === String(id));
+
+  // Productos del carrito con sus datos del catálogo (los que ya no existen se descartan)
+  const lineasCarrito = () => leerCarrito()
+    .map((i) => ({ producto: productoPorId(i.id), cantidad: Math.min(i.cantidad, MAX_UNIDADES) }))
+    .filter((l) => l.producto);
+
+  const totalCarrito = (lineas) => lineas.reduce((suma, l) => suma + l.producto.precio * l.cantidad, 0);
+
+  /* --- B) Contador del panel y aviso --- */
+  const contador = home.querySelector('[data-carrito="contador"]');
+  const toast = home.querySelector(".hv-toast");
+  let toastTimer = null;
+
+  function actualizarContador(animar = false) {
+    let items = leerCarrito();
+    // Con el catálogo ya cargado, se quitan los productos que ya no están en la tienda
+    if (catalogo) {
+      const validos = items.filter((i) => productoPorId(i.id));
+      if (validos.length !== items.length) {
+        items = validos;
+        try { localStorage.setItem(CLAVE_CARRITO, JSON.stringify(items)); } catch { /* sin almacenamiento */ }
+      }
+    }
+    const unidades = items.reduce((suma, i) => suma + i.cantidad, 0);
+    contador.hidden = unidades === 0;
+    contador.textContent = unidades > 99 ? "99+" : String(unidades);
+    contador.closest("button")?.setAttribute("aria-label",
+      unidades ? `Carrito: ${unidades} ${unidades === 1 ? "producto" : "productos"}` : "Carrito vacío");
+    if (animar) {
+      contador.classList.remove("is-pop");
+      void contador.offsetWidth; // reinicia la animación
+      contador.classList.add("is-pop");
+    }
+  }
+
+  function mostrarAviso(texto) {
+    toast.querySelector('[data-toast="texto"]').textContent = texto;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
+  }
+
+  // Otra pestaña cambió el carrito: se actualiza aquí también
+  window.addEventListener("storage", (event) => {
+    if (event.key !== CLAVE_CARRITO) return;
+    actualizarContador();
+    if (vistaActual === "carrito") dibujarCarrito();
+  });
+
+  /* --- C) Agregar / cambiar / quitar --- */
+  function agregarAlCarrito(id, boton) {
+    if (id == null || id === "") return;
+    const items = leerCarrito();
+    const item = items.find((i) => String(i.id) === String(id));
+    if (item) item.cantidad = Math.min(item.cantidad + 1, MAX_UNIDADES);
+    else items.push({ id: Number(id) || id, cantidad: 1 });
+    guardarCarrito(items);
+    actualizarContador(true);
+
+    // Dentro del detalle (ventana encima de todo) el aviso se da en el mismo botón
+    if (detalleAbierto() && boton) {
+      const texto = boton.textContent;
+      boton.textContent = "✓ Agregado al carrito";
+      setTimeout(() => { boton.textContent = texto; }, 1500);
+      return;
+    }
+    mostrarAviso("Producto agregado al carrito");
+  }
+
+  function cambiarCantidad(id, cambio) {
+    const items = leerCarrito();
+    const item = items.find((i) => String(i.id) === String(id));
+    if (!item) return;
+    item.cantidad = Math.max(1, Math.min(item.cantidad + cambio, MAX_UNIDADES));
+    guardarCarrito(items);
+  }
+
+  const quitarDelCarrito = (id) => guardarCarrito(leerCarrito().filter((i) => String(i.id) !== String(id)));
+
+  /* --- D) Vista #/carrito --- */
+  const vistaCarrito = document.getElementById("hv-carrito");
+  const enCarrito = (nombre) => vistaCarrito.querySelector(`[data-carrito="${nombre}"]`);
+
+  const filaCarrito = ({ producto: p, cantidad }) => `
+    <li class="hv-cart__item" data-producto-id="${escapeHtml(p.id)}">
+      <button class="hv-cart__media" type="button" data-action="ver-producto" data-producto-id="${escapeHtml(p.id)}"
+              aria-label="Ver ${escapeHtml(p.nombre)}">
+        <img src="${escapeHtml(p.imagen)}" alt="" loading="lazy" decoding="async">
+      </button>
+      <div class="hv-cart__info">
+        ${p.marcaNombre ? `<span class="hv-cart__brand">${escapeHtml(p.marcaNombre)}</span>` : ""}
+        <button class="hv-cart__name" type="button" data-action="ver-producto" data-producto-id="${escapeHtml(p.id)}">${escapeHtml(p.nombre)}</button>
+        <span class="hv-cart__unit">
+          ${p.precioAntes > p.precio ? `<s><span class="hv-sr-only">Antes: </span>${priceText(p.precioAntes)}</s>` : ""}${priceText(p.precio)} c/u
+        </span>
+      </div>
+      <div class="hv-cart__side">
+        <div class="hv-qty" role="group" aria-label="Cantidad de ${escapeHtml(p.nombre)}">
+          <button class="hv-qty__btn" type="button" data-cantidad="-1" data-id="${escapeHtml(p.id)}"
+                  aria-label="Quitar una unidad" ${cantidad <= 1 ? "disabled" : ""}>−</button>
+          <span class="hv-qty__num" aria-live="polite">${cantidad}</span>
+          <button class="hv-qty__btn" type="button" data-cantidad="1" data-id="${escapeHtml(p.id)}"
+                  aria-label="Agregar una unidad" ${cantidad >= MAX_UNIDADES ? "disabled" : ""}>+</button>
+        </div>
+        <strong class="hv-cart__amount">${priceHtml(p.precio * cantidad)}</strong>
+        <button class="hv-cart__remove" type="button" data-quitar-id="${escapeHtml(p.id)}">Eliminar</button>
+      </div>
+    </li>`;
+
+  function dibujarCarrito() {
+    document.title = "Carrito | HOMEVERDE";
+    if (!catalogo) {
+      enCarrito("lista").innerHTML = '<li class="hv-catalogo__cargando" style="aspect-ratio:auto;height:124px"></li>'.repeat(2);
+      return;
+    }
+    const lineas = lineasCarrito();
+    enCarrito("contenido").hidden = !lineas.length;
+    enCarrito("vacio").hidden = lineas.length > 0;
+    if (!lineas.length) return;
+
+    enCarrito("lista").innerHTML = lineas.map(filaCarrito).join("");
+    const unidades = lineas.reduce((suma, l) => suma + l.cantidad, 0);
+    enCarrito("unidades").textContent = `${unidades} ${unidades === 1 ? "unidad" : "unidades"}`;
+    enCarrito("total").innerHTML = priceHtml(totalCarrito(lineas));
+  }
+
+  // − / + y Eliminar (el foco vuelve al mismo botón después de volver a dibujar)
+  vistaCarrito.addEventListener("click", (event) => {
+    const btnCantidad = event.target.closest("[data-cantidad]");
+    const btnQuitar = event.target.closest("[data-quitar-id]");
+    if (btnCantidad) {
+      const { id, cantidad } = btnCantidad.dataset;
+      cambiarCantidad(id, Number(cantidad));
+      dibujarCarrito();
+      const mismo = vistaCarrito.querySelector(`[data-id="${CSS.escape(id)}"][data-cantidad="${cantidad}"]`);
+      (mismo && !mismo.disabled ? mismo : vistaCarrito.querySelector(`[data-id="${CSS.escape(id)}"]:not(:disabled)`))
+        ?.focus({ preventScroll: true });
+    }
+    if (btnQuitar) {
+      quitarDelCarrito(btnQuitar.dataset.quitarId);
+      dibujarCarrito();
+      vistaCarrito.querySelector(".hv-cart__remove, .hv-catalogo__empty-btn")?.focus({ preventScroll: true });
+    }
+  });
+
+
+  /* ---------- 20. Nota de venta: pedido, PDF y WhatsApp ----------
+     Paso 2 del pedido (#/nota-venta). Al tocar "Enviar pedido por WhatsApp":
+       1) se valida el formulario (nombre, apellido, correo, teléfono y departamento);
+       2) se guarda el pedido en Supabase con crear_pedido() → queda "Pendiente de confirmación"
+          y devuelve su código (HV-AAAA-0001) con los precios reales de la base de datos;
+       3) se descarga el PDF de la nota de venta (su copia);
+       4) se abre WhatsApp (número de La Paz o del interior, según el departamento)
+          con el resumen escrito del pedido;
+       5) se vacía el carrito y se muestra "¡Pedido enviado!" (#/pedido-enviado).
+     Los datos del cliente se recuerdan en este navegador para el próximo pedido.
+     Más adelante (paso 3): pedir iniciar sesión o entrar como invitado antes de este paso.
+     A) Formulario y detalle   B) Validación   C) Envío   D) WhatsApp   E) PDF   F) Pedido enviado */
+
+  const vistaNota = document.getElementById("hv-nota");
+  const formNota = vistaNota.querySelector('[data-nota="form"]');
+  const enNota = (nombre) => vistaNota.querySelector(`[data-nota="${nombre}"]`);
+  const CLAVE_CLIENTE = "hv-cliente";
+  const CLAVE_ULTIMO_PEDIDO = "hv-ultimo-pedido";
+  const CAMPOS = ["nombre", "apellido", "correo", "celular", "departamento"];
+
+  /* --- A) Formulario y detalle --- */
+  function dibujarNota() {
+    document.title = "Nota de venta | HOMEVERDE";
+    if (!catalogo) return; // K vuelve a llamar cuando llegan los datos
+    const lineas = lineasCarrito();
+    // Sin productos no hay nota de venta: vuelve al carrito
+    if (!lineas.length) {
+      navegar("#/carrito", { reemplazar: true });
+      return;
+    }
+
+    enNota("items").innerHTML = lineas.map(({ producto: p, cantidad }) => `
+      <li class="hv-resumen__item"><span>${cantidad}× ${escapeHtml(p.nombre)}</span>
+        <strong>${priceText(p.precio * cantidad)}</strong></li>`).join("");
+    enNota("total").innerHTML = priceHtml(totalCarrito(lineas));
+    enNota("error").hidden = true;
+
+    // Datos recordados de un pedido anterior (solo los campos vacíos)
+    let guardado = {};
+    try { guardado = JSON.parse(localStorage.getItem(CLAVE_CLIENTE) || "{}"); } catch { /* nada */ }
+    ["nombre", "apellido", "correo", "celular"].forEach((campo) => {
+      const input = formNota.elements[campo];
+      if (!input.value && guardado[campo]) input.value = guardado[campo];
+    });
+    // Departamento: siempre el del selector "Ingresa tu ubicación"
+    const dep = leerDepartamento();
+    if (dep) formNota.elements.departamento.value = dep;
+  }
+
+  // Cambiar el departamento aquí también lo cambia en el panel superior
+  formNota.elements.departamento.addEventListener("change", (event) => {
+    if (event.target.value) marcarDepartamento(event.target.value);
+  });
+
+  /* --- B) Validación (las mismas reglas que revisa la base de datos) --- */
+  const REGLAS = {
+    nombre: (v) => (v ? "" : "Escribe tu nombre."),
+    apellido: (v) => (v ? "" : "Escribe tu apellido."),
+    correo: (v) => (!v ? "Escribe tu correo." : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? "" : "Revisa tu correo (ej. nombre@gmail.com)."),
+    celular: (v) => (!v ? "Escribe tu teléfono o WhatsApp." : /^[0-9+ ]{7,16}$/.test(v) ? "" : "Solo números (ej. 71234567)."),
+    departamento: (v) => (v ? "" : "Elige tu departamento."),
+  };
+
+  function validarCampo(campo) {
+    const input = formNota.elements[campo];
+    const error = REGLAS[campo](input.value.trim());
+    input.setAttribute("aria-invalid", String(Boolean(error)));
+    input.closest(".hv-campo").querySelector(".hv-campo__error").textContent = error;
+    return !error;
+  }
+
+  // Al salir de un campo con error, se vuelve a revisar mientras se corrige
+  formNota.addEventListener("input", (event) => {
+    const campo = event.target.name;
+    if (REGLAS[campo] && event.target.getAttribute("aria-invalid") === "true") validarCampo(campo);
+  });
+
+  /* --- C) Envío --- */
+  // Llama a una función de Supabase con datos; si falla, devuelve el mensaje de la base de datos
+  async function llamarFuncion(nombre, datos) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(datos),
+    });
+    const cuerpo = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(cuerpo?.message || "No se pudo enviar el pedido. Inténtalo de nuevo.");
+    return cuerpo;
+  }
+
+  let enviando = false;
+
+  formNota.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (enviando) return;
+
+    const validos = CAMPOS.map(validarCampo);
+    if (validos.includes(false)) {
+      formNota.elements[CAMPOS[validos.indexOf(false)]].focus();
+      return;
+    }
+    const lineas = lineasCarrito();
+    if (!lineas.length) return navegar("#/carrito", { reemplazar: true });
+
+    const datos = Object.fromEntries(CAMPOS.map((c) => [c, formNota.elements[c].value.trim()]));
+    const numero = numeroWhatsApp(datos.departamento);
+
+    // La ventana de WhatsApp se abre YA (en el mismo toque): si se abriera después de esperar
+    // a la base de datos, el navegador la bloquearía. Luego se le pone la dirección.
+    const ventana = numero ? window.open("", "_blank") : null;
+    ventana?.document.write("<p style='font:16px sans-serif;padding:24px'>Abriendo WhatsApp…</p>");
+
+    enviando = true;
+    const boton = enNota("enviar");
+    boton.disabled = true;
+    enNota("texto-boton").textContent = "Enviando pedido…";
+    enNota("error").hidden = true;
+
+    try {
+      const pedido = await llamarFuncion("crear_pedido", {
+        p_nombre: datos.nombre, p_apellido: datos.apellido, p_correo: datos.correo,
+        p_celular: datos.celular, p_departamento: datos.departamento,
+        p_items: lineas.map((l) => ({ producto_id: l.producto.id, cantidad: l.cantidad })),
+      });
+
+      // Recordar al cliente y el pedido; vaciar el carrito
+      try {
+        localStorage.setItem(CLAVE_CLIENTE, JSON.stringify(
+          { nombre: datos.nombre, apellido: datos.apellido, correo: datos.correo, celular: datos.celular }));
+        sessionStorage.setItem(CLAVE_ULTIMO_PEDIDO, JSON.stringify(pedido));
+      } catch { /* sin almacenamiento */ }
+      guardarCarrito([]);
+
+      const enlace = enlaceWhatsApp(pedido);
+      if (ventana && enlace) ventana.location.href = enlace;
+      else ventana?.close();
+      descargarNotaPdf(pedido); // no se espera: la página de confirmación aparece enseguida
+      navegar("#/pedido-enviado", { reemplazar: true });
+    } catch (error) {
+      ventana?.close();
+      enNota("error").textContent = error.message || "No se pudo enviar el pedido. Revisa tu conexión e inténtalo de nuevo.";
+      enNota("error").hidden = false;
+    } finally {
+      enviando = false;
+      boton.disabled = false;
+      enNota("texto-boton").textContent = "Enviar pedido por WhatsApp";
+    }
+  });
+
+  /* --- D) WhatsApp ---
+     Número según el departamento: La Paz → número de La Paz; los otros 8 → número del interior.
+     Se escriben en el panel (Configuración). Si el número tiene 8 cifras se le agrega 591 (Bolivia). */
+  function numeroWhatsApp(departamento) {
+    const w = catalogo?.whatsapp || {};
+    let numero = String((departamento === "La Paz" ? w.lapaz : w.interior) || "").replace(/\D/g, "");
+    if (numero.length === 8) numero = `591${numero}`;
+    return numero;
+  }
+
+  // Mensaje escrito con el resumen del pedido (WhatsApp no permite adjuntar el PDF desde la web)
+  function enlaceWhatsApp(pedido) {
+    const numero = numeroWhatsApp(pedido.departamento);
+    if (!numero) return "";
+    const lineas = (pedido.items || []).map((i) => `• ${i.cantidad} × ${i.producto} — ${priceText(i.subtotal)}`);
+    const texto = [
+      `Hola, soy ${pedido.nombre} ${pedido.apellido}. Quiero hacer este pedido en HOMEVERDE:`,
+      "",
+      `*Pedido ${pedido.codigo}*`,
+      ...lineas,
+      "",
+      `*Total: ${priceText(pedido.total)}*`,
+      `Departamento: ${pedido.departamento}`,
+      `Teléfono: ${pedido.celular}`,
+    ].join("\n");
+    return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+  }
+
+  /* --- E) PDF de la nota de venta ---
+     Se arma en el navegador con jsPDF (assets/vendor/jspdf.umd.min.js, licencia MIT),
+     que se carga solo la primera vez que hace falta. Diseño: encabezado verde con el logo,
+     código del pedido, datos del cliente, tabla de productos, total y condiciones. Sin SKU. */
+  let cargaJsPdf = null;
+  const cargarJsPdf = () => {
+    if (window.jspdf) return Promise.resolve(window.jspdf);
+    cargaJsPdf ||= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "assets/vendor/jspdf.umd.min.js";
+      script.onload = () => resolve(window.jspdf);
+      script.onerror = () => { cargaJsPdf = null; reject(new Error("No se pudo cargar el generador de PDF")); };
+      document.head.appendChild(script);
+    });
+    return cargaJsPdf;
+  };
+
+  // Logo listo para el PDF: se dibuja sobre el verde del encabezado y se guarda como JPG
+  // pequeño (así el PDF pesa unos pocos KB en lugar de cientos).
+  const logoParaPdf = (src, fondo) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const lienzo = document.createElement("canvas");
+      lienzo.width = 520;
+      lienzo.height = Math.round(520 * img.naturalHeight / img.naturalWidth);
+      const ctx = lienzo.getContext("2d");
+      ctx.fillStyle = fondo;
+      ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+      ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height);
+      resolve(lienzo.toDataURL("image/jpeg", 0.92));
+    };
+    img.onerror = reject;
+    img.src = src;
+  });
+
+  const fechaLaPaz = (fecha) => new Date(fecha).toLocaleString("es-BO", {
+    timeZone: "America/La_Paz", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
+  });
+
+  async function descargarNotaPdf(pedido) {
+    try {
+      const { jsPDF } = await cargarJsPdf();
+      const logo = await logoParaPdf("assets/logo-blanco.png", "#143A29").catch(() => null);
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const ANCHO = 210, M = 16;                  // ancho de la hoja y margen
+      const VERDE = [20, 58, 41], GRIS = [85, 85, 85], CLARO = [242, 244, 243], ORO = [255, 194, 14];
+      const texto = (t, x, y, { tam = 9, negrita = false, color = [34, 34, 34], alinear = "left" } = {}) => {
+        doc.setFont("helvetica", negrita ? "bold" : "normal");
+        doc.setFontSize(tam);
+        doc.setTextColor(...color);
+        doc.text(String(t), x, y, { align: alinear });
+      };
+
+      // 1. Encabezado verde: logo a la izquierda; tipo de documento y código a la derecha
+      doc.setFillColor(...VERDE);
+      doc.rect(0, 0, ANCHO, 38, "F");
+      if (logo) doc.addImage(logo, "JPEG", M, 12, 52, 52 * 148 / 800);
+      texto("Bolivia", M, 30, { tam: 8, color: [214, 224, 218] });
+      texto("DOCUMENTO COMERCIAL", ANCHO - M, 14, { tam: 7.5, color: [190, 210, 200], alinear: "right" });
+      texto("NOTA DE VENTA", ANCHO - M, 22, { tam: 15, negrita: true, color: [255, 255, 255], alinear: "right" });
+      texto(`Nº ${pedido.codigo}`, ANCHO - M, 29, { tam: 10, negrita: true, color: ORO, alinear: "right" });
+
+      // 2. Franja: aviso legal y fecha
+      doc.setFillColor(...CLARO);
+      doc.rect(0, 38, ANCHO, 10, "F");
+      texto("SOLICITUD COMERCIAL - NO ES FACTURA NI RECIBO DE PAGO", M, 44.3, { tam: 7.5, negrita: true });
+      texto(`Fecha de emisión: ${fechaLaPaz(pedido.fecha)}`, ANCHO - M, 44.3, { tam: 7.5, color: GRIS, alinear: "right" });
+
+      // 3. Datos del cliente y estado
+      let y = 58;
+      texto("DATOS DEL CLIENTE", M, y, { tam: 7.5, negrita: true, color: GRIS });
+      texto("ENTREGA Y ESTADO", 118, y, { tam: 7.5, negrita: true, color: GRIS });
+      texto(`${pedido.nombre} ${pedido.apellido}`, M, y + 7, { tam: 11, negrita: true });
+      texto("Entrega: A coordinar por WhatsApp", 118, y + 7, { tam: 9, negrita: true });
+      texto(`Correo: ${pedido.correo}`, M, y + 13, { color: GRIS });
+      texto("Estado actual: Pendiente de confirmación", 118, y + 13, { color: GRIS });
+      texto(`Teléfono / WhatsApp: ${pedido.celular}`, M, y + 18.5, { color: GRIS });
+      texto(`Departamento: ${pedido.departamento}`, M, y + 24, { color: GRIS });
+      doc.setDrawColor(224, 228, 226);
+      doc.line(M, y + 30, ANCHO - M, y + 30);
+
+      // 4. Tabla de productos (pasa a otra hoja si no entra)
+      const COL = { producto: M + 3, cant: 128, unit: 160, importe: ANCHO - M - 3 };
+      const cabecera = (yy) => {
+        doc.setFillColor(...CLARO);
+        doc.rect(M, yy, ANCHO - 2 * M, 9, "F");
+        texto("Producto", COL.producto, yy + 6, { tam: 8.5, negrita: true });
+        texto("Cant.", COL.cant, yy + 6, { tam: 8.5, negrita: true, alinear: "center" });
+        texto("Precio unit.", COL.unit, yy + 6, { tam: 8.5, negrita: true, alinear: "right" });
+        texto("Importe", COL.importe, yy + 6, { tam: 8.5, negrita: true, alinear: "right" });
+        return yy + 9;
+      };
+      y = cabecera(y + 36);
+      (pedido.items || []).forEach((item) => {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        const nombre = doc.splitTextToSize(item.producto, 98);
+        const alto = Math.max(10, nombre.length * 4.2 + 5);
+        if (y + alto > 240) { doc.addPage(); y = cabecera(20); }
+        texto(nombre, COL.producto, y + 6.2, { tam: 9 });
+        texto(item.cantidad, COL.cant, y + 6.2, { tam: 9, alinear: "center" });
+        texto(priceText(item.precio), COL.unit, y + 6.2, { tam: 9, alinear: "right" });
+        texto(priceText(item.subtotal), COL.importe, y + 6.2, { tam: 9, negrita: true, alinear: "right" });
+        y += alto;
+        doc.setDrawColor(234, 236, 235);
+        doc.line(M, y, ANCHO - M, y);
+      });
+
+      // 5. Totales (recuadro a la derecha)
+      if (y + 30 > 250) { doc.addPage(); y = 20; }
+      y += 8;
+      doc.setDrawColor(224, 228, 226);
+      doc.setFillColor(250, 250, 248);
+      doc.roundedRect(112, y, ANCHO - M - 112, 24, 2, 2, "FD");
+      texto("Costo de envío", 117, y + 7, { color: GRIS });
+      texto("A coordinar por WhatsApp", ANCHO - M - 5, y + 7, { tam: 8.5, color: GRIS, alinear: "right" });
+      doc.line(117, y + 11.5, ANCHO - M - 5, y + 11.5);
+      texto("Total productos", 117, y + 18.5, { tam: 9.5, negrita: true });
+      texto(priceText(pedido.total), ANCHO - M - 5, y + 19, { tam: 13, negrita: true, color: VERDE, alinear: "right" });
+
+      // 6. Condiciones al pie de la hoja
+      const yPie = 262;
+      doc.setDrawColor(224, 228, 226);
+      doc.line(M, yPie - 6, ANCHO - M, yPie - 6);
+      texto("Condiciones de esta nota de venta:", M, yPie, { tam: 8, negrita: true });
+      [
+        "• Este documento es una solicitud comercial: no acredita un pago realizado ni es una factura.",
+        "• La disponibilidad, el plazo y costo de entrega y la forma de pago los confirma el equipo de HOMEVERDE por WhatsApp.",
+        "• Copia digital generada automáticamente para el cliente.",
+      ].forEach((linea, i) => texto(linea, M, yPie + 5 + i * 4.5, { tam: 7.5, color: GRIS }));
+
+      doc.save(`Nota-de-venta-${pedido.codigo}.pdf`);
+    } catch (error) {
+      console.warn("HOMEVERDE: no se pudo generar el PDF.", error);
+    }
+  }
+
+  /* --- F) Pedido enviado (#/pedido-enviado) --- */
+  const vistaListo = document.getElementById("hv-pedido-listo");
+  const enListo = (nombre) => vistaListo.querySelector(`[data-listo="${nombre}"]`);
+  const ultimoPedido = () => {
+    try { return JSON.parse(sessionStorage.getItem(CLAVE_ULTIMO_PEDIDO) || "null"); } catch { return null; }
+  };
+
+  function dibujarListo() {
+    document.title = "Pedido enviado | HOMEVERDE";
+    const pedido = ultimoPedido();
+    // Sin pedido reciente (por ejemplo, alguien abrió el enlace directo): a la portada
+    if (!pedido) {
+      navegar("", { reemplazar: true });
+      return;
+    }
+    enListo("codigo").textContent = pedido.codigo;
+    // Sin número de WhatsApp configurado no se muestra el botón (catálogo aún sin cargar: se muestra)
+    enListo("whatsapp").hidden = Boolean(catalogo) && !enlaceWhatsApp(pedido);
+  }
+
+  vistaListo.addEventListener("click", (event) => {
+    const pedido = ultimoPedido();
+    if (!pedido) return;
+    if (event.target.closest('[data-listo="pdf"]')) descargarNotaPdf(pedido);
+    if (event.target.closest('[data-listo="whatsapp"]')) {
+      const enlace = enlaceWhatsApp(pedido);
+      if (enlace) window.open(enlace, "_blank", "noopener");
+    }
+  });
+
+
+  /* ---------- 21. Arranque ----------
      Primero se dibuja la vista de la dirección (si alguien entra con un enlace a una
      categoría o búsqueda, la ve al pasar la bienvenida) y luego se leen los datos. */
+  actualizarContador();
   aplicarRuta();
   iniciarDatosTienda();
 })();
