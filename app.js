@@ -1056,6 +1056,12 @@
   };
 
 
+  /* Sello de confianza: TODOS los productos lo llevan (tarjetas A y B, catálogo,
+     favoritos, Diseño C y detalle). Check verde en círculo + "Productos Home Verde". */
+  const SELLO_HV = "Productos Home Verde";
+  const selloHtml = (clase) => `<p class="${clase}">${ICONS.check}<span>${SELLO_HV}</span></p>`;
+
+
   /* --- C) Diseño A: estructura HTML --- */
 
   // Tarjeta de producto (3 capas del estilo Uiverse.io: contenedor → resplandor → interior).
@@ -1116,7 +1122,7 @@
                  aria-label="Productos destacados de ${escapeHtml(cat.titulo)}">
               <div class="cat-tpl-a__viewport">
                 <div class="cat-tpl-a__track">
-                  ${productos.map((p) => renderTarjetaA(p, cat.sello || "Productos Home Verde")).join("")}
+                  ${productos.map((p) => renderTarjetaA(p, cat.sello || SELLO_HV)).join("")}
                 </div>
               </div>
               <div class="cat-tpl-a__controls">
@@ -1410,6 +1416,7 @@
           <img class="cat-tpl-b__img" src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}"
                loading="lazy" decoding="async">
           <div class="cat-tpl-b__info">
+            ${selloHtml("cat-tpl-b__seal")}
             ${producto.marcaNombre ? `<p class="cat-tpl-b__brand">${escapeHtml(producto.marcaNombre)}</p>` : ""}
             <h3 class="cat-tpl-b__name" title="${escapeHtml(producto.nombre)}">${escapeHtml(producto.nombre)}</h3>
             ${producto.precioAntes > producto.precio
@@ -1759,6 +1766,7 @@
       <!-- Columna izquierda: textos, precios y acción -->
       <div class="cat-tpl-c__info">
         <p class="cat-tpl-c__kicker">${escapeHtml(kicker)}</p>
+        ${selloHtml("cat-tpl-c__seal")}
         <h3 class="cat-tpl-c__name">${escapeHtml(producto.nombre)}</h3>
         <div class="cat-tpl-c__prices">
           ${producto.precioAntes > producto.precio
