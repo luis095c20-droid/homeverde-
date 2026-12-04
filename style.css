@@ -5666,6 +5666,22 @@ body.hv-sin-scroll {
   cursor: pointer;
 }
 
+/* "Panel administrativo" (solo trabajadores) es un enlace: se centra como los botones
+   y va en verde lleno para distinguirlo */
+.hv-acceso__panel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--hv-primary-dark);
+  background: var(--hv-primary-dark);
+  color: var(--hv-white);
+  text-decoration: none;
+}
+
+.hv-acceso__panel:hover {
+  background: var(--hv-primary-mid) !important;
+}
+
 .hv-acceso__secundario:hover {
   background: var(--hv-bg-base);
 }

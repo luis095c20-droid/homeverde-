@@ -3621,7 +3621,7 @@
      · Ingresar como invitado: solo pide el departamento; se recuerda en este navegador.
      · Regla del pedido: cualquiera navega y llena el carrito, pero para pasar a la nota
        de venta hay que entrar o elegir "invitado" (H).
-     · Trabajadores (tabla personal): entran igual; su botón del panel llega en el paso 5.
+     · Trabajadores (tabla personal): entran igual y ven el botón "Panel" (panel.html, paso 5).
      A) Estado guardado   B) Llamadas con el pase del cliente   C) Ir a Google
      D) Vuelta de Google  E) Cuenta y datos del cliente          F) Ventana de acceso
      G) Botón del panel   H) Regla del pedido */
@@ -4013,8 +4013,10 @@
     terminarAcceso("Entraste como invitado.");
   });
 
-  /* --- G) Botón del panel: "Iniciar sesión", el nombre o "Invitado" --- */
+  /* --- G) Botón del panel: "Iniciar sesión", el nombre o "Invitado" ---
+     Si el correo es de un trabajador, aparece además el botón "Panel" (panel.html). */
   const etiquetaCuenta = home.querySelector('[data-sesion="etiqueta"]');
+  const botonPanel = home.querySelector('[data-sesion="panel"]');
 
   function pintarBotonCuenta() {
     const texto = sesion ? (perfil?.nombre || nombreDeGoogle().nombre || "Mi cuenta")
@@ -4022,6 +4024,10 @@
     etiquetaCuenta.textContent = texto;
     etiquetaCuenta.closest("button").setAttribute("aria-label",
       sesion || esInvitado ? `Mi cuenta: ${texto}` : "Iniciar sesión");
+    // Botón "Panel" (paso 5): solo si el correo es de un trabajador (tabla personal)
+    const esTrabajador = Boolean(sesion && cargo);
+    botonPanel.hidden = !esTrabajador;
+    enAcceso("panel").hidden = !esTrabajador;
   }
   pintarBotonCuenta();
 

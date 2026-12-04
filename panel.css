@@ -1,0 +1,1045 @@
+/* =============================================================
+   HOMEVERDE — Estilos del Panel administrativo (Paso 5)
+   Índice:
+     1. Variables (misma paleta de la tienda)
+     2. Base
+     3. Pantalla de carga / sin acceso
+     4. Estructura: barra lateral + área principal
+     5. Barra lateral: marca, usuario, menú y cerrar sesión
+     6. Barra superior y menú deslizable (celular)
+     7. Piezas comunes: cabecera, botones, tarjetas, buscador, tabla, etiquetas
+     8. Ventanas (registrar trabajador, "¿Estás seguro?") y formularios
+     9. Aviso corto (toast)
+    10. Módulo Roles de trabajadores
+    11. Módulos en construcción
+    12. Celular y tablet
+    13. Movimiento reducido
+   ============================================================= */
+
+
+/* ---------- 1. Variables ---------- */
+:root {
+  /* Identidad HOME VERDE (igual que style.css de la tienda) */
+  --pn-verde-hdr: #053824;      /* barra lateral: verde bosque profundo */
+  --pn-verde-logo: #143A29;     /* títulos y botón principal */
+  --pn-verde-bosque: #184C32;   /* hover del botón principal, enlaces */
+  --pn-menta: #5CE682;          /* acento del menú activo */
+  --pn-crema: #F8FAF0;          /* textos sobre el verde */
+  --pn-lima: #8CC63F;
+  --pn-oro: #FFC20E;
+  --pn-naranja: #E87722;
+  --pn-rojo: #C62828;
+
+  /* Neutros */
+  --pn-fondo: #F2F4F3;          /* fondo del área principal */
+  --pn-blanco: #FFFFFF;
+  --pn-borde: #E0E4E2;
+  --pn-texto: #222222;
+  --pn-texto-suave: #5B6B62;
+
+  --pn-radio: 16px;
+  --pn-sombra: 0 1px 2px rgba(20, 58, 41, 0.06), 0 8px 24px -12px rgba(20, 58, 41, 0.18);
+  --pn-ancho-sidebar: 272px;
+  --pn-fuente: "Helvetica Neue", Arial, sans-serif;
+  --pn-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body.pn {
+  background: var(--pn-fondo);
+  color: var(--pn-texto);
+  font: 400 15px/1.5 var(--pn-fuente);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+/* Texto solo para lectores de pantalla */
+.pn-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pn-lima);
+  outline-offset: 2px;
+}
+
+
+/* ---------- 3. Pantalla de carga / sin acceso ---------- */
+.pn-aviso-acceso {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 28px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  text-align: center;
+}
+
+.pn-aviso-acceso__logo {
+  width: 220px;
+  height: auto;
+}
+
+.pn-aviso-acceso__cargando {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--pn-texto-suave);
+}
+
+.pn-aviso-acceso__cargando p {
+  margin: 0;
+}
+
+.pn-aviso-acceso__bloqueo {
+  max-width: 460px;
+  padding: 28px 26px;
+  border-radius: var(--pn-radio);
+  background: var(--pn-blanco);
+  box-shadow: var(--pn-sombra);
+}
+
+.pn-aviso-acceso__bloqueo h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  color: var(--pn-verde-logo);
+}
+
+.pn-aviso-acceso__bloqueo p {
+  margin: 0 0 20px;
+  color: var(--pn-texto-suave);
+}
+
+/* Ruedita de carga */
+.pn-spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--pn-borde);
+  border-top-color: var(--pn-verde-bosque);
+  border-radius: 50%;
+  animation: pn-girar 800ms linear infinite;
+}
+
+@keyframes pn-girar {
+  to { transform: rotate(360deg); }
+}
+
+
+/* ---------- 4. Estructura: barra lateral + área principal ---------- */
+.pn-app {
+  display: grid;
+  grid-template-columns: var(--pn-ancho-sidebar) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.pn-main {
+  min-width: 0;
+  outline: none;
+}
+
+.pn-main__contenido {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 36px 56px;
+}
+
+
+/* ---------- 5. Barra lateral ---------- */
+.pn-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding: 22px 16px 18px;
+  background: var(--pn-verde-hdr);
+  color: var(--pn-crema);
+  overflow-y: auto;
+}
+
+/* Logo + botón "Tienda" */
+.pn-sidebar__marca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 6px 18px;
+}
+
+.pn-sidebar__logo {
+  width: 140px;
+  height: auto;
+}
+
+.pn-sidebar__tienda {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid rgba(248, 250, 240, 0.28);
+  border-radius: 999px;
+  color: var(--pn-crema);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 160ms var(--pn-ease);
+}
+
+.pn-sidebar__tienda:hover {
+  background: rgba(248, 250, 240, 0.12);
+}
+
+.pn-sidebar__tienda svg,
+.pn-sidebar__salir svg,
+.pn-menu__item svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Nombre y cargo */
+.pn-sidebar__usuario {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: rgba(248, 250, 240, 0.07);
+}
+
+.pn-sidebar__avatar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--pn-menta);
+  color: var(--pn-verde-hdr);
+  font-weight: 800;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.pn-sidebar__nombre {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.pn-sidebar__cargo {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--pn-menta);
+}
+
+/* Menú de módulos */
+.pn-menu {
+  flex: 1;
+}
+
+.pn-menu__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pn-menu__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  color: rgba(248, 250, 240, 0.82);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms var(--pn-ease), color 160ms var(--pn-ease);
+}
+
+.pn-menu__item:hover {
+  background: rgba(248, 250, 240, 0.08);
+  color: var(--pn-crema);
+}
+
+/* Módulo abierto: fondo claro y rayita menta a la izquierda */
+.pn-menu__item.is-activo {
+  background: rgba(92, 230, 130, 0.14);
+  color: var(--pn-crema);
+}
+
+.pn-menu__item.is-activo::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--pn-menta);
+}
+
+.pn-menu__item.is-activo svg {
+  color: var(--pn-menta);
+}
+
+/* Cerrar sesión segura */
+.pn-sidebar__salir {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid rgba(248, 250, 240, 0.2);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--pn-crema);
+  font: 700 14px/1 var(--pn-fuente);
+  cursor: pointer;
+  transition: background-color 160ms var(--pn-ease);
+}
+
+.pn-sidebar__salir:hover {
+  background: rgba(198, 40, 40, 0.25);
+}
+
+
+/* ---------- 6. Barra superior y menú deslizable (celular) ---------- */
+.pn-topbar {
+  display: none;
+}
+
+.pn-velo {
+  display: none;
+}
+
+
+/* ---------- 7. Piezas comunes ---------- */
+
+/* Cabecera de cada módulo: título, texto y botón principal */
+.pn-cabecera {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.pn-cabecera__titulo {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--pn-verde-logo);
+}
+
+.pn-cabecera__texto {
+  margin: 6px 0 0;
+  max-width: 620px;
+  color: var(--pn-texto-suave);
+}
+
+/* Botones */
+.pn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid var(--pn-borde);
+  border-radius: 999px;
+  background: var(--pn-blanco);
+  color: var(--pn-texto);
+  font: 700 14px/1 var(--pn-fuente);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms var(--pn-ease), border-color 160ms var(--pn-ease), transform 120ms var(--pn-ease);
+}
+
+.pn-btn:hover {
+  border-color: #C8D0CC;
+  background: #F7F9F8;
+}
+
+.pn-btn:active {
+  transform: scale(0.97);
+}
+
+.pn-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pn-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.pn-btn--primario {
+  border-color: var(--pn-verde-logo);
+  background: var(--pn-verde-logo);
+  color: var(--pn-blanco);
+}
+
+.pn-btn--primario:hover {
+  border-color: var(--pn-verde-bosque);
+  background: var(--pn-verde-bosque);
+}
+
+.pn-btn--peligro {
+  border-color: var(--pn-rojo);
+  background: var(--pn-rojo);
+  color: var(--pn-blanco);
+}
+
+.pn-btn--peligro:hover {
+  border-color: #A51F1F;
+  background: #A51F1F;
+}
+
+.pn-btn--peligro-suave {
+  color: var(--pn-rojo);
+}
+
+.pn-btn--peligro-suave:hover:not(:disabled) {
+  border-color: #F2C4C4;
+  background: #FDF1F1;
+}
+
+.pn-btn--chico {
+  min-height: 34px;
+  padding: 7px 14px;
+  font-size: 13px;
+}
+
+/* Botón redondo solo ícono (cerrar ventana) */
+.pn-icono-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pn-fondo);
+  color: var(--pn-texto);
+  cursor: pointer;
+}
+
+.pn-icono-btn:hover {
+  background: var(--pn-borde);
+}
+
+.pn-icono-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* Tarjeta blanca que contiene listas y tablas */
+.pn-tarjeta {
+  border: 1px solid var(--pn-borde);
+  border-radius: var(--pn-radio);
+  background: var(--pn-blanco);
+  box-shadow: var(--pn-sombra);
+  overflow: hidden;
+}
+
+.pn-tarjeta__barra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--pn-borde);
+}
+
+/* Buscador */
+.pn-buscador {
+  position: relative;
+  flex: 1;
+  max-width: 420px;
+}
+
+.pn-buscador svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--pn-texto-suave);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.pn-buscador input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px 10px 42px;
+  border: 1px solid var(--pn-borde);
+  border-radius: 999px;
+  background: var(--pn-fondo);
+  color: var(--pn-texto);
+  font: 400 16px/1.2 var(--pn-fuente); /* 16px: el celular no hace zoom al escribir */
+}
+
+.pn-buscador input:focus {
+  border-color: var(--pn-verde-bosque);
+  background: var(--pn-blanco);
+  outline: none;
+}
+
+/* Tabla (en celular se convierte en tarjetas, sección 12) */
+.pn-tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pn-tabla th {
+  padding: 12px 18px;
+  background: #F7F9F8;
+  color: var(--pn-texto-suave);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pn-tabla td {
+  padding: 14px 18px;
+  border-top: 1px solid var(--pn-borde);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.pn-tabla tbody tr:hover {
+  background: #FAFBFA;
+}
+
+.pn-tabla__acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pn-tabla__acciones .pn-btn + .pn-btn {
+  margin-left: 6px;
+}
+
+/* Etiqueta de cargo (colores por cargo) */
+.pn-cargo {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pn-cargo--superadmin {
+  background: #E3F2E8;
+  color: var(--pn-verde-logo);
+}
+
+.pn-cargo--inventario {
+  background: #FFF4D1;
+  color: #7A5600;
+}
+
+.pn-cargo--pedidos {
+  background: #FDEBDD;
+  color: #9A4A0D;
+}
+
+/* Etiqueta pequeña ("Tú") */
+.pn-etiqueta {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pn-verde-logo);
+  color: var(--pn-blanco);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+
+/* Lista vacía / cargando / error */
+.pn-vacio,
+.pn-cargando-lista {
+  margin: 0;
+  padding: 36px 18px;
+  color: var(--pn-texto-suave);
+  text-align: center;
+}
+
+.pn-cargando-lista {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.pn-vacio--error {
+  color: var(--pn-rojo);
+}
+
+
+/* ---------- 8. Ventanas y formularios ---------- */
+.pn-dialogo {
+  width: min(500px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--pn-blanco);
+  color: var(--pn-texto);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.5);
+}
+
+.pn-dialogo::backdrop {
+  background: rgba(5, 30, 20, 0.55);
+}
+
+.pn-dialogo[open] {
+  animation: pn-entrar 240ms var(--pn-ease);
+}
+
+@keyframes pn-entrar {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+
+.pn-dialogo__caja {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 24px;
+}
+
+.pn-dialogo__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pn-dialogo h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--pn-verde-logo);
+}
+
+.pn-dialogo__ayuda,
+.pn-dialogo__texto {
+  margin: 0;
+  color: var(--pn-texto-suave);
+  font-size: 14px;
+}
+
+.pn-dialogo__nota {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #EEF6F0;
+  color: var(--pn-verde-logo);
+  font-size: 13.5px;
+}
+
+.pn-dialogo__fallo {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #FDF1F1;
+  color: var(--pn-rojo);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pn-dialogo__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* Campo de formulario: etiqueta arriba, error abajo */
+.pn-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pn-campo > span {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--pn-texto);
+}
+
+.pn-campo input,
+.pn-campo select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--pn-borde);
+  border-radius: 12px;
+  background: var(--pn-blanco);
+  color: var(--pn-texto);
+  font: 400 16px/1.2 var(--pn-fuente);
+}
+
+.pn-campo input:focus,
+.pn-campo select:focus {
+  border-color: var(--pn-verde-bosque);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(140, 198, 63, 0.3);
+}
+
+.pn-campo [aria-invalid="true"] {
+  border-color: var(--pn-rojo);
+}
+
+.pn-campo__error {
+  min-height: 0;
+  color: var(--pn-rojo);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pn-campo__error:empty {
+  display: none;
+}
+
+/* "¿Estás seguro?": más angosta */
+.pn-dialogo--confirmar {
+  width: min(400px, calc(100vw - 32px));
+}
+
+
+/* ---------- 9. Aviso corto (toast) ---------- */
+.pn-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  max-width: calc(100vw - 32px);
+  padding: 13px 20px;
+  border-radius: 14px;
+  background: var(--pn-verde-logo);
+  color: var(--pn-blanco);
+  font-weight: 600;
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.5);
+  transform: translateX(-50%);
+  animation: pn-toast 260ms var(--pn-ease);
+}
+
+.pn-toast[data-tipo="error"] {
+  background: var(--pn-rojo);
+}
+
+@keyframes pn-toast {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+}
+
+
+/* ---------- 10. Módulo Roles de trabajadores ---------- */
+
+/* Resumen: cuántos hay de cada cargo */
+.pn-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.pn-resumen__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--pn-borde);
+  border-radius: var(--pn-radio);
+  background: var(--pn-blanco);
+  box-shadow: var(--pn-sombra);
+}
+
+.pn-resumen__numero {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 12px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.pn-resumen__item--superadmin .pn-resumen__numero { background: #E3F2E8; color: var(--pn-verde-logo); }
+.pn-resumen__item--inventario .pn-resumen__numero { background: #FFF4D1; color: #7A5600; }
+.pn-resumen__item--pedidos .pn-resumen__numero { background: #FDEBDD; color: #9A4A0D; }
+
+.pn-resumen__texto {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+
+/* ---------- 11. Módulos en construcción ---------- */
+.pn-proximamente {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.pn-proximamente svg {
+  width: 48px;
+  height: 48px;
+  fill: none;
+  stroke: var(--pn-verde-bosque);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pn-proximamente h2 {
+  margin: 6px 0 0;
+  font-size: 20px;
+  color: var(--pn-verde-logo);
+}
+
+.pn-proximamente p {
+  margin: 0;
+  max-width: 460px;
+  color: var(--pn-texto-suave);
+}
+
+
+/* ---------- 12. Celular y tablet ---------- */
+
+/* Tablet: barra lateral más angosta */
+@media (max-width: 1100px) {
+  :root {
+    --pn-ancho-sidebar: 240px;
+  }
+
+  .pn-main__contenido {
+    padding: 28px 24px 48px;
+  }
+}
+
+/* Celular y tablet vertical: la barra lateral se vuelve un menú deslizable */
+@media (max-width: 860px) {
+  .pn-app {
+    display: block;
+  }
+
+  /* Barra superior fija con ☰, logo y nombre del módulo */
+  .pn-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--pn-verde-hdr);
+    color: var(--pn-crema);
+  }
+
+  .pn-topbar__menu {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 12px;
+    background: rgba(248, 250, 240, 0.1);
+    color: var(--pn-crema);
+    cursor: pointer;
+  }
+
+  .pn-topbar__menu svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .pn-topbar__logo {
+    width: 110px;
+    height: auto;
+  }
+
+  .pn-topbar__modulo {
+    margin-left: auto;
+    overflow: hidden;
+    color: var(--pn-menta);
+    font-size: 13px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Menú: entra desde la izquierda */
+  .pn-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: min(300px, 86vw);
+    transform: translateX(-102%);
+    transition: transform 280ms var(--pn-ease);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .pn-app.is-menu-abierto .pn-sidebar {
+    transform: none;
+  }
+
+  .pn-velo {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+    background: rgba(5, 30, 20, 0.5);
+  }
+
+  .pn-main__contenido {
+    padding: 22px 16px 40px;
+  }
+
+  .pn-cabecera {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .pn-cabecera__titulo {
+    font-size: 24px;
+  }
+
+  .pn-resumen {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .pn-resumen__item {
+    padding: 12px 14px;
+  }
+
+  .pn-buscador {
+    max-width: none;
+  }
+
+  /* Tabla → tarjetas: cada fila es un bloque con su título a la izquierda */
+  .pn-tabla thead {
+    display: none;
+  }
+
+  .pn-tabla,
+  .pn-tabla tbody,
+  .pn-tabla tr,
+  .pn-tabla td {
+    display: block;
+  }
+
+  .pn-tabla tr {
+    padding: 14px 16px;
+    border-top: 1px solid var(--pn-borde);
+  }
+
+  .pn-tabla td {
+    display: flex;
+    gap: 12px;
+    padding: 4px 0;
+    border: 0;
+  }
+
+  .pn-tabla td[data-titulo]::before {
+    content: attr(data-titulo);
+    flex: 0 0 74px;
+    color: var(--pn-texto-suave);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .pn-tabla__acciones {
+    justify-content: flex-end;
+    padding-top: 10px !important;
+  }
+
+  .pn-dialogo__caja {
+    padding: 20px 18px;
+  }
+
+  .pn-dialogo__acciones .pn-btn {
+    flex: 1;
+  }
+}
+
+
+/* ---------- 13. Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
