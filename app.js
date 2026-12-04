@@ -13,7 +13,7 @@
   11. Categorías con plantillas (Fases 8, 9 y 11): configuración, Diseños A, B y C y despachador A/B/C
   12. Conoce las marcas (Fase 10): arreglo MARCAS y renderSeccionMarcas()
   13. Banner 4 informativo (Fase 12): textos editables BANNER4_TEXTOS
-  14. ¿Necesitas ayuda? (Fase 13): órbita en CSS; Pedidos por mayor y Atención al cliente → WhatsApp
+  14. ¿Necesitas ayuda? (Fase 13): órbita en CSS; Pedidos por mayor y Atención → WhatsApp; Garantía → PDF
   15. Pie de página (Fase 14): desplegables del acordeón en celular
   16. Datos de la tienda desde Supabase (catálogo y marcas, con respaldo local)
   17. Catálogo: direcciones (#/catalogo…), buscador, filtros y todas las marcas
@@ -2201,7 +2201,13 @@
        La Paz; los otros 8 → número del interior. Es la misma regla de la nota de venta
        (numeroWhatsApp, sección 20) y los números vienen de Supabase (tabla configuracion).
      · Sin departamento elegido se usa el número de La Paz.
-     · "servicio-tecnico" y "garantia" todavía no tienen enlace. */
+     · "garantia" abre el PDF de la Política de Garantía (assets/legal/).
+     · "servicio-tecnico" todavía no tiene enlace. */
+
+  // EDITAR AQUÍ · Accesos que abren un documento PDF
+  const AYUDA_DOCUMENTOS = {
+    garantia: "assets/legal/politica-de-garantia.pdf",
+  };
 
   // EDITAR AQUÍ · Mensaje con el que empieza el chat de cada acceso (el cliente escribe el resto)
   const AYUDA_MENSAJES = {
@@ -2213,6 +2219,12 @@
   const AYUDA_NUMEROS_RESPALDO = { lapaz: "59174271733", interior: "59164013192" };
 
   home.querySelectorAll(".ayuda-radial__btn[data-ayuda]").forEach((btn) => {
+    const documento = AYUDA_DOCUMENTOS[btn.dataset.ayuda];
+    if (documento) {
+      btn.addEventListener("click", () => window.open(documento, "_blank", "noopener"));
+      return;
+    }
+
     const mensaje = AYUDA_MENSAJES[btn.dataset.ayuda];
     if (!mensaje) return; // acceso sin enlace todavía
 
