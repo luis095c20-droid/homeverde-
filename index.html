@@ -183,7 +183,8 @@
 
         <!-- 4, 5 y 6. Acciones de cuenta -->
         <nav class="hv-actions hv-reveal" aria-label="Cuenta">
-          <button class="hv-action hv-touch" type="button">
+          <!-- Favoritos: abre #/favoritos con las listas "Para mi hogar" y "Futuros regalos" (app.js, sección 22) -->
+          <button class="hv-action hv-touch" type="button" data-action="ver-favoritos">
             <svg class="hv-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/>
             </svg>
@@ -199,12 +200,13 @@
             </svg>
             <span class="hv-action__label">Carrito</span>
           </button>
-          <button class="hv-action hv-touch" type="button">
+          <!-- Cuenta: "Iniciar sesión", el nombre del cliente o "Invitado" (app.js, sección 21) -->
+          <button class="hv-action hv-touch" type="button" data-action="abrir-acceso" aria-haspopup="dialog">
             <svg class="hv-icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="8" r="4"/>
               <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>
             </svg>
-            <span class="hv-action__label">Iniciar sesión</span>
+            <span class="hv-action__label" data-sesion="etiqueta">Iniciar sesión</span>
           </button>
         </nav>
       </div>
@@ -1026,6 +1028,175 @@
       <span class="hv-toast__text" data-toast="texto"></span>
       <button class="hv-toast__btn" type="button" data-action="ver-carrito">Ver carrito</button>
     </div>
+
+    <!-- =====================================================
+         FAVORITOS · dirección #/favoritos
+         Dos listas: "Para mi hogar" y "Futuros regalos". Con sesión se guardan en la base
+         de datos (se ven en cualquier celular o computadora); sin sesión, solo en este navegador.
+         Se llena desde app.js (sección 22). Estilos en style.css (9.22).
+         ===================================================== -->
+    <section id="hv-favoritos" class="hv-pedido" hidden aria-labelledby="hv-favoritos-title">
+      <div class="hv-pedido__inner">
+        <nav class="hv-catalogo__crumbs" aria-label="Estás en">
+          <a href="#" data-action="ir-portada">Inicio</a>
+          <span aria-hidden="true">/</span>
+          <span>Favoritos</span>
+        </nav>
+        <header class="hv-pedido__head">
+          <h1 id="hv-favoritos-title" class="hv-pedido__title" tabindex="-1">Mis favoritos</h1>
+          <p class="hv-pedido__lead" data-favoritos="aviso"></p>
+        </header>
+
+        <section class="hv-favs__lista" aria-labelledby="hv-favs-hogar">
+          <h2 id="hv-favs-hogar" class="hv-favs__titulo">Para mi hogar <span class="hv-favs__cuenta" data-favoritos="cuenta-hogar"></span></h2>
+          <ul class="hv-catalogo__grid hv-favs__grid" data-favoritos="hogar"></ul>
+          <p class="hv-favs__vacio" data-favoritos="vacio-hogar" hidden>Todavía no guardaste productos en esta lista. Toca el corazón ♡ de un producto y elige "Para mi hogar".</p>
+        </section>
+
+        <section class="hv-favs__lista" aria-labelledby="hv-favs-regalos">
+          <h2 id="hv-favs-regalos" class="hv-favs__titulo">Futuros regalos <span class="hv-favs__cuenta" data-favoritos="cuenta-regalos"></span></h2>
+          <ul class="hv-catalogo__grid hv-favs__grid" data-favoritos="regalos"></ul>
+          <p class="hv-favs__vacio" data-favoritos="vacio-regalos" hidden>Todavía no guardaste productos en esta lista. Toca el corazón ♡ de un producto y elige "Futuros regalos".</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- Menú del corazón: elige en qué lista se guarda el producto (puede estar en las dos).
+         Aparece junto al corazón tocado; en celular sube desde abajo. app.js, sección 22. -->
+    <div class="hv-favmenu" data-favmenu="menu" role="dialog" aria-label="Guardar en favoritos" hidden>
+      <p class="hv-favmenu__titulo">Guardar en…</p>
+      <button class="hv-favmenu__opcion" type="button" data-lista="hogar" aria-pressed="false">
+        <span class="hv-favmenu__check" aria-hidden="true"></span>
+        <span><strong>Para mi hogar</strong><small>Lo que quieres para tu casa</small></span>
+      </button>
+      <button class="hv-favmenu__opcion" type="button" data-lista="regalos" aria-pressed="false">
+        <span class="hv-favmenu__check" aria-hidden="true"></span>
+        <span><strong>Futuros regalos</strong><small>Ideas para regalar</small></span>
+      </button>
+      <button class="hv-favmenu__ver" type="button" data-action="ver-favoritos">Ver mis favoritos</button>
+    </div>
+
+    <!-- =====================================================
+         ACCESO (ventana sobre la página)
+         Se abre con "Iniciar sesión" del panel o al querer hacer un pedido sin haber entrado.
+         Pantallas (solo una se ve a la vez, data-acceso-paso):
+           · opciones: Ya tengo cuenta · Crear cuenta (con Google) · Ingresar como invitado
+           · perfil:   datos del cliente la primera vez que entra (o para editarlos)
+           · cuenta:   con sesión: saludo, Mis favoritos, Editar mis datos, Cerrar sesión
+         Se llena desde app.js (sección 21). Estilos en style.css (9.22).
+         ===================================================== -->
+    <dialog class="hv-acceso" id="hv-acceso" aria-labelledby="hv-acceso-titulo">
+      <div class="hv-acceso__box">
+        <button class="hv-pd__close" type="button" data-acceso="cerrar" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+
+        <!-- Pantalla 1: las 3 formas de entrar -->
+        <div class="hv-acceso__paso" data-acceso-paso="opciones">
+          <h2 id="hv-acceso-titulo" class="hv-acceso__titulo" data-acceso="titulo">Bienvenido a HOMEVERDE</h2>
+          <p class="hv-acceso__lead" data-acceso="lead">Entra para guardar tus favoritos en cualquier celular o computadora.</p>
+
+          <div class="hv-acceso__opcion">
+            <h3 class="hv-acceso__subtitulo">Ya tengo cuenta</h3>
+            <button class="hv-acceso__google" type="button" data-acceso="google" data-modo="entrar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>
+              Entrar con Google
+            </button>
+          </div>
+
+          <div class="hv-acceso__opcion">
+            <h3 class="hv-acceso__subtitulo">Crear cuenta</h3>
+            <button class="hv-acceso__google" type="button" data-acceso="google" data-modo="crear">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>
+              Crear cuenta con Google
+            </button>
+            <p class="hv-acceso__nota">Luego te pedimos nombre, apellido, teléfono y departamento.</p>
+          </div>
+
+          <form class="hv-acceso__opcion" data-acceso="invitado" novalidate>
+            <h3 class="hv-acceso__subtitulo">Ingresar como invitado</h3>
+            <label class="hv-campo">
+              <span class="hv-campo__label">Departamento *</span>
+              <select class="hv-campo__input" name="departamento" required>
+                <option value="">Elige tu departamento</option>
+                <option>Beni</option>
+                <option>Chuquisaca</option>
+                <option>Cochabamba</option>
+                <option>La Paz</option>
+                <option>Oruro</option>
+                <option>Pando</option>
+                <option>Potosí</option>
+                <option>Santa Cruz</option>
+                <option>Tarija</option>
+              </select>
+              <span class="hv-campo__error" aria-live="polite"></span>
+            </label>
+            <button class="hv-acceso__secundario" type="submit">Continuar como invitado</button>
+            <p class="hv-acceso__nota">Como invitado, tus favoritos se guardan solo en este navegador.</p>
+          </form>
+
+          <p class="hv-nota__error" data-acceso="error" role="alert" hidden></p>
+        </div>
+
+        <!-- Pantalla 2: datos del cliente (primera vez con Google, o "Editar mis datos") -->
+        <form class="hv-acceso__paso" data-acceso-paso="perfil" data-acceso="perfil" novalidate hidden>
+          <h2 class="hv-acceso__titulo" data-acceso="perfil-titulo">Completa tus datos</h2>
+          <p class="hv-acceso__lead">Los usamos para llenar tu nota de venta y coordinar por WhatsApp.</p>
+          <div class="hv-nota__grid">
+            <label class="hv-campo">
+              <span class="hv-campo__label">Nombre *</span>
+              <input class="hv-campo__input" name="nombre" type="text" autocomplete="given-name" required maxlength="60">
+              <span class="hv-campo__error" aria-live="polite"></span>
+            </label>
+            <label class="hv-campo">
+              <span class="hv-campo__label">Apellido *</span>
+              <input class="hv-campo__input" name="apellido" type="text" autocomplete="family-name" required maxlength="60">
+              <span class="hv-campo__error" aria-live="polite"></span>
+            </label>
+            <label class="hv-campo">
+              <span class="hv-campo__label">Teléfono / WhatsApp *</span>
+              <input class="hv-campo__input" name="celular" type="tel" inputmode="tel" autocomplete="tel" required
+                     maxlength="16" placeholder="Ej: 71234567">
+              <span class="hv-campo__error" aria-live="polite"></span>
+            </label>
+            <label class="hv-campo">
+              <span class="hv-campo__label">Departamento *</span>
+              <select class="hv-campo__input" name="departamento" required>
+                <option value="">Elige tu departamento</option>
+                <option>Beni</option>
+                <option>Chuquisaca</option>
+                <option>Cochabamba</option>
+                <option>La Paz</option>
+                <option>Oruro</option>
+                <option>Pando</option>
+                <option>Potosí</option>
+                <option>Santa Cruz</option>
+                <option>Tarija</option>
+              </select>
+              <span class="hv-campo__error" aria-live="polite"></span>
+            </label>
+          </div>
+          <p class="hv-acceso__correo">Correo: <strong data-acceso="correo"></strong></p>
+          <p class="hv-nota__error" data-acceso="perfil-error" role="alert" hidden></p>
+          <button class="hv-resumen__btn" type="submit" data-acceso="guardar">Guardar mis datos</button>
+        </form>
+
+        <!-- Pantalla 3: con sesión iniciada -->
+        <div class="hv-acceso__paso" data-acceso-paso="cuenta" hidden>
+          <h2 class="hv-acceso__titulo" data-acceso="saludo">Hola</h2>
+          <p class="hv-acceso__lead" data-acceso="detalle"></p>
+          <div class="hv-acceso__menu">
+            <button class="hv-acceso__secundario" type="button" data-action="ver-favoritos">Mis favoritos</button>
+            <button class="hv-acceso__secundario" type="button" data-acceso="editar">Editar mis datos</button>
+            <button class="hv-acceso__google" type="button" data-acceso="google" data-modo="entrar" data-solo-invitado>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.3-4.8 3.3-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>
+              Entrar con Google
+            </button>
+            <button class="hv-acceso__salir" type="button" data-acceso="salir">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
 
     <!-- =====================================================
          DETALLE DE PRODUCTO (ventana sobre la página)
