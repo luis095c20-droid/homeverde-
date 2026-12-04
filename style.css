@@ -2801,6 +2801,23 @@ body.is-intro {
   color: #C9D2CD;
 }
 
+/* Sello "Productos Home Verde" (igual que en el Diseño A) */
+.cat-tpl-b__seal {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #D5D9D7;
+}
+
+.cat-tpl-b__seal svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
 /* Precio de antes: pequeño y tachado (misma lógica que el Diseño A) */
 .cat-tpl-b__price-old {
   margin-bottom: 4px;
@@ -3258,6 +3275,22 @@ body.is-intro {
   text-wrap: balance;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
+}
+
+/* Sello "Productos Home Verde" (todos los productos lo llevan) */
+.cat-tpl-c__seal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font: 600 13px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: #D5D9D7;
+}
+
+.cat-tpl-c__seal svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
 }
 
 /* Precios en Bs: antes (pequeño y tachado) y actual (grande y destacado) */
@@ -4643,6 +4676,23 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
   gap: 8px 12px;
   margin: 0;
   padding-right: 44px;                 /* deja libre la ✕ */
+}
+
+/* Sello "Productos Home Verde" del detalle (todos los productos lo llevan) */
+.hv-pd__seal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding-right: 44px;                 /* deja libre la ✕ */
+  font: 600 13px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+}
+
+.hv-pd__seal svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 /* La marca es un botón: abre el catálogo de esa marca */
@@ -6384,6 +6434,17 @@ body.hv-sin-scroll {
     font-size: 9.5px;
   }
 
+  .cat-tpl-b__seal {
+    gap: 4px;
+    margin-bottom: 3px;
+    font-size: 10.5px;
+  }
+
+  .cat-tpl-b__seal svg {
+    width: 12px;
+    height: 12px;
+  }
+
   .cat-tpl-b__price {
     padding: 4px 7px;
     font-size: 15px;
@@ -6478,6 +6539,17 @@ body.hv-sin-scroll {
     margin-bottom: 6px;
     font-size: 9px;
     letter-spacing: 0.08em;
+  }
+
+  .cat-tpl-c__seal {
+    gap: 4px;
+    margin-bottom: 5px;
+    font-size: 10px;
+  }
+
+  .cat-tpl-c__seal svg {
+    width: 12px;
+    height: 12px;
   }
 
   .cat-tpl-c__name {
