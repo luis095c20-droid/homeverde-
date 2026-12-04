@@ -13,7 +13,7 @@
   11. Categorías con plantillas (Fases 8, 9 y 11): configuración, Diseños A, B y C y despachador A/B/C
   12. Conoce las marcas (Fase 10): arreglo MARCAS y renderSeccionMarcas()
   13. Banner 4 informativo (Fase 12): textos editables BANNER4_TEXTOS
-  14. ¿Necesitas ayuda? (Fase 13): órbita en CSS; Servicio técnico, Pedidos y Atención → WhatsApp; Garantía → PDF
+  14. ¿Necesitas ayuda? (Fase 13): órbita en CSS; Servicio técnico, Pedidos y Atención → WhatsApp
   15. Pie de página (Fase 14): desplegables del acordeón en celular
   16. Datos de la tienda desde Supabase (catálogo y marcas, con respaldo local)
   17. Catálogo: direcciones (#/catalogo…), buscador, filtros y todas las marcas
@@ -22,7 +22,8 @@
   20. Nota de venta: datos del cliente, pedido en Supabase, PDF y WhatsApp
   21. Sesión: entrar con Google, invitado, datos del cliente y regla del pedido
   22. Favoritos: corazón, listas "Para mi hogar" / "Futuros regalos" y vista #/favoritos
-  23. Arranque: vuelta de Google, datos de la tienda y vista según la dirección
+  23. Ventana de documentos: Privacidad, Términos, Garantía y Servicio técnico
+  24. Arranque: vuelta de Google, datos de la tienda y vista según la dirección
    ============================================================= */
 
 (() => {
@@ -2195,18 +2196,14 @@
 
   /* ---------- 14. ¿Necesitas ayuda? (Fase 13) ----------
      La órbita es solo CSS (style.css, 9.17). Aquí se conectan los accesos por su data-ayuda.
-     · "servicio-tecnico", "pedidos-por-mayor" y "atencion-al-cliente" abren WhatsApp con un mensaje ya empezado
-       para que el cliente solo complete su consulta.
+     · "servicio-tecnico", "pedidos-por-mayor" y "atencion-al-cliente" abren WhatsApp con un mensaje
+       ya empezado para que el cliente solo complete su consulta.
      · El número sale del departamento elegido (panel superior o sesión): La Paz → número de
-       La Paz; los otros 8 → número del interior. Es la misma regla de la nota de venta
-       (numeroWhatsApp, sección 20) y los números vienen de Supabase (tabla configuracion).
-     · Sin departamento elegido se usa el número de La Paz.
-     · "garantia" abre el PDF de la Política de Garantía (assets/legal/). */
-
-  // EDITAR AQUÍ · Accesos que abren un documento PDF
-  const AYUDA_DOCUMENTOS = {
-    garantia: "assets/legal/politica-de-garantia.pdf",
-  };
+       La Paz; los otros 8 → número del interior. Sin departamento elegido se usa La Paz.
+     · Pedidos y Atención usan los números de Supabase (tabla configuracion, la misma regla de la
+       nota de venta: numeroWhatsApp, sección 20).
+     · Servicio técnico tiene sus propios números (AYUDA_NUMEROS_SERVICIO_TECNICO).
+     · "garantia" no se programa aquí: lleva data-documento y abre la ventana de documentos (sección 23). */
 
   // EDITAR AQUÍ · Mensaje con el que empieza el chat de cada acceso (el cliente escribe el resto)
   const AYUDA_MENSAJES = {
@@ -2215,23 +2212,27 @@
     "atencion-al-cliente": "Hola HOMEVERDE. Atención al cliente: quisiera ayuda en ",
   };
 
+  // EDITAR AQUÍ · Números de Servicio técnico (591 + 8 cifras).
+  // PROVISIONALES: todavía no están definidos; estos no pertenecen a nadie y WhatsApp los
+  // rechaza como inválidos. Reemplázalos cuando existan los números reales.
+  const AYUDA_NUMEROS_SERVICIO_TECNICO = { lapaz: "59100000000", interior: "59100000001" };
+
   // Respaldo por si Supabase todavía no respondió (los mismos números de la tabla configuracion)
   const AYUDA_NUMEROS_RESPALDO = { lapaz: "59174271733", interior: "59164013192" };
 
-  home.querySelectorAll(".ayuda-radial__btn[data-ayuda]").forEach((btn) => {
-    const documento = AYUDA_DOCUMENTOS[btn.dataset.ayuda];
-    if (documento) {
-      btn.addEventListener("click", () => window.open(documento, "_blank", "noopener"));
-      return;
-    }
+  // Número de WhatsApp de un acceso según el departamento
+  function numeroDeAyuda(acceso, departamento) {
+    const zona = departamento === "La Paz" ? "lapaz" : "interior";
+    if (acceso === "servicio-tecnico") return AYUDA_NUMEROS_SERVICIO_TECNICO[zona];
+    return numeroWhatsApp(departamento) || AYUDA_NUMEROS_RESPALDO[zona];
+  }
 
+  home.querySelectorAll(".ayuda-radial__btn[data-ayuda]").forEach((btn) => {
     const mensaje = AYUDA_MENSAJES[btn.dataset.ayuda];
-    if (!mensaje) return; // acceso sin enlace todavía
+    if (!mensaje) return; // acceso que no abre WhatsApp (Garantía: ventana de documentos)
 
     btn.addEventListener("click", () => {
-      const departamento = leerDepartamento() || "La Paz";
-      const numero = numeroWhatsApp(departamento) ||
-        (departamento === "La Paz" ? AYUDA_NUMEROS_RESPALDO.lapaz : AYUDA_NUMEROS_RESPALDO.interior);
+      const numero = numeroDeAyuda(btn.dataset.ayuda, leerDepartamento() || "La Paz");
       window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`, "_blank", "noopener");
     });
   });
@@ -2269,7 +2270,7 @@
      Se lee TODO el catálogo una sola vez: la portada usa una parte y el catálogo (sección 17)
      y el detalle de producto (sección 18) usan el resto, sin volver a pedir datos.
      A) Conexión   B) Lectura   C) Conversión al formato de las plantillas
-     D) Respaldo local para el catálogo   E) Carga (se llama en la sección 23) */
+     D) Respaldo local para el catálogo   E) Carga (se llama en la sección 24) */
 
   /* --- A) Conexión --- */
   const SUPABASE_URL = "https://cpntlauasawazttjajky.supabase.co";
@@ -4237,7 +4238,61 @@
   }
 
 
-  /* ---------- 23. Arranque ----------
+  /* ---------- 23. Ventana de documentos ----------
+     Cualquier enlace o botón con data-documento="nombre" abre la ventana #hv-doc dentro
+     de la misma página (sin pestañas nuevas):
+     · muestra assets/legal/<nombre>.html, una página que se lee bien también en celular
+       (un PDF dentro de una ventana no se ve en la mayoría de los celulares);
+     · el botón "Descargar PDF" baja assets/legal/<nombre>.pdf.
+     Se cierra con la ✕, con Escape o tocando el fondo oscuro.
+     Para agregar un documento: su .html y .pdf en assets/legal/ y su título aquí. */
+
+  // EDITAR AQUÍ · Título que se ve en la barra de la ventana
+  const DOCUMENTOS = {
+    "politica-de-privacidad": "Política de Privacidad",
+    "terminos-y-condiciones": "Términos y Condiciones",
+    "politica-de-garantia": "Política de Garantía",
+    "politica-de-servicio-tecnico": "Política de Servicio Técnico",
+  };
+
+  const ventanaDoc = document.getElementById("hv-doc");
+  const enDoc = (clave) => ventanaDoc.querySelector(`[data-doc="${clave}"]`);
+
+  function abrirDocumento(nombre) {
+    const titulo = DOCUMENTOS[nombre];
+    if (!titulo) return;
+    enDoc("titulo").textContent = titulo;
+    enDoc("marco").title = titulo;
+    enDoc("marco").src = `assets/legal/${nombre}.html`;
+    enDoc("descargar").href = `assets/legal/${nombre}.pdf`;
+    enDoc("descargar").setAttribute("download", `HOMEVERDE - ${titulo}.pdf`);
+    if (!ventanaDoc.open) ventanaDoc.showModal();
+    document.body.classList.add("hv-sin-scroll");
+  }
+
+  // Enlaces y botones de toda la página (pie, "¿Necesitas ayuda?" y los que se agreguen)
+  document.addEventListener("click", (event) => {
+    const disparador = event.target.closest("[data-documento]");
+    if (!disparador || !DOCUMENTOS[disparador.dataset.documento]) return;
+    event.preventDefault();
+    abrirDocumento(disparador.dataset.documento);
+  });
+
+  // ✕ o tocar fuera del cuadro (el fondo oscuro)
+  ventanaDoc.addEventListener("click", (event) => {
+    if (event.target === ventanaDoc || event.target.closest('[data-doc="cerrar"]')) ventanaDoc.close();
+  });
+
+  // Al cerrarse: vuelve el desplazamiento (si no hay otra ventana abierta) y se vacía el marco
+  // (el aviso "close" llega un instante después: si ya se abrió otro documento, no se toca)
+  ventanaDoc.addEventListener("close", () => {
+    if (ventanaDoc.open) return;
+    if (!document.querySelector("dialog[open]")) document.body.classList.remove("hv-sin-scroll");
+    enDoc("marco").src = "about:blank";
+  });
+
+
+  /* ---------- 24. Arranque ----------
      Si se vuelve de Google, primero se limpia la dirección (sección 21, D).
      Luego se dibuja la vista de la dirección (si alguien entra con un enlace a una
      categoría o búsqueda, la ve al pasar la bienvenida) y se leen los datos. */
