@@ -4090,6 +4090,27 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
     margin-left: 0;
   }
 
+  /* Orden en celular: © tenue → Política de Privacidad → Términos y Condiciones → © negrita.
+     La línea 2 "se abre" (display: contents) para que su enlace y su copyright
+     se puedan ordenar por separado dentro del desplegable. */
+  .hv-footer__legal .hv-footer__panel-inner {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hv-footer__legal-line--privacidad {
+    display: contents;
+  }
+
+  .hv-footer__legal-line--privacidad span {
+    order: 3;
+    padding-bottom: 20px;              /* ahora es lo último del desplegable */
+  }
+
+  .hv-footer__legal .hv-footer__legal-line--terminos {
+    padding-bottom: 0;                 /* ya no es lo último: no lleva el aire final */
+  }
+
   /* Animación al final (lugar de "Métodos de pago" en Dismac); aire arriba para el rebote */
   .hv-footer__deco {
     padding: 84px 0 28px;
