@@ -27,6 +27,8 @@
         9.16 Banner 4 informativo "AHORRA MUCHO MÁS" con billetera animada (Fase 12)
         9.17 ¿Necesitas ayuda? 4 accesos en órbita (Fase 13)
         9.18 Pie de página oscuro: logo, Síguenos, animación y franja legal (Fase 14)
+        9.19 Catálogo: vista de productos, filtros y todas las marcas
+        9.20 Detalle de producto (ventana <dialog>)
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -534,7 +536,21 @@ body.is-intro {
   gap: 18px;
 }
 
-/* 1. Logotipo: el PNG original se usa como máscara y se pinta en crema,
+/* 1. Logotipo: es un enlace a la portada (sin subrayado ni color de enlace) */
+.hv-logo {
+  display: inline-flex;
+  flex: none;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hv-logo:focus-visible {
+  outline: 2px solid var(--hv-hdr-accent);
+  outline-offset: 4px;
+}
+
+/* El PNG original se usa como máscara y se pinta en crema,
    así se lee sobre el panel oscuro conservando su forma exacta */
 .hv-logo__mark {
   display: block;
@@ -3964,6 +3980,971 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
 }
 
 
+/* ===== 9.19 Catálogo: vista de productos, filtros y todas las marcas =====
+   Vista que reemplaza al contenido de la portada (index.html, #hv-catalogo).
+   app.js (sección 17) oculta .hv-main y muestra esta sección según la dirección (#/catalogo…).
+   PC: filtros en una columna fija a la izquierda y cuadrícula de productos a la derecha.
+   Celular: los filtros se abren en un panel que sube desde abajo (ver sección 10). */
+
+/* Contenedor: por encima del fondo animado, como .hv-main */
+.hv-catalogo {
+  position: relative;
+  z-index: 1;
+  min-height: 70vh;
+  padding: 22px 20px 72px;
+}
+
+.hv-catalogo__inner {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+/* Ruta "Inicio / …" (también la usa la vista de todas las marcas) */
+.hv-catalogo__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+  font: 500 13px/1.4 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+}
+
+.hv-catalogo__crumbs a {
+  color: var(--hv-primary-mid);
+  text-decoration: none;
+}
+
+.hv-catalogo__crumbs a:hover,
+.hv-catalogo__crumbs a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hv-marcas-todas .hv-catalogo__crumbs {
+  align-self: flex-start;
+  margin: 0;
+}
+
+/* Título y conteo */
+.hv-catalogo__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-bottom: 20px;
+}
+
+.hv-catalogo__title {
+  margin: 0;
+  font: 800 clamp(22px, 2.6vw, 32px)/1.15 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-dark);
+  outline: none;
+}
+
+.hv-catalogo__count {
+  margin: 0;
+  font: 500 14px/1.4 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+}
+
+/* Dos columnas: filtros + resultados */
+.hv-catalogo__layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* --- Panel de filtros (PC: columna fija al hacer scroll) --- */
+.hv-filtros {
+  position: sticky;
+  top: 150px;                          /* debajo del panel superior fijo */
+  max-height: calc(100vh - 170px);
+  display: flex;
+  flex-direction: column;
+  background: var(--hv-white);
+  border: 1px solid var(--hv-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.hv-filtros__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 6px;
+}
+
+.hv-filtros__title {
+  margin: 0;
+  font: 800 17px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-dark);
+}
+
+/* La ✕ solo hace falta en celular */
+.hv-filtros__close {
+  display: none;
+}
+
+.hv-filtros__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 18px 8px;
+  overscroll-behavior: contain;
+}
+
+.hv-filtros__group {
+  margin: 0;
+  padding: 12px 0 14px;
+  border: 0;
+  border-top: 1px solid var(--hv-border);
+}
+
+.hv-filtros__group:first-child {
+  border-top: 0;
+}
+
+.hv-filtros__legend {
+  padding: 0 0 8px;
+  font: 700 13px/1.2 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hv-text-muted);
+}
+
+.hv-filtros__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada opción: casilla + nombre + cantidad. Toda la fila es el botón (aria-pressed = elegida) */
+.hv-filtros__opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--hv-text);
+  font: 500 14px/1.3 "Helvetica Neue", Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hv-filtros__opt:hover,
+.hv-filtros__opt.is-touched {
+  background: var(--hv-bg-base);
+}
+
+.hv-filtros__opt:focus-visible {
+  outline: 2px solid var(--hv-primary-mid);
+  outline-offset: 1px;
+}
+
+/* Casilla: redonda para categoría (una sola), cuadrada para marca (varias) */
+.hv-filtros__box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.6px solid #9AA59F;
+  border-radius: 5px;
+  background: var(--hv-white);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.hv-filtros__opt--radio .hv-filtros__box {
+  border-radius: 50%;
+}
+
+.hv-filtros__box svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--hv-white);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.hv-filtros__opt[aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--hv-primary-dark);
+}
+
+.hv-filtros__opt[aria-pressed="true"] .hv-filtros__box {
+  border-color: var(--hv-primary-mid);
+  background: var(--hv-primary-mid);
+}
+
+.hv-filtros__opt[aria-pressed="true"] .hv-filtros__box svg {
+  opacity: 1;
+}
+
+.hv-filtros__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.hv-filtros__num {
+  flex: none;
+  font-size: 12px;
+  color: var(--hv-text-muted);
+}
+
+/* Características: pastillas que se encienden al elegirlas */
+.hv-filtros__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hv-filtros__chip {
+  padding: 7px 12px;
+  border: 1px solid var(--hv-border);
+  border-radius: 9999px;
+  background: var(--hv-white);
+  color: var(--hv-text);
+  font: 600 13px/1 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hv-filtros__chip:hover,
+.hv-filtros__chip.is-touched {
+  border-color: var(--hv-primary-mid);
+}
+
+.hv-filtros__chip[aria-pressed="true"] {
+  border-color: var(--hv-primary-mid);
+  background: var(--hv-primary-mid);
+  color: var(--hv-white);
+}
+
+.hv-filtros__chip:focus-visible {
+  outline: 2px solid var(--hv-primary-mid);
+  outline-offset: 2px;
+}
+
+/* Pie del panel: "Limpiar filtros" (y "Ver productos" solo en celular) */
+.hv-filtros__foot {
+  display: flex;
+  gap: 10px;
+  padding: 12px 18px 16px;
+  border-top: 1px solid var(--hv-border);
+}
+
+.hv-filtros__clear,
+.hv-filtros__apply {
+  flex: 1;
+  min-height: 42px;
+  border-radius: 9999px;
+  font: 700 14px/1 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.hv-filtros__clear {
+  border: 1.5px solid var(--hv-primary-mid);
+  background: var(--hv-white);
+  color: var(--hv-primary-mid);
+}
+
+.hv-filtros__clear:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.hv-filtros__apply {
+  display: none;
+  border: 0;
+  background: var(--hv-cta-lime);
+  color: var(--hv-cta-text);
+}
+
+/* --- Barra sobre los resultados: botón Filtros (celular), filtros activos y orden --- */
+.hv-catalogo__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 18px;
+}
+
+.hv-catalogo__filter-btn {
+  display: none;                       /* solo en celular */
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--hv-primary-mid);
+  border-radius: 9999px;
+  background: var(--hv-white);
+  color: var(--hv-primary-mid);
+  font: 700 14px/1 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.hv-catalogo__filter-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.hv-catalogo__filter-num:not(:empty) {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--hv-primary-mid);
+  color: var(--hv-white);
+  font-size: 12px;
+}
+
+/* Filtros activos: pastillas con ✕ */
+.hv-catalogo__activos {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hv-catalogo__activo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px 7px 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: #E3EEE6;
+  color: var(--hv-primary-dark);
+  font: 600 13px/1 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.hv-catalogo__activo:hover {
+  background: #D2E4D7;
+}
+
+.hv-catalogo__activo svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+/* Ordenar por */
+.hv-catalogo__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font: 500 14px/1 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+}
+
+.hv-catalogo__sort select {
+  min-height: 40px;
+  padding: 0 34px 0 14px;
+  border: 1px solid var(--hv-border);
+  border-radius: 9999px;
+  background: var(--hv-white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23184C32' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") right 12px center / 16px no-repeat;
+  color: var(--hv-text);
+  font: 600 14px/1 "Helvetica Neue", Arial, sans-serif;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* --- Cuadrícula de productos --- */
+.hv-catalogo__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Tarjeta de producto del catálogo: blanca, con foto, marca, nombre, precios y botón */
+.hv-pcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--hv-white);
+  border: 1px solid var(--hv-border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: box-shadow 200ms ease, transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .hv-pcard:hover {
+    box-shadow: 0 16px 32px -20px rgba(20, 58, 41, 0.45);
+    transform: translateY(-3px);
+  }
+}
+
+/* Toda la parte superior (foto + textos) abre el detalle */
+.hv-pcard__open {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hv-pcard__open:focus-visible {
+  outline: 2px solid var(--hv-primary-mid);
+  outline-offset: -2px;
+  border-radius: 16px;
+}
+
+.hv-pcard__media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  margin-bottom: 6px;
+  padding: 18px;
+  background: #F7F8F7;
+}
+
+.hv-pcard__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Sin foto: logo de Home Verde más pequeño y suave */
+.hv-pcard__img--logo {
+  width: 70%;
+  opacity: 0.35;
+}
+
+/* Etiqueta de descuento (-15 %) */
+.hv-pcard__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 9px;
+  border-radius: 9999px;
+  background: var(--hv-accent-orange);
+  color: var(--hv-white);
+  font: 800 12px/1 "Helvetica Neue", Arial, sans-serif;
+}
+
+.hv-pcard__brand,
+.hv-pcard__name,
+.hv-pcard__prices {
+  padding: 0 14px;
+}
+
+.hv-pcard__brand {
+  font: 700 12px/1.2 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hv-text-muted);
+}
+
+/* Nombre: máximo 2 líneas */
+.hv-pcard__name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+  font: 600 15px/1.3 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text);
+}
+
+.hv-pcard__prices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: auto;
+}
+
+.hv-pcard__price-old {
+  font: 500 13px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+}
+
+.hv-pcard__price {
+  font: 800 20px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-mid);
+}
+
+.hv-pcard__price small {
+  font-size: 0.6em;
+}
+
+/* Corazón de favoritos, arriba a la derecha de la foto */
+.hv-pcard__fav {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hv-white);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  color: var(--hv-primary-mid);
+  cursor: pointer;
+}
+
+.hv-pcard__fav svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+/* Botón "Agregar al carrito" */
+.hv-pcard__cart {
+  margin: 0 14px 14px;
+  min-height: 42px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--hv-cta-lime);
+  color: var(--hv-cta-text);
+  font: 700 14px/1 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  transition: filter 160ms ease, transform 120ms ease;
+}
+
+.hv-pcard__cart:hover,
+.hv-pcard__cart.is-touched {
+  filter: brightness(0.94);
+}
+
+.hv-pcard__cart:active {
+  transform: scale(0.97);
+}
+
+/* Mientras carga: tarjetas grises que laten */
+.hv-pcard--cargando {
+  min-height: 360px;
+  background: linear-gradient(100deg, #EEF1EF 30%, #F8FAF9 50%, #EEF1EF 70%) 0 0 / 300% 100%;
+  animation: hv-cargando 1.3s linear infinite;
+}
+
+@keyframes hv-cargando {
+  to { background-position: -150% 0; }
+}
+
+/* Sin resultados */
+.hv-catalogo__empty {
+  padding: 48px 20px;
+  border: 1px dashed var(--hv-border);
+  border-radius: 16px;
+  background: var(--hv-white);
+  text-align: center;
+  font: 500 15px/1.5 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+}
+
+.hv-catalogo__empty-title {
+  margin: 0 0 4px;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--hv-primary-dark);
+}
+
+.hv-catalogo__empty-btn {
+  margin-top: 14px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--hv-cta-lime);
+  color: var(--hv-cta-text);
+  font: 700 14px/1 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+/* Vista "Todas nuestras marcas": mismo diseño de 9.14, con más aire arriba */
+.hv-marcas-todas {
+  min-height: 70vh;
+  padding-top: 22px;
+}
+
+.hv-marcas-todas .marcas-sec__title {
+  outline: none;
+}
+
+
+/* ===== 9.20 Detalle de producto (ventana <dialog>) =====
+   app.js (sección 18) la llena y la abre con showModal().
+   PC: fotos a la izquierda, información a la derecha. Celular: una columna que ocupa la pantalla. */
+.hv-pd {
+  width: min(1040px, calc(100vw - 40px));
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--hv-white);
+  color: var(--hv-text);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.hv-pd::backdrop {
+  background: rgba(5, 30, 20, 0.55);
+}
+
+/* Entrada suave */
+.hv-pd[open] {
+  animation: hv-pd-in 260ms var(--ease-out);
+}
+
+@keyframes hv-pd-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+}
+
+.hv-pd__box {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  max-height: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Botón cerrar ✕ */
+.hv-pd__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hv-bg-base);
+  color: var(--hv-text);
+  cursor: pointer;
+}
+
+.hv-pd__close:hover {
+  background: var(--hv-border);
+}
+
+.hv-pd__close svg,
+.hv-filtros__close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* Galería */
+.hv-pd__gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: #F7F8F7;
+}
+
+.hv-pd__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  background: var(--hv-white);
+  overflow: hidden;
+}
+
+.hv-pd__img {
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  object-fit: contain;
+}
+
+.hv-pd__img--logo {
+  width: 70%;
+  opacity: 0.35;
+}
+
+.hv-pd__badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 6px 11px;
+  border-radius: 9999px;
+  background: var(--hv-accent-orange);
+  color: var(--hv-white);
+  font: 800 14px/1 "Helvetica Neue", Arial, sans-serif;
+}
+
+.hv-pd__arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  color: var(--hv-primary-dark);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.hv-pd__arrow--prev { left: 10px; }
+.hv-pd__arrow--next { right: 10px; }
+
+.hv-pd__arrow svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hv-pd__arrow[hidden] {
+  display: none;
+}
+
+/* Miniaturas (hasta 5) */
+.hv-pd__thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hv-pd__thumb {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--hv-white);
+  cursor: pointer;
+}
+
+.hv-pd__thumb[aria-current="true"] {
+  border-color: var(--hv-primary-mid);
+}
+
+.hv-pd__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Información */
+.hv-pd__info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 34px 30px 30px;
+}
+
+.hv-pd__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding-right: 44px;                 /* deja libre la ✕ */
+}
+
+/* La marca es un botón: abre el catálogo de esa marca */
+.hv-pd__brand {
+  padding: 6px 12px;
+  border: 1px solid var(--hv-border);
+  border-radius: 9999px;
+  background: var(--hv-white);
+  color: var(--hv-primary-mid);
+  font: 800 12px/1 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.hv-pd__brand:hover {
+  border-color: var(--hv-primary-mid);
+}
+
+.hv-pd__cat {
+  font: 500 13px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+}
+
+.hv-pd__name {
+  margin: 0;
+  font: 800 clamp(20px, 2.2vw, 26px)/1.25 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text);
+}
+
+.hv-pd__prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.hv-pd__price-old {
+  width: 100%;
+  font: 500 15px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+}
+
+.hv-pd__price {
+  font: 800 32px/1.1 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-mid);
+}
+
+.hv-pd__price small {
+  font-size: 0.55em;
+}
+
+.hv-pd__save {
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: #FFF1E6;
+  color: #B45309;
+  font: 700 13px/1 "Helvetica Neue", Arial, sans-serif;
+}
+
+.hv-pd__warranty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 500 14px/1.3 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text);
+}
+
+.hv-pd__warranty svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--hv-primary-mid);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hv-pd__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.hv-pd__cart {
+  flex: 1;
+  min-height: 50px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--hv-cta-lime);
+  color: var(--hv-cta-text);
+  font: 800 16px/1 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  transition: filter 160ms ease, transform 120ms ease;
+}
+
+.hv-pd__cart:hover {
+  filter: brightness(0.94);
+}
+
+.hv-pd__cart:active {
+  transform: scale(0.98);
+}
+
+.hv-pd__fav {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 1.5px solid var(--hv-border);
+  border-radius: 50%;
+  background: var(--hv-white);
+  color: var(--hv-primary-mid);
+  cursor: pointer;
+}
+
+.hv-pd__fav svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.hv-pd__desc {
+  padding-top: 14px;
+  border-top: 1px solid var(--hv-border);
+}
+
+.hv-pd__desc-title {
+  margin: 0 0 6px;
+  font: 800 15px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-dark);
+}
+
+.hv-pd__desc p {
+  margin: 0;
+  font: 400 15px/1.6 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+  white-space: pre-line;               /* respeta los saltos de línea escritos en el panel */
+}
+
+/* Con el detalle o el panel de filtros abiertos, la página de atrás no se desplaza */
+body.hv-sin-scroll {
+  overflow: hidden;
+}
+
+
 /* ---------- 10. Celular y tablet ---------- */
 
 /* Pie de página en celular: acordeón estilo Dismac.
@@ -4857,6 +5838,175 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
 
   .banner4__subtitle {
     font-size: clamp(13px, 3.9vw, 16px);
+  }
+}
+
+/* Catálogo y detalle de producto en tablet y celular (secciones 9.19 y 9.20) */
+@media (max-width: 900px) {
+  .hv-catalogo {
+    padding: 16px 14px 56px;
+  }
+
+  .hv-catalogo__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Filtros: panel que sube desde abajo; el resto de la página se oscurece */
+  .hv-filtros {
+    position: fixed;
+    inset: auto 0 0;
+    top: auto;
+    z-index: 30;
+    max-height: 86vh;
+    max-height: 86dvh;
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 0 0 100vmax rgba(5, 30, 20, 0);
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform 320ms var(--ease-out), box-shadow 320ms ease, visibility 0s linear 320ms;
+  }
+
+  /* Con el panel abierto, la vista sube por encima del panel superior fijo (z-index 5):
+     si no, el panel quedaría debajo de él */
+  .hv-catalogo.is-filtros-abiertos {
+    z-index: 40;
+  }
+
+  .hv-filtros.is-open {
+    box-shadow: 0 0 0 100vmax rgba(5, 30, 20, 0.5);
+    transform: none;
+    visibility: visible;
+    transition: transform 320ms var(--ease-out), box-shadow 320ms ease;
+  }
+
+  .hv-filtros__close {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--hv-bg-base);
+    color: var(--hv-text);
+    cursor: pointer;
+  }
+
+  .hv-filtros__apply,
+  .hv-catalogo__filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hv-filtros__foot {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  /* Opciones más altas: fáciles de tocar con el dedo */
+  .hv-filtros__opt {
+    min-height: 44px;
+  }
+
+  /* Detalle: una columna */
+  .hv-pd__box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hv-pd__info {
+    padding: 20px 20px 26px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Productos de 2 en 2 */
+  .hv-catalogo__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .hv-catalogo__toolbar {
+    gap: 10px;
+  }
+
+  /* Filtros activos en su propia fila, debajo de Filtros y Ordenar */
+  .hv-catalogo__activos {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .hv-catalogo__sort > span {
+    display: none;
+  }
+
+  .hv-pcard__media {
+    padding: 10px;
+  }
+
+  .hv-pcard__brand,
+  .hv-pcard__name,
+  .hv-pcard__prices {
+    padding: 0 10px;
+  }
+
+  .hv-pcard__name {
+    font-size: 13px;
+  }
+
+  .hv-pcard__price {
+    font-size: 17px;
+  }
+
+  .hv-pcard__price-old {
+    font-size: 12px;
+  }
+
+  .hv-pcard__cart {
+    margin: 0 10px 10px;
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .hv-pcard__fav {
+    top: 6px;
+    right: 6px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .hv-pcard__badge {
+    top: 8px;
+    left: 8px;
+  }
+
+  /* Detalle: ocupa toda la pantalla */
+  .hv-pd {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .hv-pd__gallery {
+    padding: 56px 14px 14px;
+  }
+
+  .hv-pd__price {
+    font-size: 28px;
+  }
+
+  /* Botones de compra siempre a la vista, pegados abajo */
+  .hv-pd__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin: 0 -20px;
+    padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+    background: var(--hv-white);
+    box-shadow: 0 -8px 20px -16px rgba(0, 0, 0, 0.4);
+    order: 10;
   }
 }
 
