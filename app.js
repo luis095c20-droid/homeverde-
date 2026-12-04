@@ -1363,10 +1363,8 @@
      Encabezado (negrita + regular) con botón cupón "Ver más", banner horizontal-botón
      y tarjetas grises como las de Línea Blanca: corazón, imagen y textos superpuestos.
      La misma tarjeta se usa en el catálogo (sección 17, F): así toda la tienda tiene un solo estilo.
-     Lleva la marca y, si hay descuento, la etiqueta naranja con el porcentaje (-15%). */
-
-  const porcentajeDescuento = (p) =>
-    p.precioAntes > p.precio ? Math.round((1 - p.precio / p.precioAntes) * 100) : 0;
+     Lleva la marca arriba del nombre. Precios: solo el precio normal tachado y el precio
+     de descuento (los dos se escriben a mano en el panel); nunca se muestra un porcentaje. */
 
   const renderTarjetaB = (producto) => `
     <article class="cat-tpl-b__card" data-producto-id="${escapeHtml(producto.id)}">
@@ -1378,8 +1376,6 @@
         <button class="cat-tpl-b__fav" type="button" data-action="favorito"
                 data-producto-id="${escapeHtml(producto.id)}"
                 aria-label="Agregar ${escapeHtml(producto.nombre)} a favoritos">${ICONS.heart}</button>
-        ${porcentajeDescuento(producto) > 0
-          ? `<span class="cat-tpl-b__badge">-${porcentajeDescuento(producto)}%</span>` : ""}
         <div class="cat-tpl-b__media">
           <img class="cat-tpl-b__img" src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}"
                loading="lazy" decoding="async">
@@ -2826,8 +2822,9 @@
 
 
   /* ---------- 18. Detalle de producto ----------
-     Ventana (<dialog>) sobre la página con las fotos (hasta 5), marca, categoría, precio,
-     descuento, garantía y descripción. Nunca muestra el stock.
+     Ventana (<dialog>) sobre la página con las fotos (hasta 5), marca, categoría, precio
+     (normal tachado + precio de descuento), garantía y descripción.
+     Nunca muestra el stock ni porcentajes de descuento.
      · Se abre desde cualquier tarjeta de producto (sección 17, H).
      · Se cierra con la ✕, tocando fuera, con Escape o con "atrás" del celular:
        al abrirla se agrega un paso al historial y "atrás" solo cierra la ventana.
@@ -2876,15 +2873,11 @@
     enDetalle("categoria").textContent = p.categoriaNombre || "";
     enDetalle("nombre").textContent = p.nombre;
 
-    // Precios: el anterior tachado y el ahorro solo si hay descuento
+    // Precios: el normal tachado solo si hay descuento (sin porcentaje ni "ahorras")
     const descuento = p.precioAntes > p.precio;
     enDetalle("precio").innerHTML = priceHtml(p.precio);
     enDetalle("precio-antes").hidden = !descuento;
     enDetalle("precio-antes").textContent = descuento ? `Antes ${priceText(p.precioAntes)}` : "";
-    enDetalle("ahorro").hidden = !descuento;
-    enDetalle("ahorro").textContent = descuento ? `Ahorras ${priceText(p.precioAntes - p.precio)}` : "";
-    enDetalle("badge").hidden = !descuento;
-    enDetalle("badge").textContent = descuento ? `-${Math.round((1 - p.precio / p.precioAntes) * 100)}%` : "";
 
     enDetalle("garantia-linea").hidden = !p.garantia;
     enDetalle("garantia").textContent = p.garantia;

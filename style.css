@@ -2793,20 +2793,6 @@ body.is-intro {
   color: #C9D2CD;
 }
 
-/* Etiqueta naranja de descuento (-15%), arriba a la izquierda */
-.cat-tpl-b__badge {
-  position: absolute;
-  z-index: 4;
-  top: 12px;
-  left: 12px;
-  padding: 5px 9px;
-  border-radius: 9999px;
-  background: var(--hv-accent-orange);
-  color: var(--hv-white);
-  font: 800 12px/1 "Helvetica Neue", Arial, sans-serif;
-  pointer-events: none;
-}
-
 /* Precio de antes: pequeño y tachado (misma lógica que el Diseño A) */
 .cat-tpl-b__price-old {
   margin-bottom: 4px;
@@ -4569,17 +4555,6 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
   opacity: 0.35;
 }
 
-.hv-pd__badge {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  padding: 6px 11px;
-  border-radius: 9999px;
-  background: var(--hv-accent-orange);
-  color: var(--hv-white);
-  font: 800 14px/1 "Helvetica Neue", Arial, sans-serif;
-}
-
 .hv-pd__arrow {
   position: absolute;
   top: 50%;
@@ -4710,14 +4685,6 @@ MIT License, Copyright (c) alexruix (Alex Ruiz)
 
 .hv-pd__price small {
   font-size: 0.55em;
-}
-
-.hv-pd__save {
-  padding: 5px 10px;
-  border-radius: 9999px;
-  background: #FFF1E6;
-  color: #B45309;
-  font: 700 13px/1 "Helvetica Neue", Arial, sans-serif;
 }
 
 .hv-pd__warranty {
@@ -5516,13 +5483,6 @@ body.hv-sin-scroll {
   .cat-tpl-b__brand {
     margin-bottom: 2px;
     font-size: 9.5px;
-  }
-
-  .cat-tpl-b__badge {
-    top: 8px;
-    left: 8px;
-    padding: 4px 7px;
-    font-size: 10.5px;
   }
 
   .cat-tpl-b__price {
