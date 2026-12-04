@@ -13,7 +13,7 @@
   11. Categorías con plantillas (Fases 8, 9 y 11): configuración, Diseños A, B y C y despachador A/B/C
   12. Conoce las marcas (Fase 10): arreglo MARCAS y renderSeccionMarcas()
   13. Banner 4 informativo (Fase 12): textos editables BANNER4_TEXTOS
-  14. ¿Necesitas ayuda? (Fase 13): 4 accesos en órbita, solo CSS (sin código aquí)
+  14. ¿Necesitas ayuda? (Fase 13): órbita en CSS; Pedidos por mayor y Atención al cliente → WhatsApp
   15. Pie de página (Fase 14): desplegables del acordeón en celular
   16. Datos de la tienda desde Supabase (catálogo y marcas, con respaldo local)
   17. Catálogo: direcciones (#/catalogo…), buscador, filtros y todas las marcas
@@ -2194,10 +2194,35 @@
 
 
   /* ---------- 14. ¿Necesitas ayuda? (Fase 13) ----------
-     Ya no necesita JavaScript: los 4 accesos se ven siempre y giran en órbita
-     solo con CSS (style.css, 9.17). Cada uno lleva data-ayuda
-     ("servicio-tecnico", "pedidos-por-mayor", "atencion-al-cliente", "garantia")
-     para conectarle su enlace más adelante. */
+     La órbita es solo CSS (style.css, 9.17). Aquí se conectan los accesos por su data-ayuda.
+     · "pedidos-por-mayor" y "atencion-al-cliente" abren WhatsApp con un mensaje ya empezado
+       para que el cliente solo complete su consulta.
+     · El número sale del departamento elegido (panel superior o sesión): La Paz → número de
+       La Paz; los otros 8 → número del interior. Es la misma regla de la nota de venta
+       (numeroWhatsApp, sección 20) y los números vienen de Supabase (tabla configuracion).
+     · Sin departamento elegido se usa el número de La Paz.
+     · "servicio-tecnico" y "garantia" todavía no tienen enlace. */
+
+  // EDITAR AQUÍ · Mensaje con el que empieza el chat de cada acceso (el cliente escribe el resto)
+  const AYUDA_MENSAJES = {
+    "pedidos-por-mayor": "Hola HOMEVERDE. Pedidos por mayor: quisiera más información sobre ",
+    "atencion-al-cliente": "Hola HOMEVERDE. Atención al cliente: quisiera ayuda en ",
+  };
+
+  // Respaldo por si Supabase todavía no respondió (los mismos números de la tabla configuracion)
+  const AYUDA_NUMEROS_RESPALDO = { lapaz: "59174271733", interior: "59164013192" };
+
+  home.querySelectorAll(".ayuda-radial__btn[data-ayuda]").forEach((btn) => {
+    const mensaje = AYUDA_MENSAJES[btn.dataset.ayuda];
+    if (!mensaje) return; // acceso sin enlace todavía
+
+    btn.addEventListener("click", () => {
+      const departamento = leerDepartamento() || "La Paz";
+      const numero = numeroWhatsApp(departamento) ||
+        (departamento === "La Paz" ? AYUDA_NUMEROS_RESPALDO.lapaz : AYUDA_NUMEROS_RESPALDO.interior);
+      window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`, "_blank", "noopener");
+    });
+  });
 
 
   /* ---------- 15. Pie de página (Fase 14): desplegables en celular ----------
