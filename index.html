@@ -189,7 +189,9 @@
             </svg>
             <span class="hv-action__label">Favoritos</span>
           </button>
-          <button class="hv-action hv-touch" type="button">
+          <!-- Carrito: abre #/carrito; el número naranja es la cantidad de productos (app.js, sección 19) -->
+          <button class="hv-action hv-action--carrito hv-touch" type="button" data-action="ver-carrito">
+            <span class="hv-action__count" data-carrito="contador" hidden></span>
             <svg class="hv-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 4h2.2l2.3 11h10.8l2-7.5H6.6"/>
               <circle cx="9.5" cy="19.5" r="1.4"/>
@@ -847,6 +849,183 @@
         <ul class="marcas-sec__grid" role="list" data-catalogo="marcas-todas"></ul>
       </div>
     </section>
+
+    <!-- =====================================================
+         CARRITO DE COMPRAS (paso 1 del pedido) · dirección #/carrito
+         Lista de productos con foto, precio, cantidad (− / +) y "Eliminar";
+         a la derecha (abajo en celular) el "Resumen de solicitud" con
+         "Continuar a nota de venta". El carrito se guarda solo en este navegador.
+         Se llena desde app.js (sección 19). Estilos en style.css (9.21).
+         ===================================================== -->
+    <section id="hv-carrito" class="hv-pedido" hidden aria-labelledby="hv-carrito-title">
+      <div class="hv-pedido__inner">
+        <nav class="hv-catalogo__crumbs" aria-label="Estás en">
+          <a href="#" data-action="ir-portada">Inicio</a>
+          <span aria-hidden="true">/</span>
+          <span>Carrito</span>
+        </nav>
+        <header class="hv-pedido__head">
+          <h1 id="hv-carrito-title" class="hv-pedido__title" tabindex="-1">Carrito de compras</h1>
+          <p class="hv-pedido__lead">Revisa los productos de tu pedido. Agregar productos al carrito no los reserva.</p>
+        </header>
+
+        <div class="hv-pedido__layout" data-carrito="contenido">
+          <!-- Productos -->
+          <ul class="hv-cart__list" data-carrito="lista" aria-label="Productos en el carrito"></ul>
+
+          <!-- Resumen de solicitud -->
+          <aside class="hv-resumen" aria-labelledby="hv-resumen-title">
+            <h2 id="hv-resumen-title" class="hv-resumen__title">Resumen de solicitud</h2>
+            <dl class="hv-resumen__rows">
+              <div class="hv-resumen__row"><dt>Productos</dt><dd data-carrito="unidades"></dd></div>
+              <div class="hv-resumen__row"><dt>Costo de envío</dt><dd class="hv-resumen__muted">A coordinar por WhatsApp</dd></div>
+              <div class="hv-resumen__row hv-resumen__row--total"><dt>Total</dt><dd data-carrito="total"></dd></div>
+            </dl>
+            <button class="hv-resumen__btn" type="button" data-action="ver-nota">
+              Continuar a nota de venta
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <p class="hv-resumen__note">No se cobra nada en la web. Generamos tu nota de venta en PDF
+              y coordinamos el pago y la entrega por WhatsApp con el equipo de HOMEVERDE.</p>
+          </aside>
+        </div>
+
+        <!-- Carrito vacío -->
+        <div class="hv-catalogo__empty" data-carrito="vacio" hidden>
+          <p class="hv-catalogo__empty-title">Tu carrito está vacío.</p>
+          <p>Agrega productos con el botón "Agregar al carrito".</p>
+          <button class="hv-catalogo__empty-btn" type="button" data-action="ver-catalogo">Ver productos</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         NOTA DE VENTA (paso 2 del pedido) · dirección #/nota-venta
+         Datos del cliente (nombre, apellido, correo y teléfono/WhatsApp) y departamento
+         (viene del selector de ubicación del panel). La entrega se coordina por WhatsApp.
+         "Enviar pedido por WhatsApp": guarda el pedido (Pendiente de confirmación),
+         descarga el PDF de la nota de venta y abre WhatsApp con el resumen.
+         Se llena desde app.js (sección 20). Estilos en style.css (9.21).
+         ===================================================== -->
+    <section id="hv-nota" class="hv-pedido" hidden aria-labelledby="hv-nota-title">
+      <div class="hv-pedido__inner">
+        <nav class="hv-catalogo__crumbs" aria-label="Estás en">
+          <a href="#" data-action="ir-portada">Inicio</a>
+          <span aria-hidden="true">/</span>
+          <a href="#/carrito" data-action="ver-carrito">Carrito</a>
+          <span aria-hidden="true">/</span>
+          <span>Nota de venta</span>
+        </nav>
+        <header class="hv-pedido__head">
+          <h1 id="hv-nota-title" class="hv-pedido__title" tabindex="-1">Preparación de solicitud</h1>
+          <p class="hv-pedido__lead">Completa tus datos para generar tu nota de venta en PDF y coordinar la confirmación por WhatsApp.</p>
+        </header>
+
+        <form class="hv-pedido__layout" data-nota="form" novalidate>
+          <div class="hv-nota__forms">
+            <!-- 1. Datos del cliente (todos obligatorios) -->
+            <fieldset class="hv-nota__box">
+              <legend class="hv-nota__legend">1. Datos del cliente</legend>
+              <div class="hv-nota__grid">
+                <label class="hv-campo">
+                  <span class="hv-campo__label">Nombre *</span>
+                  <input class="hv-campo__input" name="nombre" type="text" autocomplete="given-name" required maxlength="60">
+                  <span class="hv-campo__error" aria-live="polite"></span>
+                </label>
+                <label class="hv-campo">
+                  <span class="hv-campo__label">Apellido *</span>
+                  <input class="hv-campo__input" name="apellido" type="text" autocomplete="family-name" required maxlength="60">
+                  <span class="hv-campo__error" aria-live="polite"></span>
+                </label>
+                <label class="hv-campo">
+                  <span class="hv-campo__label">Correo electrónico *</span>
+                  <input class="hv-campo__input" name="correo" type="email" autocomplete="email" required maxlength="120"
+                         placeholder="tucorreo@gmail.com">
+                  <span class="hv-campo__error" aria-live="polite"></span>
+                </label>
+                <label class="hv-campo">
+                  <span class="hv-campo__label">Teléfono / WhatsApp *</span>
+                  <input class="hv-campo__input" name="celular" type="tel" inputmode="tel" autocomplete="tel" required
+                         maxlength="16" placeholder="Ej: 71234567">
+                  <span class="hv-campo__error" aria-live="polite"></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- 2. Departamento: viene del selector "Ingresa tu ubicación" del panel -->
+            <fieldset class="hv-nota__box">
+              <legend class="hv-nota__legend">2. Departamento</legend>
+              <label class="hv-campo">
+                <span class="hv-campo__label">Departamento de destino en Bolivia *</span>
+                <select class="hv-campo__input" name="departamento" required>
+                  <option value="">Elige tu departamento</option>
+                  <option>Beni</option>
+                  <option>Chuquisaca</option>
+                  <option>Cochabamba</option>
+                  <option>La Paz</option>
+                  <option>Oruro</option>
+                  <option>Pando</option>
+                  <option>Potosí</option>
+                  <option>Santa Cruz</option>
+                  <option>Tarija</option>
+                </select>
+                <span class="hv-campo__error" aria-live="polite"></span>
+              </label>
+              <p class="hv-nota__hint">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>
+                La entrega o el recojo se coordinan por WhatsApp.
+              </p>
+            </fieldset>
+          </div>
+
+          <!-- Detalle de nota de venta -->
+          <aside class="hv-resumen" aria-labelledby="hv-detalle-title">
+            <h2 id="hv-detalle-title" class="hv-resumen__title">Detalle de nota de venta</h2>
+            <ul class="hv-resumen__items" data-nota="items"></ul>
+            <dl class="hv-resumen__rows">
+              <div class="hv-resumen__row"><dt>Costo de envío</dt><dd class="hv-resumen__muted">A coordinar por WhatsApp</dd></div>
+              <div class="hv-resumen__row hv-resumen__row--total"><dt>Total</dt><dd data-nota="total"></dd></div>
+            </dl>
+            <p class="hv-resumen__note hv-resumen__note--box">Al enviar el pedido no se realiza ningún cobro en línea.
+              Nuestro equipo confirmará disponibilidad, entrega y forma de pago por WhatsApp.</p>
+            <p class="hv-nota__error" data-nota="error" role="alert" hidden></p>
+            <button class="hv-resumen__btn hv-resumen__btn--wa" type="submit" data-nota="enviar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9 8.6c.2-.5.5-.5.8-.5h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.4.8 1.3 1.7 2.2 2.2.2.1.4.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.3.6-.1.9-.9 1.6-1.8 1.6-2.4 0-5.6-3.2-5.6-5.6 0-.6.3-1.1.8-1.6Z"/></svg>
+              <span data-nota="texto-boton">Enviar pedido por WhatsApp</span>
+            </button>
+          </aside>
+        </form>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PEDIDO ENVIADO · dirección #/pedido-enviado
+         Confirmación con el código del pedido y botones para volver a descargar
+         el PDF o volver a abrir WhatsApp (por si el navegador bloqueó la ventana).
+         Se llena desde app.js (sección 20). Estilos en style.css (9.21).
+         ===================================================== -->
+    <section id="hv-pedido-listo" class="hv-pedido" hidden aria-labelledby="hv-listo-title">
+      <div class="hv-pedido__inner hv-listo">
+        <div class="hv-listo__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        </div>
+        <h1 id="hv-listo-title" class="hv-pedido__title" tabindex="-1">¡Pedido enviado!</h1>
+        <p class="hv-listo__code">Pedido <strong data-listo="codigo"></strong></p>
+        <p class="hv-pedido__lead">Tu nota de venta en PDF se descargó en este dispositivo. Envía el mensaje
+          en WhatsApp y nuestro equipo te confirmará disponibilidad, entrega y forma de pago.</p>
+        <div class="hv-listo__actions">
+          <button class="hv-resumen__btn hv-resumen__btn--wa" type="button" data-listo="whatsapp">Abrir WhatsApp otra vez</button>
+          <button class="hv-listo__pdf" type="button" data-listo="pdf">Descargar PDF otra vez</button>
+        </div>
+        <button class="hv-catalogo__empty-btn" type="button" data-action="ir-portada">Seguir comprando</button>
+      </div>
+    </section>
+
+    <!-- Aviso corto abajo de la pantalla ("Agregado al carrito"). app.js, sección 19. -->
+    <div class="hv-toast" role="status" aria-live="polite" hidden>
+      <span class="hv-toast__text" data-toast="texto"></span>
+      <button class="hv-toast__btn" type="button" data-action="ver-carrito">Ver carrito</button>
+    </div>
 
     <!-- =====================================================
          DETALLE DE PRODUCTO (ventana sobre la página)
