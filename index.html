@@ -208,6 +208,13 @@
             </svg>
             <span class="hv-action__label" data-sesion="etiqueta">Iniciar sesión</span>
           </button>
+          <!-- Panel administrativo: solo lo ven los trabajadores (tabla personal). app.js, sección 21 (G) -->
+          <a class="hv-action hv-action--panel hv-touch" href="panel.html" data-sesion="panel" hidden>
+            <svg class="hv-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>
+            </svg>
+            <span class="hv-action__label">Panel</span>
+          </a>
         </nav>
       </div>
 
@@ -1188,6 +1195,8 @@
           <h2 class="hv-acceso__titulo" data-acceso="saludo">Hola</h2>
           <p class="hv-acceso__lead" data-acceso="detalle"></p>
           <div class="hv-acceso__menu">
+            <!-- Solo trabajadores: lleva al Panel administrativo (panel.html) -->
+            <a class="hv-acceso__secundario hv-acceso__panel" href="panel.html" data-acceso="panel" hidden>Panel administrativo</a>
             <button class="hv-acceso__secundario" type="button" data-action="ver-favoritos">Mis favoritos</button>
             <button class="hv-acceso__secundario" type="button" data-acceso="editar">Editar mis datos</button>
             <button class="hv-acceso__google" type="button" data-acceso="google" data-modo="entrar" data-solo-invitado>

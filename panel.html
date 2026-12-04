@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#053824">
+  <!-- El panel es privado: que los buscadores no lo muestren -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel administrativo | HOMEVERDE</title>
+
+  <!-- Estilos y comportamiento propios del panel (no usa style.css ni app.js de la tienda) -->
+  <link rel="stylesheet" href="panel.css">
+  <script src="panel.js" defer></script>
+</head>
+<body class="pn">
+
+  <!-- =========================================================
+       PANEL ADMINISTRATIVO (Paso 5)
+       Solo para el personal registrado en la tabla "personal" de Supabase.
+       La sesión es la misma de la tienda (entrar con Google): panel.js la lee,
+       pregunta el cargo y arma el menú con los módulos de ese cargo:
+         · Administrador Principal (superadmin): los 10 módulos
+         · Gestor de Inventario (inventario): Productos, Categorías y Marcas, Control de inventario
+         · Gestor de Pedidos (pedidos): Dashboard de Pedidos, Pedidos, Clientes y Reportes
+       La seguridad real la dan las reglas RLS de Supabase: aunque alguien abra un
+       módulo que no le toca, la base de datos no le entrega ni le deja cambiar nada.
+       ========================================================= -->
+
+  <!-- ---------- Pantalla de carga / sin acceso ----------
+       Se ve mientras se comprueba la sesión. Si no hay sesión o el correo no es
+       de un trabajador, muestra el mensaje y el botón para volver a la tienda. -->
+  <section class="pn-aviso-acceso" data-pn="aviso-acceso" aria-live="polite">
+    <img class="pn-aviso-acceso__logo" src="assets/homeverde-logo.png" alt="HOMEVERDE" width="220" height="41">
+    <div class="pn-aviso-acceso__cargando" data-pn="cargando">
+      <span class="pn-spinner" aria-hidden="true"></span>
+      <p>Comprobando tu acceso…</p>
+    </div>
+    <div class="pn-aviso-acceso__bloqueo" data-pn="bloqueo" hidden>
+      <h1 data-pn="bloqueo-titulo">Panel solo para el personal</h1>
+      <p data-pn="bloqueo-texto">Inicia sesión en la tienda con el correo que te registró el Administrador Principal.</p>
+      <a class="pn-btn pn-btn--primario" href="index.html">Ir a la tienda</a>
+    </div>
+  </section>
+
+  <!-- ---------- Panel (oculto hasta confirmar el cargo) ---------- -->
+  <div class="pn-app" data-pn="app" hidden>
+
+    <!-- Barra superior: solo en celular (botón del menú + logo) -->
+    <header class="pn-topbar">
+      <button class="pn-topbar__menu" type="button" data-pn="abrir-menu" aria-label="Abrir menú" aria-controls="pn-sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <img class="pn-topbar__logo" src="assets/logo-blanco.png" alt="HOMEVERDE" width="130" height="24">
+      <span class="pn-topbar__modulo" data-pn="topbar-modulo"></span>
+    </header>
+
+    <!-- Fondo oscuro detrás del menú abierto (celular) -->
+    <div class="pn-velo" data-pn="velo" hidden></div>
+
+    <!-- ---------- Barra lateral ----------
+         Logo + botón "Tienda", nombre y cargo, menú de módulos del cargo
+         y "Cerrar sesión segura" al final. -->
+    <aside class="pn-sidebar" id="pn-sidebar" aria-label="Menú del panel">
+      <div class="pn-sidebar__marca">
+        <img class="pn-sidebar__logo" src="assets/logo-blanco.png" alt="HOMEVERDE" width="150" height="28">
+        <!-- Botón "Tienda": vuelve al catálogo sin repetir la bienvenida -->
+        <a class="pn-sidebar__tienda" href="index.html#/catalogo" title="Volver a la tienda">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M9.5 20v-5.5h5V20"/></svg>
+          <span>Tienda</span>
+        </a>
+      </div>
+
+      <!-- Quién está conectado -->
+      <div class="pn-sidebar__usuario">
+        <span class="pn-sidebar__avatar" data-pn="avatar" aria-hidden="true">HV</span>
+        <div>
+          <p class="pn-sidebar__nombre" data-pn="nombre">—</p>
+          <p class="pn-sidebar__cargo" data-pn="cargo">—</p>
+        </div>
+      </div>
+
+      <!-- Menú: panel.js lo llena solo con los módulos del cargo -->
+      <nav class="pn-menu" aria-label="Módulos">
+        <ul class="pn-menu__lista" data-pn="menu"></ul>
+      </nav>
+
+      <!-- Cerrar sesión segura: cierra la sesión en Supabase y vuelve a la bienvenida -->
+      <button class="pn-sidebar__salir" type="button" data-pn="salir">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>
+        <span>Cerrar sesión segura</span>
+      </button>
+    </aside>
+
+    <!-- ---------- Área principal: aquí se dibuja el módulo elegido ---------- -->
+    <main class="pn-main" id="pn-main" tabindex="-1">
+      <div class="pn-main__contenido" data-pn="contenido"></div>
+    </main>
+  </div>
+
+
+  <!-- =========================================================
+       VENTANA DE TRABAJADOR (Roles de trabajadores)
+       Sirve para registrar uno nuevo y para editar uno existente.
+       ========================================================= -->
+  <dialog class="pn-dialogo" id="pn-trabajador" aria-labelledby="pn-trabajador-titulo">
+    <form class="pn-dialogo__caja" data-pn="form-trabajador" novalidate>
+      <div class="pn-dialogo__cabecera">
+        <h2 id="pn-trabajador-titulo" data-pn="trabajador-titulo">Registrar trabajador</h2>
+        <button class="pn-icono-btn" type="button" data-pn="cerrar-dialogo" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <p class="pn-dialogo__ayuda">
+        Cuando esta persona inicie sesión en la tienda con <strong>“Continuar con Google”</strong> usando este correo,
+        verá el botón del Panel administrativo con los módulos de su cargo.
+      </p>
+
+      <label class="pn-campo">
+        <span>Nombre completo</span>
+        <input name="nombre" type="text" autocomplete="off" maxlength="120" required>
+        <small class="pn-campo__error" data-error="nombre"></small>
+      </label>
+
+      <label class="pn-campo">
+        <span>Correo electrónico (el de su cuenta de Google)</span>
+        <input name="correo" type="email" autocomplete="off" inputmode="email" required>
+        <small class="pn-campo__error" data-error="correo"></small>
+      </label>
+
+      <label class="pn-campo">
+        <span>Celular</span>
+        <input name="celular" type="tel" autocomplete="off" inputmode="tel" placeholder="Ej. 71234567" required>
+        <small class="pn-campo__error" data-error="celular"></small>
+      </label>
+
+      <label class="pn-campo">
+        <span>Cargo</span>
+        <select name="rol" required>
+          <option value="">Elige un cargo</option>
+          <option value="superadmin">Administrador Principal</option>
+          <option value="inventario">Gestor de Inventario</option>
+          <option value="pedidos">Gestor de Pedidos</option>
+        </select>
+        <small class="pn-campo__error" data-error="rol"></small>
+      </label>
+
+      <!-- Qué ve cada cargo (se actualiza al elegir) -->
+      <p class="pn-dialogo__nota" data-pn="nota-cargo" hidden></p>
+
+      <p class="pn-dialogo__fallo" data-pn="fallo-trabajador" role="alert" hidden></p>
+
+      <div class="pn-dialogo__acciones">
+        <button class="pn-btn" type="button" data-pn="cerrar-dialogo">Cancelar</button>
+        <button class="pn-btn pn-btn--primario" type="submit" data-pn="guardar-trabajador">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <!-- =========================================================
+       VENTANA DE CONFIRMACIÓN ("¿Estás seguro?")
+       La usan todas las acciones que borran o cambian algo importante.
+       ========================================================= -->
+  <dialog class="pn-dialogo pn-dialogo--confirmar" id="pn-confirmar" aria-labelledby="pn-confirmar-titulo">
+    <div class="pn-dialogo__caja">
+      <h2 id="pn-confirmar-titulo" data-pn="confirmar-titulo">¿Estás seguro?</h2>
+      <p class="pn-dialogo__texto" data-pn="confirmar-texto"></p>
+      <div class="pn-dialogo__acciones">
+        <button class="pn-btn" type="button" data-pn="confirmar-no">No</button>
+        <button class="pn-btn pn-btn--peligro" type="button" data-pn="confirmar-si">Sí</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Aviso corto abajo (guardado, error…) -->
+  <div class="pn-toast" data-pn="toast" role="status" aria-live="polite" hidden></div>
+
+</body>
+</html>
