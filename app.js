@@ -2202,7 +2202,8 @@
        La Paz; los otros 8 → número del interior. Sin departamento elegido se usa La Paz.
      · Pedidos y Atención usan los números de Supabase (tabla configuracion, la misma regla de la
        nota de venta: numeroWhatsApp, sección 20).
-     · Servicio técnico tiene sus propios números (AYUDA_NUMEROS_SERVICIO_TECNICO).
+     · Servicio técnico usa un solo número general para todo el país (panel → Configuración).
+       Mientras no se escriba ahí, se usan los provisionales (AYUDA_NUMEROS_SERVICIO_TECNICO).
      · "garantia" no se programa aquí: lleva data-documento y abre la ventana de documentos (sección 23). */
 
   // EDITAR AQUÍ · Mensaje con el que empieza el chat de cada acceso (el cliente escribe el resto)
@@ -2212,9 +2213,9 @@
     "atencion-al-cliente": "Hola HOMEVERDE. Atención al cliente: quisiera ayuda en ",
   };
 
-  // EDITAR AQUÍ · Números de Servicio técnico (591 + 8 cifras).
-  // PROVISIONALES: todavía no están definidos; estos no pertenecen a nadie y WhatsApp los
-  // rechaza como inválidos. Reemplázalos cuando existan los números reales.
+  // Números PROVISIONALES de Servicio técnico (591 + 8 cifras): no pertenecen a nadie y WhatsApp
+  // los rechaza. Solo se usan hasta que el Administrador escriba el número real en el panel
+  // (Configuración → WhatsApp de Servicio técnico).
   const AYUDA_NUMEROS_SERVICIO_TECNICO = { lapaz: "59100000000", interior: "59100000001" };
 
   // Respaldo por si Supabase todavía no respondió (los mismos números de la tabla configuracion)
@@ -2223,7 +2224,9 @@
   // Número de WhatsApp de un acceso según el departamento
   function numeroDeAyuda(acceso, departamento) {
     const zona = departamento === "La Paz" ? "lapaz" : "interior";
-    if (acceso === "servicio-tecnico") return AYUDA_NUMEROS_SERVICIO_TECNICO[zona];
+    if (acceso === "servicio-tecnico") {
+      return String(catalogo?.whatsapp?.servicioTecnico || "").replace(/\D/g, "") || AYUDA_NUMEROS_SERVICIO_TECNICO[zona];
+    }
     return numeroWhatsApp(departamento) || AYUDA_NUMEROS_RESPALDO[zona];
   }
 
@@ -2319,7 +2322,8 @@
       consultarSupabase("ventas_por_producto", { rpc: true, signal }),
       consultarSupabase("marcas?select=slug,nombre,logo,en_portada,orden_portada&order=nombre", { signal }),
       consultarSupabase("categorias_mas_vendidas", { rpc: true, signal }),
-      consultarSupabase("configuracion?select=whatsapp_lapaz,whatsapp_interior&id=eq.1", { signal }),
+      consultarSupabase("configuracion?select=whatsapp_lapaz,whatsapp_interior,whatsapp_servicio_tecnico," +
+        "tiktok_url,facebook_url,instagram_url,pdf_privacidad,pdf_terminos,pdf_garantia,pdf_servicio_tecnico&id=eq.1", { signal }),
     ]);
     return { categorias, productos, ventas, marcas, topCategorias, configuracion };
   }
@@ -2327,6 +2331,7 @@
   /* --- C) Conversión al formato que ya usan las plantillas A, B y C --- */
   function convertirDatos({ categorias, productos, ventas, marcas, topCategorias, configuracion }) {
     const unidades = new Map(ventas.map((v) => [v.producto_id, Number(v.unidades)]));
+    const config = configuracion?.[0] || {}; // fila única de Configuración (panel)
     const categoriaPorId = new Map(categorias.map((c) => [c.id, c]));
 
     const aProducto = (p) => {
@@ -2396,7 +2401,19 @@
       categorias: categorias.map((c) => ({ id: c.slug, nombre: c.nombre, palabras: c.palabras_filtro || [] })),
       marcas: marcas.map(aMarca),
       top: (topCategorias || []).map((c) => ({ id: c.slug, nombre: c.nombre })),
-      whatsapp: { lapaz: configuracion?.[0]?.whatsapp_lapaz || "", interior: configuracion?.[0]?.whatsapp_interior || "" },
+      whatsapp: {
+        lapaz: config.whatsapp_lapaz || "",
+        interior: config.whatsapp_interior || "",
+        servicioTecnico: config.whatsapp_servicio_tecnico || "",
+      },
+      // Redes y documentos legales que el Administrador escribe en el panel (Configuración)
+      redes: { tiktok: config.tiktok_url || "", facebook: config.facebook_url || "", instagram: config.instagram_url || "" },
+      documentos: Object.fromEntries([
+        ["politica-de-privacidad", config.pdf_privacidad],
+        ["terminos-y-condiciones", config.pdf_terminos],
+        ["politica-de-garantia", config.pdf_garantia],
+        ["politica-de-servicio-tecnico", config.pdf_servicio_tecnico],
+      ].filter(([, ruta]) => ruta).map(([nombre, ruta]) => [nombre, urlImagen(ruta, "documentos")])),
     };
 
     return { categorias: listaCategorias, marcas: listaMarcas, catalogo };
@@ -2937,6 +2954,13 @@
      superior y vuelve a dibujar la vista si ya estaba abierta esperando los datos. */
   function recibirCatalogo(datos) {
     catalogo = datos;
+
+    // Redes sociales del pie: los enlaces escritos en el panel (Configuración).
+    // Si alguno está vacío, el ícono se queda visible con su enlace de respaldo.
+    document.querySelectorAll(".hv-footer__social-link[data-red]").forEach((enlace) => {
+      const url = datos.redes?.[enlace.dataset.red];
+      if (url) enlace.href = url;
+    });
 
     datos.top.slice(0, 2).forEach((cat, i) => {
       const btn = home.querySelector(`[data-top-categoria="${i + 1}"]`);
@@ -4264,13 +4288,22 @@
   const ventanaDoc = document.getElementById("hv-doc");
   const enDoc = (clave) => ventanaDoc.querySelector(`[data-doc="${clave}"]`);
 
+  // PDF que el Administrador subió desde el panel (reemplaza al documento original).
+  // En celular un PDF no se ve dentro de la ventana: se muestra el botón "Abrir el PDF".
+  const pantallaTactil = window.matchMedia("(pointer: coarse)");
+
   function abrirDocumento(nombre) {
     const titulo = DOCUMENTOS[nombre];
     if (!titulo) return;
+    const pdfSubido = catalogo?.documentos?.[nombre] || "";
+    const soloBoton = Boolean(pdfSubido) && pantallaTactil.matches;
     enDoc("titulo").textContent = titulo;
     enDoc("marco").title = titulo;
-    enDoc("marco").src = `assets/legal/${nombre}.html`;
-    enDoc("descargar").href = `assets/legal/${nombre}.pdf`;
+    enDoc("marco").hidden = soloBoton;
+    enDoc("aviso").hidden = !soloBoton;
+    enDoc("abrir").href = pdfSubido || "#";
+    enDoc("marco").src = soloBoton ? "about:blank" : pdfSubido || `assets/legal/${nombre}.html`;
+    enDoc("descargar").href = pdfSubido || `assets/legal/${nombre}.pdf`;
     enDoc("descargar").setAttribute("download", `HOMEVERDE - ${titulo}.pdf`);
     if (!ventanaDoc.open) ventanaDoc.showModal();
     document.body.classList.add("hv-sin-scroll");

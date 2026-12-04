@@ -5832,6 +5832,41 @@ body.hv-sin-scroll {
   background: var(--hv-white);
 }
 
+/* Celular + PDF subido desde el panel: aviso con el botón "Abrir el PDF" */
+.hv-doc__aviso {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 20px;
+  background: var(--hv-white);
+  text-align: center;
+}
+
+.hv-doc__aviso[hidden] {
+  display: none;
+}
+
+.hv-doc__aviso p {
+  margin: 0;
+  color: #444;
+  font-size: 15px;
+}
+
+.hv-doc__abrir {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: #143A29;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 
 /* ---------- 10. Celular y tablet ---------- */
 
