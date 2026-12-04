@@ -20,7 +20,9 @@
   18. Detalle de producto (ventana con fotos, precio, garantía y descripción)
   19. Carrito: guardado en el navegador, contador del panel y vista #/carrito
   20. Nota de venta: datos del cliente, pedido en Supabase, PDF y WhatsApp
-  21. Arranque: datos de la tienda y vista según la dirección
+  21. Sesión: entrar con Google, invitado, datos del cliente y regla del pedido
+  22. Favoritos: corazón, listas "Para mi hogar" / "Futuros regalos" y vista #/favoritos
+  23. Arranque: vuelta de Google, datos de la tienda y vista según la dirección
    ============================================================= */
 
 (() => {
@@ -1743,6 +1745,10 @@
       <button class="cat-tpl-c__link" type="button" data-action="ver-producto"
               data-producto-id="${escapeHtml(producto.id)}"
               aria-label="Ver detalles de ${escapeHtml(producto.nombre)}"></button>
+      <!-- Corazón: guardar en "Para mi hogar" o "Futuros regalos" (sección 22) -->
+      <button class="cat-tpl-c__fav" type="button" data-action="favorito"
+              data-producto-id="${escapeHtml(producto.id)}"
+              aria-label="Agregar ${escapeHtml(producto.nombre)} a favoritos">${ICONS.heart}</button>
 
       <!-- Columna izquierda: textos, precios y acción -->
       <div class="cat-tpl-c__info">
@@ -2209,7 +2215,7 @@
      Se lee TODO el catálogo una sola vez: la portada usa una parte y el catálogo (sección 17)
      y el detalle de producto (sección 18) usan el resto, sin volver a pedir datos.
      A) Conexión   B) Lectura   C) Conversión al formato de las plantillas
-     D) Respaldo local para el catálogo   E) Carga (se llama en la sección 21) */
+     D) Respaldo local para el catálogo   E) Carga (se llama en la sección 23) */
 
   /* --- A) Conexión --- */
   const SUPABASE_URL = "https://cpntlauasawazttjajky.supabase.co";
@@ -2485,6 +2491,7 @@
     if (ruta === "/carrito") return { vista: "carrito" };
     if (ruta === "/nota-venta") return { vista: "nota" };
     if (ruta === "/pedido-enviado") return { vista: "listo" };
+    if (ruta === "/favoritos") return { vista: "favoritos" };
     return { vista: "portada" };
   }
 
@@ -2532,6 +2539,7 @@
     if (ruta.vista === "carrito") dibujarCarrito();
     if (ruta.vista === "nota") dibujarNota();
     if (ruta.vista === "listo") dibujarListo();
+    if (ruta.vista === "favoritos") dibujarFavoritos(); // sección 22
     searchInput.value = ruta.vista === "catalogo" ? ruta.q : "";
   }
 
@@ -2652,6 +2660,7 @@
     enCatalogo("conteo").textContent = `${lista.length} ${lista.length === 1 ? "producto" : "productos"}`;
     enCatalogo("vacio").hidden = lista.length > 0;
     grid.innerHTML = lista.map(tarjetaCatalogo).join("");
+    actualizarCorazones(); // sección 22
     vistaCatalogo.querySelector(".hv-filtros__apply").textContent =
       lista.length ? `Ver ${lista.length} ${lista.length === 1 ? "producto" : "productos"}` : "Ver productos";
 
@@ -2674,6 +2683,7 @@
     carrito: document.getElementById("hv-carrito"),
     nota: document.getElementById("hv-nota"),
     listo: document.getElementById("hv-pedido-listo"),
+    favoritos: document.getElementById("hv-favoritos"),
   };
 
   function mostrarVista(vista, desplazar) {
@@ -2740,10 +2750,23 @@
         navegar("#/carrito");
         return;
       case "ver-nota":
+        // Para pedir hay que entrar (Google) o elegir "invitado" (sección 21, H)
+        if (!puedePedir()) return pedirAcceso();
         navegar("#/nota-venta");
         return;
       case "favorito":
-        return; // Favoritos se programan en el siguiente paso
+        event.stopPropagation(); // el clic no debe cerrar el menú que se abre ahora
+        abrirMenuFavoritos(el); // sección 22
+        return;
+      case "ver-favoritos":
+        toast.hidden = true;
+        cerrarAcceso();
+        cerrarMenuFavoritos();
+        navegar("#/favoritos");
+        return;
+      case "abrir-acceso":
+        abrirAcceso(); // sección 21
+        return;
     }
 
     if (el.dataset.marca) {
@@ -2874,6 +2897,8 @@
     if (ruta.vista === "marcas") dibujarTodasLasMarcas();
     if (ruta.vista === "carrito") dibujarCarrito();
     if (ruta.vista === "nota") dibujarNota();
+    if (ruta.vista === "favoritos") dibujarFavoritos();
+    actualizarCorazones(); // sección 22: corazones llenos en las tarjetas ya guardadas
   }
 
 
@@ -2944,6 +2969,7 @@
     enDetalle("carrito").dataset.productoId = p.id;
     enDetalle("favorito").dataset.productoId = p.id;
     enDetalle("favorito").setAttribute("aria-label", `Agregar ${p.nombre} a favoritos`);
+    actualizarCorazones(); // sección 22: corazón lleno si ya está guardado
 
     detalle.querySelector(".hv-pd__box").scrollTop = 0;
     if (!detalle.open) {
@@ -3055,8 +3081,12 @@
     }
   }
 
-  function mostrarAviso(texto) {
+  // El botón del aviso lleva al carrito, o a favoritos cuando se guarda un corazón (sección 22).
+  function mostrarAviso(texto, { accion = "ver-carrito", boton = "Ver carrito" } = {}) {
     toast.querySelector('[data-toast="texto"]').textContent = texto;
+    const btn = toast.querySelector("button");
+    btn.dataset.action = accion;
+    btn.textContent = boton;
     toast.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
@@ -3196,6 +3226,12 @@
       navegar("#/carrito", { reemplazar: true });
       return;
     }
+    // Sin sesión ni modo invitado tampoco (sección 21, H): vuelve al carrito y pide entrar
+    if (!puedePedir()) {
+      navegar("#/carrito", { reemplazar: true });
+      pedirAcceso();
+      return;
+    }
 
     enNota("items").innerHTML = lineas.map(({ producto: p, cantidad }) => `
       <li class="hv-resumen__item"><span>${cantidad}× ${escapeHtml(p.nombre)}</span>
@@ -3203,12 +3239,15 @@
     enNota("total").innerHTML = priceHtml(totalCarrito(lineas));
     enNota("error").hidden = true;
 
-    // Datos recordados de un pedido anterior (solo los campos vacíos)
+    // Con sesión: los datos de su cuenta (sección 21). Invitado: los de su pedido anterior
+    // en este navegador (solo en los campos vacíos).
+    const cuenta = datosDeCuenta();
     let guardado = {};
     try { guardado = JSON.parse(localStorage.getItem(CLAVE_CLIENTE) || "{}"); } catch { /* nada */ }
     ["nombre", "apellido", "correo", "celular"].forEach((campo) => {
       const input = formNota.elements[campo];
-      if (!input.value && guardado[campo]) input.value = guardado[campo];
+      if (cuenta?.[campo]) input.value = cuenta[campo];
+      else if (!input.value && guardado[campo]) input.value = guardado[campo];
     });
     // Departamento: siempre el del selector "Ingresa tu ubicación"
     const dep = leerDepartamento();
@@ -3245,12 +3284,20 @@
 
   /* --- C) Envío --- */
   // Llama a una función de Supabase con datos; si falla, devuelve el mensaje de la base de datos
+  // (con sesión va el pase del cliente: así el pedido queda en su cuenta, sección 21)
   async function llamarFuncion(nombre, datos) {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
+    const pedir = async () => fetch(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
       method: "POST",
-      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      headers: await cabecerasSesion(),
       body: JSON.stringify(datos),
     });
+    let res = await pedir();
+    // Pase de sesión rechazado: se cierra la sesión y el pedido se envía como invitado
+    if (res.status === 401 && sesion) {
+      olvidarSesion();
+      pintarBotonCuenta();
+      res = await pedir();
+    }
     const cuerpo = await res.json().catch(() => null);
     if (!res.ok) throw new Error(cuerpo?.message || "No se pudo enviar el pedido. Inténtalo de nuevo.");
     return cuerpo;
@@ -3511,10 +3558,632 @@
   });
 
 
-  /* ---------- 21. Arranque ----------
-     Primero se dibuja la vista de la dirección (si alguien entra con un enlace a una
-     categoría o búsqueda, la ve al pasar la bienvenida) y luego se leen los datos. */
+  /* ---------- 21. Sesión: Google, invitado y datos del cliente ----------
+     Se entra sin contraseñas, con "Continuar con Google" (Supabase Auth). El código de
+     6 dígitos por correo llega cuando la tienda tenga su dominio propio.
+     · Ya tengo cuenta / Crear cuenta: los dos van a Google. La primera vez se piden
+       nombre, apellido, teléfono y departamento (tabla clientes).
+     · Ingresar como invitado: solo pide el departamento; se recuerda en este navegador.
+     · Regla del pedido: cualquiera navega y llena el carrito, pero para pasar a la nota
+       de venta hay que entrar o elegir "invitado" (H).
+     · Trabajadores (tabla personal): entran igual; su botón del panel llega en el paso 5.
+     A) Estado guardado   B) Llamadas con el pase del cliente   C) Ir a Google
+     D) Vuelta de Google  E) Cuenta y datos del cliente          F) Ventana de acceso
+     G) Botón del panel   H) Regla del pedido */
+
+  /* --- A) Estado guardado en este navegador --- */
+  const CLAVE_SESION = "hv-sesion";     // pase de Supabase (se renueva solo)
+  const CLAVE_INVITADO = "hv-invitado"; // "1" si eligió entrar como invitado
+  const CLAVE_GOOGLE = "hv-google";     // (sessionStorage) clave de un solo uso y adónde volver
+
+  const leerJson = (almacen, clave) => {
+    try { return JSON.parse(almacen.getItem(clave) || "null"); } catch { return null; }
+  };
+  const guardarJson = (almacen, clave, valor) => {
+    try {
+      if (valor == null) almacen.removeItem(clave);
+      else almacen.setItem(clave, JSON.stringify(valor));
+    } catch { /* navegador sin almacenamiento */ }
+  };
+
+  let sesion = leerJson(localStorage, CLAVE_SESION); // { access_token, refresh_token, expires_at, user }
+  let perfil = null;     // fila de "clientes" (null: todavía no completó sus datos)
+  let cargo = null;      // superadmin / inventario / pedidos si es trabajador (paso 5)
+  let esInvitado = leerJson(localStorage, CLAVE_INVITADO) === 1;
+  let pendiente = null;  // "nota": al terminar de entrar, sigue a la nota de venta
+
+  function guardarSesion(datos) {
+    sesion = {
+      access_token: datos.access_token,
+      refresh_token: datos.refresh_token,
+      expires_at: datos.expires_at || Math.floor(Date.now() / 1000) + (datos.expires_in || 3600),
+      user: datos.user || sesion?.user,
+    };
+    guardarJson(localStorage, CLAVE_SESION, sesion);
+  }
+
+  function olvidarSesion() {
+    sesion = null;
+    perfil = null;
+    cargo = null;
+    guardarJson(localStorage, CLAVE_SESION, null);
+  }
+
+  /* --- B) Llamadas con el pase del cliente ---
+     El pase dura 1 hora; 1 minuto antes de vencer se pide otro con refresh_token. */
+  const AUTH_URL = `${SUPABASE_URL}/auth/v1`;
+  let renovando = null;
+
+  async function pedirAuth(ruta, cuerpo) {
+    const res = await fetch(`${AUTH_URL}/${ruta}`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(cuerpo),
+    });
+    const datos = await res.json().catch(() => null);
+    if (!res.ok) {
+      const error = new Error(datos?.msg || datos?.error_description || "No se pudo iniciar sesión.");
+      error.estado = res.status;
+      throw error;
+    }
+    return datos;
+  }
+
+  async function paseVigente() {
+    if (!sesion) return null;
+    if (sesion.expires_at - 60 > Date.now() / 1000) return sesion.access_token;
+    renovando ??= pedirAuth("token?grant_type=refresh_token", { refresh_token: sesion.refresh_token })
+      .then((datos) => { guardarSesion(datos); return sesion.access_token; })
+      .catch((error) => {
+        // El pase ya no sirve (cerró sesión en otro lado): se sale sin avisar.
+        // Sin internet se sigue con el pase actual.
+        if (error.estado >= 400 && error.estado < 500) { olvidarSesion(); pintarBotonCuenta(); }
+        return sesion?.access_token || null;
+      })
+      .finally(() => { renovando = null; });
+    return renovando;
+  }
+
+  // Cabeceras para Supabase: con sesión, el pase del cliente (las reglas RLS lo reconocen)
+  async function cabecerasSesion() {
+    const pase = await paseVigente();
+    return {
+      apikey: SUPABASE_KEY,
+      "Content-Type": "application/json",
+      ...(pase ? { Authorization: `Bearer ${pase}` } : {}),
+    };
+  }
+
+  // Tablas y funciones de Supabase con la sesión del cliente. Devuelve la respuesta o null.
+  async function conSesion(ruta, { metodo = "GET", cuerpo, prefer } = {}) {
+    const cabeceras = await cabecerasSesion();
+    if (prefer) cabeceras.Prefer = prefer;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`, {
+      method: metodo,
+      headers: cabeceras,
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    });
+    // Pase rechazado (cuenta borrada o sesión cerrada en otro lado): se sale sin avisar
+    if (res.status === 401 && cabeceras.Authorization) { olvidarSesion(); pintarBotonCuenta(); }
+    const texto = await res.text();
+    const datos = texto ? JSON.parse(texto) : null;
+    if (!res.ok) throw new Error(datos?.message || "No se pudo guardar. Revisa tu conexión.");
+    return datos;
+  }
+
+  /* --- C) Ir a Google ---
+     Se usa el método PKCE: una clave al azar queda en esta pestaña y Supabase solo
+     entrega la sesión a quien la presente al volver (D). */
+  const base64url = (bytes) => btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+  async function entrarConGoogle() {
+    enAcceso("error").hidden = true;
+    try {
+      const verificador = base64url(crypto.getRandomValues(new Uint8Array(48)));
+      const huella = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verificador));
+      guardarJson(sessionStorage, CLAVE_GOOGLE, { verificador, volver: location.hash, pendiente });
+      const params = new URLSearchParams({
+        provider: "google",
+        redirect_to: `${location.origin}${location.pathname}`,
+        code_challenge: base64url(new Uint8Array(huella)),
+        code_challenge_method: "s256",
+      });
+      location.assign(`${AUTH_URL}/authorize?${params}`);
+    } catch {
+      mostrarErrorAcceso("Este navegador no permite iniciar sesión. Prueba con Chrome o entra como invitado.");
+    }
+  }
+
+  /* --- D) Vuelta de Google ---
+     Google devuelve a la tienda con ?code=… Se cambia ese código por la sesión, se limpia
+     la dirección (vuelve a la vista donde estaba) y se pasa la bienvenida sola.
+     Devuelve true si esta carga de página es una vuelta de Google. */
+  function recibirVueltaDeGoogle() {
+    const consulta = new URLSearchParams(location.search);
+    const codigo = consulta.get("code");
+    const fallo = consulta.get("error_description") || consulta.get("error");
+    if (!codigo && !fallo) return false;
+
+    const viaje = leerJson(sessionStorage, CLAVE_GOOGLE) || {};
+    guardarJson(sessionStorage, CLAVE_GOOGLE, null);
+    ["code", "error", "error_code", "error_description"].forEach((p) => consulta.delete(p));
+    const resto = consulta.toString();
+    history.replaceState(null, "", `${location.pathname}${resto ? `?${resto}` : ""}${viaje.volver || ""}`);
+    pendiente = viaje.pendiente || null;
+
+    // Vuelve "dentro" de la tienda: sin repetir la bienvenida
+    startBtn.click();
+
+    (async () => {
+      if (fallo || !viaje.verificador) {
+        abrirAcceso({ error: "No se pudo entrar con Google. Inténtalo de nuevo." });
+        return;
+      }
+      try {
+        guardarSesion(await pedirAuth("token?grant_type=pkce", { auth_code: codigo, code_verifier: viaje.verificador }));
+        salirDeInvitado();
+        await cargarCuenta({ recienEntro: true });
+      } catch {
+        abrirAcceso({ error: "No se pudo entrar con Google. Inténtalo de nuevo." });
+      }
+    })();
+    return true;
+  }
+
+  /* --- E) Cuenta y datos del cliente --- */
+  const correoDeSesion = () => sesion?.user?.email || "";
+
+  // Nombre y apellido que da Google, para no hacerlos escribir de nuevo
+  function nombreDeGoogle() {
+    const meta = sesion?.user?.user_metadata || {};
+    const completo = (meta.full_name || meta.name || "").trim().split(/\s+/);
+    return {
+      nombre: meta.given_name || completo[0] || "",
+      apellido: meta.family_name || completo.slice(1).join(" ") || "",
+    };
+  }
+
+  // Datos para la nota de venta (sección 20): los de su cuenta, si entró con Google
+  function datosDeCuenta() {
+    if (!sesion) return null;
+    if (perfil) return perfil;
+    return { ...nombreDeGoogle(), correo: correoDeSesion() };
+  }
+
+  // Lee sus datos (clientes) y si es trabajador. recienEntro: decide qué sigue.
+  async function cargarCuenta({ recienEntro = false } = {}) {
+    if (!sesion) {
+      pintarBotonCuenta();
+      return;
+    }
+    try {
+      const [filas, rol] = await Promise.all([
+        conSesion(`clientes?select=nombre,apellido,correo,celular,departamento&user_id=eq.${sesion.user.id}`),
+        conSesion("rpc/rol_actual", { metodo: "POST", cuerpo: {} }).catch(() => null),
+      ]);
+      if (!sesion) return; // el pase venció mientras tanto
+      perfil = filas?.[0] || null;
+      cargo = rol || null;
+    } catch {
+      // Sin conexión: se sigue con lo que se sabe
+    }
+    pintarBotonCuenta();
+    if (perfil && !leerDepartamento()) marcarDepartamento(perfil.departamento);
+    await sincronizarFavoritos(); // sección 22
+
+    if (!recienEntro) return;
+    // Primera vez: completar sus datos (los trabajadores no lo necesitan)
+    if (!perfil && !cargo) {
+      abrirAcceso({ paso: "perfil" });
+      return;
+    }
+    terminarAcceso(`Hola, ${primerNombre()}. Ya iniciaste sesión.`);
+  }
+
+  // Guardar los datos del cliente (primera vez: crear; después: editar)
+  const formPerfil = document.querySelector('[data-acceso="perfil"]');
+  const CAMPOS_PERFIL = ["nombre", "apellido", "celular", "departamento"];
+
+  function validarPerfil(campo) {
+    const input = formPerfil.elements[campo];
+    const error = REGLAS[campo](input.value.trim()); // mismas reglas de la nota (sección 20, B)
+    input.setAttribute("aria-invalid", String(Boolean(error)));
+    input.closest(".hv-campo").querySelector(".hv-campo__error").textContent = error;
+    return !error;
+  }
+
+  formPerfil.addEventListener("input", (event) => {
+    if (event.target.getAttribute("aria-invalid") === "true") validarPerfil(event.target.name);
+  });
+
+  formPerfil.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const validos = CAMPOS_PERFIL.map(validarPerfil);
+    if (validos.includes(false)) {
+      formPerfil.elements[CAMPOS_PERFIL[validos.indexOf(false)]].focus();
+      return;
+    }
+    if (!sesion) return abrirAcceso();
+
+    const datos = Object.fromEntries(CAMPOS_PERFIL.map((c) => [c, formPerfil.elements[c].value.trim()]));
+    const boton = enAcceso("guardar");
+    boton.disabled = true;
+    enAcceso("perfil-error").hidden = true;
+    try {
+      const filas = perfil
+        ? await conSesion(`clientes?user_id=eq.${sesion.user.id}`,
+            { metodo: "PATCH", cuerpo: datos, prefer: "return=representation" })
+        : await conSesion("clientes",
+            { metodo: "POST", cuerpo: { ...datos, user_id: sesion.user.id, correo: correoDeSesion() },
+              prefer: "return=representation" });
+      perfil = filas?.[0] || { ...datos, correo: correoDeSesion() };
+      marcarDepartamento(perfil.departamento);
+      pintarBotonCuenta();
+      terminarAcceso("Tus datos quedaron guardados.");
+    } catch {
+      enAcceso("perfil-error").textContent = "No se pudieron guardar tus datos. Revisa tu conexión e inténtalo de nuevo.";
+      enAcceso("perfil-error").hidden = false;
+    } finally {
+      boton.disabled = false;
+    }
+  });
+
+  // Cerrar sesión (o dejar el modo invitado)
+  async function salir() {
+    if (sesion) {
+      const cabeceras = await cabecerasSesion().catch(() => null);
+      fetch(`${AUTH_URL}/logout`, { method: "POST", headers: cabeceras || {} }).catch(() => {});
+      olvidarSesion();
+    }
+    salirDeInvitado();
+    await sincronizarFavoritos(); // vuelven los favoritos de este navegador
+    pintarBotonCuenta();
+    cerrarAcceso();
+    if (vistaActual === "nota") navegar("#/carrito", { reemplazar: true });
+  }
+
+  function salirDeInvitado() {
+    esInvitado = false;
+    guardarJson(localStorage, CLAVE_INVITADO, null);
+  }
+
+  /* --- F) Ventana de acceso --- */
+  const acceso = document.getElementById("hv-acceso");
+  const enAcceso = (nombre) => acceso.querySelector(`[data-acceso="${nombre}"]`);
+  const formInvitado = enAcceso("invitado");
+
+  function mostrarPaso(paso) {
+    acceso.querySelectorAll("[data-acceso-paso]").forEach((el) => {
+      el.hidden = el.dataset.accesoPaso !== paso;
+    });
+  }
+
+  function mostrarErrorAcceso(texto) {
+    enAcceso("error").textContent = texto;
+    enAcceso("error").hidden = !texto;
+  }
+
+  const primerNombre = () => perfil?.nombre || nombreDeGoogle().nombre || "bienvenido";
+
+  // paso: "opciones" | "perfil" | "cuenta" (si no se dice, según quién es)
+  // motivo "pedido": se abrió al querer pasar a la nota de venta
+  function abrirAcceso({ paso, motivo, error } = {}) {
+    cerrarMenuFavoritos();
+    // Con error de Google se vuelve a las opciones para que pueda intentar otra vez
+    paso ??= error ? "opciones" : sesion ? (perfil || cargo ? "cuenta" : "perfil") : esInvitado ? "cuenta" : "opciones";
+
+    if (paso === "opciones") {
+      const pedido = motivo === "pedido";
+      enAcceso("titulo").textContent = pedido ? "Para hacer tu pedido, elige cómo entrar" : "Bienvenido a HOMEVERDE";
+      enAcceso("lead").textContent = pedido
+        ? "Tu carrito se mantiene. Entra con tu cuenta o continúa como invitado."
+        : "Entra para guardar tus favoritos y ver tus datos en cualquier celular o computadora.";
+      formInvitado.elements.departamento.value = leerDepartamento();
+      formInvitado.elements.departamento.removeAttribute("aria-invalid");
+      formInvitado.querySelector(".hv-campo__error").textContent = "";
+      mostrarErrorAcceso(error || "");
+    }
+
+    if (paso === "perfil") {
+      const base = perfil || { ...nombreDeGoogle(), departamento: leerDepartamento() };
+      CAMPOS_PERFIL.forEach((c) => {
+        formPerfil.elements[c].value = base[c] || "";
+        formPerfil.elements[c].removeAttribute("aria-invalid");
+        formPerfil.elements[c].closest(".hv-campo").querySelector(".hv-campo__error").textContent = "";
+      });
+      enAcceso("perfil-titulo").textContent = perfil ? "Editar mis datos" : "Completa tus datos";
+      enAcceso("correo").textContent = correoDeSesion();
+      enAcceso("perfil-error").hidden = true;
+    }
+
+    if (paso === "cuenta") {
+      enAcceso("saludo").textContent = sesion ? `Hola, ${primerNombre()}` : "Estás como invitado";
+      enAcceso("detalle").textContent = sesion
+        ? [correoDeSesion(), perfil?.departamento].filter(Boolean).join(" · ")
+        : `Departamento: ${leerDepartamento() || "sin elegir"}. Tus favoritos se guardan solo en este navegador.`;
+      enAcceso("editar").hidden = !sesion;
+      acceso.querySelector("[data-solo-invitado]").hidden = Boolean(sesion);
+      enAcceso("salir").textContent = sesion ? "Cerrar sesión" : "Salir del modo invitado";
+    }
+
+    mostrarPaso(paso);
+    if (!acceso.open) acceso.showModal();
+    acceso.querySelector(`[data-acceso-paso="${paso}"] :is(input, select, button)`)?.focus();
+  }
+
+  function cerrarAcceso() {
+    if (acceso.open) acceso.close();
+  }
+
+  // Terminó de entrar: si venía del carrito, sigue a la nota de venta
+  function terminarAcceso(aviso) {
+    cerrarAcceso();
+    if (pendiente === "nota") {
+      pendiente = null;
+      navegar("#/nota-venta");
+      return;
+    }
+    if (aviso) mostrarAviso(aviso, { accion: "ver-favoritos", boton: "Mis favoritos" });
+  }
+
+  acceso.addEventListener("click", (event) => {
+    // Tocar fuera del cuadro (el fondo oscuro) cierra
+    if (event.target === acceso) return cerrarAcceso();
+    const el = event.target.closest("[data-acceso]");
+    switch (el?.dataset.acceso) {
+      case "cerrar": return cerrarAcceso();
+      case "google": return entrarConGoogle();
+      case "editar": return abrirAcceso({ paso: "perfil" });
+      case "salir": return salir();
+    }
+  });
+
+  // Cerrar sin terminar (✕, Escape o fuera): ya no se sigue a la nota de venta
+  acceso.addEventListener("close", () => { pendiente = null; });
+
+  // Ingresar como invitado: el departamento es obligatorio
+  formInvitado.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const select = formInvitado.elements.departamento;
+    const error = REGLAS.departamento(select.value);
+    select.setAttribute("aria-invalid", String(Boolean(error)));
+    formInvitado.querySelector(".hv-campo__error").textContent = error;
+    if (error) return select.focus();
+
+    esInvitado = true;
+    guardarJson(localStorage, CLAVE_INVITADO, 1);
+    marcarDepartamento(select.value); // mismo departamento en el panel superior
+    pintarBotonCuenta();
+    terminarAcceso("Entraste como invitado.");
+  });
+
+  /* --- G) Botón del panel: "Iniciar sesión", el nombre o "Invitado" --- */
+  const etiquetaCuenta = home.querySelector('[data-sesion="etiqueta"]');
+
+  function pintarBotonCuenta() {
+    const texto = sesion ? (perfil?.nombre || nombreDeGoogle().nombre || "Mi cuenta")
+      : esInvitado ? "Invitado" : "Iniciar sesión";
+    etiquetaCuenta.textContent = texto;
+    etiquetaCuenta.closest("button").setAttribute("aria-label",
+      sesion || esInvitado ? `Mi cuenta: ${texto}` : "Iniciar sesión");
+  }
+  pintarBotonCuenta();
+
+  /* --- H) Regla del pedido --- */
+  const puedePedir = () => Boolean(sesion || esInvitado);
+
+  function pedirAcceso() {
+    pendiente = "nota";
+    abrirAcceso({ paso: "opciones", motivo: "pedido" });
+  }
+
+
+  /* ---------- 22. Favoritos ----------
+     El corazón de cada producto (Diseños A, B y C, catálogo y detalle) abre un menú
+     para guardarlo en "Para mi hogar" y/o "Futuros regalos".
+     · Con sesión: se guardan en la base de datos (tabla favoritos) y se ven en cualquier
+       celular o computadora. Al entrar, los guardados antes en este navegador se suben.
+     · Sin sesión (invitado o visitante): solo en este navegador (localStorage "hv-favoritos").
+     A) Listas   B) Guardar y quitar   C) Corazones llenos   D) Menú del corazón   E) Vista #/favoritos */
+
+  /* --- A) Listas --- */
+  const CLAVE_FAVORITOS = "hv-favoritos";
+  const LISTAS = { hogar: "Para mi hogar", regalos: "Futuros regalos" };
+
+  function favoritosLocales() {
+    const datos = leerJson(localStorage, CLAVE_FAVORITOS) || {};
+    return Object.fromEntries(Object.keys(LISTAS).map((l) => [l, new Set((datos[l] || []).map(String))]));
+  }
+
+  let favoritos = favoritosLocales(); // { hogar: Set(ids), regalos: Set(ids) }
+
+  const guardarLocales = () => guardarJson(localStorage, CLAVE_FAVORITOS,
+    Object.fromEntries(Object.keys(LISTAS).map((l) => [l, [...favoritos[l]]])));
+
+  // Carga las listas que corresponden: las de la cuenta (con sesión) o las del navegador
+  async function sincronizarFavoritos() {
+    if (sesion) {
+      try {
+        // Los guardados sin sesión en este navegador pasan a la cuenta
+        const locales = favoritosLocales();
+        const subir = Object.entries(locales).flatMap(([lista, ids]) =>
+          [...ids].map((id) => ({ producto_id: Number(id), lista })));
+        if (subir.length) {
+          await conSesion("favoritos", { metodo: "POST", cuerpo: subir,
+            prefer: "resolution=ignore-duplicates,return=minimal" })
+            .catch(() => Promise.all(subir.map((fila) => conSesion("favoritos",
+              { metodo: "POST", cuerpo: fila, prefer: "resolution=ignore-duplicates,return=minimal" })
+              .catch(() => null))));
+          guardarJson(localStorage, CLAVE_FAVORITOS, null);
+        }
+        const filas = await conSesion("favoritos?select=producto_id,lista");
+        favoritos = Object.fromEntries(Object.keys(LISTAS).map((l) => [l, new Set()]));
+        (filas || []).forEach((f) => favoritos[f.lista]?.add(String(f.producto_id)));
+      } catch {
+        // Sin conexión: se quedan las listas que había
+      }
+    } else {
+      favoritos = favoritosLocales();
+    }
+    actualizarCorazones();
+    if (vistaActual === "favoritos") dibujarFavoritos();
+  }
+
+  /* --- B) Guardar y quitar --- */
+  async function alternarFavorito(id, lista) {
+    id = String(id);
+    const ids = favoritos[lista];
+    const quitar = ids.has(id);
+    quitar ? ids.delete(id) : ids.add(id); // se ve al instante; si la base falla, se deshace
+    actualizarCorazones();
+    if (vistaActual === "favoritos") dibujarFavoritos();
+
+    try {
+      if (!sesion) guardarLocales();
+      else if (quitar) {
+        await conSesion(`favoritos?producto_id=eq.${encodeURIComponent(id)}&lista=eq.${lista}`, { metodo: "DELETE" });
+      } else {
+        await conSesion("favoritos", { metodo: "POST", cuerpo: { producto_id: Number(id), lista },
+          prefer: "resolution=ignore-duplicates,return=minimal" });
+      }
+      mostrarAviso(quitar ? `Quitado de "${LISTAS[lista]}"` : `Guardado en "${LISTAS[lista]}"`,
+        { accion: "ver-favoritos", boton: "Ver favoritos" });
+    } catch {
+      quitar ? ids.add(id) : ids.delete(id);
+      actualizarCorazones();
+      if (vistaActual === "favoritos") dibujarFavoritos();
+      mostrarAviso("No se pudo guardar. Revisa tu conexión.", { accion: "ver-favoritos", boton: "Ver favoritos" });
+    }
+  }
+
+  /* --- C) Corazones llenos en los productos guardados (en cualquier lista) --- */
+  function actualizarCorazones() {
+    home.querySelectorAll('[data-action="favorito"]').forEach((btn) => {
+      const id = String(btn.dataset.productoId);
+      btn.classList.toggle("is-fav", Object.values(favoritos).some((ids) => ids.has(id)));
+    });
+  }
+
+  /* --- D) Menú del corazón ---
+     En computadora aparece junto al corazón; en celular sube desde abajo (style.css, 9.22).
+     Si el corazón está en la ventana de detalle, el menú se mueve dentro de ella
+     (si no, quedaría tapado por la ventana). */
+  const menuFav = home.querySelector('[data-favmenu="menu"]');
+  const lugarMenuFav = menuFav.parentElement;
+  let corazonActivo = null;
+  let vigiaCorazon = null; // revisa si el corazón se movió (carrusel girando)
+
+  function abrirMenuFavoritos(boton) {
+    if (corazonActivo === boton && !menuFav.hidden) return cerrarMenuFavoritos();
+    cerrarMenuFavoritos();
+    corazonActivo = boton;
+    (boton.closest("dialog") || lugarMenuFav).append(menuFav);
+
+    const id = String(boton.dataset.productoId);
+    menuFav.dataset.productoId = id;
+    menuFav.querySelectorAll("[data-lista]").forEach((op) => {
+      op.setAttribute("aria-pressed", String(favoritos[op.dataset.lista].has(id)));
+    });
+    menuFav.hidden = false;
+    boton.setAttribute("aria-expanded", "true");
+
+    // Posición junto al corazón (por debajo; si no entra, por encima)
+    const r = boton.getBoundingClientRect();
+    const ancho = menuFav.offsetWidth;
+    const alto = menuFav.offsetHeight;
+    const x = Math.min(Math.max(8, r.right - ancho), window.innerWidth - ancho - 8);
+    const y = r.bottom + 8 + alto > window.innerHeight ? Math.max(8, r.top - alto - 8) : r.bottom + 8;
+    menuFav.style.setProperty("--favmenu-x", `${x}px`);
+    menuFav.style.setProperty("--favmenu-y", `${y}px`);
+    menuFav.querySelector("[data-lista]").focus({ preventScroll: true });
+
+    // En PC: si el carrusel gira y el corazón se va de su lugar, el menú se cierra
+    // (si no, quedaría flotando sobre otro producto).
+    clearInterval(vigiaCorazon);
+    vigiaCorazon = setInterval(() => {
+      const ahora = boton.getBoundingClientRect();
+      if (!menuAbajo.matches && (Math.abs(ahora.left - r.left) > 4 || Math.abs(ahora.top - r.top) > 4)) {
+        cerrarMenuFavoritos();
+      }
+    }, 250);
+  }
+
+  function cerrarMenuFavoritos({ devolverFoco = false } = {}) {
+    clearInterval(vigiaCorazon);
+    if (menuFav.hidden) return;
+    menuFav.hidden = true;
+    corazonActivo?.setAttribute("aria-expanded", "false");
+    if (devolverFoco) corazonActivo?.focus({ preventScroll: true });
+    corazonActivo = null;
+  }
+
+  menuFav.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const opcion = event.target.closest("[data-lista]");
+    if (opcion) {
+      alternarFavorito(menuFav.dataset.productoId, opcion.dataset.lista);
+      cerrarMenuFavoritos({ devolverFoco: true });
+      return;
+    }
+    if (event.target.closest('[data-action="ver-favoritos"]')) {
+      cerrarMenuFavoritos();
+      cerrarAcceso();
+      toast.hidden = true;
+      navegar("#/favoritos");
+    }
+  });
+
+  // Se cierra al tocar fuera, con Escape, al cambiar el tamaño o al desplazar la página
+  // (esto último solo en PC: en celular el menú está fijo abajo y no se despega del corazón)
+  const menuAbajo = window.matchMedia("(max-width: 640px)");
+  document.addEventListener("click", (event) => {
+    if (!menuFav.hidden && !menuFav.contains(event.target)) cerrarMenuFavoritos();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !menuFav.hidden) {
+      event.preventDefault(); // no cierra también la ventana de detalle
+      cerrarMenuFavoritos({ devolverFoco: true });
+    }
+  }, true);
+  window.addEventListener("scroll", () => { if (!menuAbajo.matches) cerrarMenuFavoritos(); }, { passive: true });
+  menuAbajo.addEventListener("change", () => cerrarMenuFavoritos());
+
+  /* --- E) Vista #/favoritos --- */
+  const vistaFavoritos = document.getElementById("hv-favoritos");
+  const enFavoritos = (nombre) => vistaFavoritos.querySelector(`[data-favoritos="${nombre}"]`);
+
+  function dibujarFavoritos() {
+    document.title = "Favoritos | HOMEVERDE";
+    enFavoritos("aviso").textContent = sesion
+      ? "Guardados en tu cuenta: los ves en cualquier celular o computadora."
+      : "Se guardan solo en este navegador. Inicia sesión para verlos en cualquier celular o computadora.";
+
+    Object.keys(LISTAS).forEach((lista) => {
+      const grid = enFavoritos(lista);
+      if (!catalogo) {
+        grid.innerHTML = '<li class="hv-catalogo__cargando" aria-hidden="true"></li>'.repeat(2);
+        enFavoritos(`vacio-${lista}`).hidden = true;
+        return;
+      }
+      // Solo los productos que siguen a la venta (los retirados no se muestran)
+      const productos = [...favoritos[lista]].map(productoPorId).filter(Boolean);
+      grid.innerHTML = productos.map(tarjetaCatalogo).join("");
+      grid.querySelectorAll(".cat-tpl-b__link, .cat-tpl-b__fav, .cat-tpl-b__cart").forEach(addTouchFeedback);
+      enFavoritos(`cuenta-${lista}`).textContent = productos.length ? `(${productos.length})` : "";
+      enFavoritos(`vacio-${lista}`).hidden = productos.length > 0;
+    });
+    actualizarCorazones();
+  }
+
+
+  /* ---------- 23. Arranque ----------
+     Si se vuelve de Google, primero se limpia la dirección (sección 21, D).
+     Luego se dibuja la vista de la dirección (si alguien entra con un enlace a una
+     categoría o búsqueda, la ve al pasar la bienvenida) y se leen los datos. */
+  const volviendoDeGoogle = recibirVueltaDeGoogle();
   actualizarContador();
   aplicarRuta();
   iniciarDatosTienda();
+  if (!volviendoDeGoogle) cargarCuenta(); // sesión guardada de una visita anterior
 })();

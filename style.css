@@ -30,6 +30,7 @@
         9.19 Catálogo: vista de productos, filtros y todas las marcas
         9.20 Detalle de producto (ventana <dialog>)
         9.21 Carrito, nota de venta, pedido enviado y aviso "Agregado al carrito"
+       9.22 Acceso (Google / invitado), corazón de favoritos y vista #/favoritos
     10. Celular y tablet
     11. Movimiento reducido
    ============================================================= */
@@ -5350,6 +5351,329 @@ body.hv-sin-scroll {
 }
 
 
+/* ===== 9.22 Acceso (Google / invitado), corazón de favoritos y vista #/favoritos =====
+   Ventana <dialog id="hv-acceso">, menú del corazón (.hv-favmenu) y listas
+   "Para mi hogar" / "Futuros regalos". Comportamiento en app.js (secciones 21 y 22). */
+
+/* --- Corazón guardado: lleno y rosado en todas las tarjetas y en el detalle --- */
+.cat-tpl-a__fav.is-fav,
+.cat-tpl-b__fav.is-fav,
+.cat-tpl-c__fav.is-fav {
+  color: #FF6B7D;
+}
+
+.cat-tpl-a__fav.is-fav svg,
+.cat-tpl-b__fav.is-fav svg,
+.cat-tpl-c__fav.is-fav svg,
+.hv-pd__fav.is-fav svg {
+  fill: currentColor;
+}
+
+.hv-pd__fav.is-fav {
+  border-color: #F7B5BF;
+  color: #E63950;
+}
+
+/* Corazón del Diseño C: arriba a la derecha de la diapositiva, encima del enlace invisible */
+.cat-tpl-c__fav {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--hv-border);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--hv-primary-mid);
+  cursor: pointer;
+  transition: color 200ms ease, transform 200ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cat-tpl-c__fav svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+@media (hover: hover) {
+  .cat-tpl-c__fav:hover {
+    color: #FF6B7D;
+    transform: scale(1.08);
+  }
+}
+
+/* --- Menú del corazón: junto al corazón en PC (posición calculada en app.js) --- */
+.hv-favmenu {
+  position: fixed;
+  top: var(--favmenu-y, 50%);
+  left: var(--favmenu-x, 50%);
+  z-index: 60;
+  width: 250px;
+  padding: 10px;
+  border: 1px solid var(--hv-border);
+  border-radius: 16px;
+  background: var(--hv-white);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.35);
+  color: var(--hv-text);
+  animation: hv-favmenu-in 180ms var(--ease-out);
+}
+
+@keyframes hv-favmenu-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+.hv-favmenu__titulo {
+  margin: 2px 6px 8px;
+  font: 700 12px/1.2 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hv-text-muted);
+}
+
+.hv-favmenu__opcion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hv-favmenu__opcion:hover,
+.hv-favmenu__opcion:focus-visible {
+  background: var(--hv-bg-base);
+}
+
+.hv-favmenu__opcion strong {
+  display: block;
+  font: 700 15px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-dark);
+}
+
+.hv-favmenu__opcion small {
+  display: block;
+  margin-top: 2px;
+  font: 400 12.5px/1.3 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+}
+
+/* Casilla: vacía o con corazón rosado si ya está en esa lista */
+.hv-favmenu__check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--hv-border);
+  border-radius: 50%;
+}
+
+.hv-favmenu__opcion[aria-pressed="true"] .hv-favmenu__check {
+  border-color: #FF6B7D;
+  background: #FF6B7D;
+}
+
+.hv-favmenu__opcion[aria-pressed="true"] .hv-favmenu__check::after {
+  content: "";
+  width: 12px;
+  height: 7px;
+  border: solid var(--hv-white);
+  border-width: 0 0 2.5px 2.5px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.hv-favmenu__ver {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: 0;
+  border-top: 1px solid var(--hv-border);
+  background: none;
+  color: var(--hv-primary-mid);
+  font: 700 14px/1.2 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+/* --- Ventana de acceso --- */
+.hv-acceso {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--hv-white);
+  color: var(--hv-text);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.5);
+}
+
+.hv-acceso::backdrop {
+  background: rgba(5, 30, 20, 0.55);
+}
+
+.hv-acceso[open] {
+  animation: hv-pd-in 260ms var(--ease-out);
+}
+
+.hv-acceso__box {
+  position: relative;
+  padding: 28px 24px 24px;
+}
+
+.hv-acceso__paso {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hv-acceso__titulo {
+  margin: 0;
+  padding-right: 44px;   /* espacio para la ✕ */
+  font: 800 22px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-dark);
+}
+
+.hv-acceso__lead {
+  margin: -6px 0 0;
+  font: 400 14.5px/1.45 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+}
+
+/* Cada forma de entrar en su propio recuadro */
+.hv-acceso__opcion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--hv-border);
+  border-radius: 14px;
+}
+
+.hv-acceso__subtitulo {
+  margin: 0;
+  font: 700 15px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-dark);
+}
+
+.hv-acceso__nota {
+  margin: 0;
+  font: 400 12.5px/1.4 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+}
+
+/* Botón de Google: blanco con borde (como pide Google) */
+.hv-acceso__google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid #DADCE0;
+  border-radius: 12px;
+  background: var(--hv-white);
+  color: #1F1F1F;
+  font: 700 15px/1.2 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.hv-acceso__google:hover {
+  background: #F8F9FA;
+}
+
+.hv-acceso__google svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.hv-acceso__secundario {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid var(--hv-primary-mid);
+  border-radius: 12px;
+  background: var(--hv-white);
+  color: var(--hv-primary-mid);
+  font: 700 15px/1.2 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.hv-acceso__secundario:hover {
+  background: var(--hv-bg-base);
+}
+
+.hv-acceso__menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hv-acceso__salir {
+  margin-top: 4px;
+  padding: 10px;
+  border: 0;
+  background: none;
+  color: #B3261E;
+  font: 700 14px/1.2 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.hv-acceso__correo {
+  margin: 0;
+  font: 400 13.5px/1.4 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* --- Vista #/favoritos: dos listas una debajo de la otra --- */
+.hv-favs__lista {
+  margin-top: 28px;
+}
+
+.hv-favs__titulo {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 14px;
+  font: 800 20px/1.2 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-primary-dark);
+}
+
+.hv-favs__cuenta {
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--hv-text-muted);
+}
+
+.hv-favs__vacio {
+  margin: 0;
+  padding: 22px;
+  border: 1.5px dashed var(--hv-border);
+  border-radius: 14px;
+  background: var(--hv-white);
+  font: 400 14.5px/1.5 "Helvetica Neue", Arial, sans-serif;
+  color: var(--hv-text-muted);
+  text-align: center;
+}
+
+
 /* ---------- 10. Celular y tablet ---------- */
 
 /* Pie de página en celular: acordeón estilo Dismac.
@@ -6437,6 +6761,33 @@ body.hv-sin-scroll {
     left: 20px;
   }
 }
+
+/* Acceso y menú del corazón en celular (sección 9.22): el menú sube desde abajo */
+@media (max-width: 640px) {
+  .hv-favmenu {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    padding: 14px 14px max(14px, env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+    animation-name: hv-favmenu-sube;
+  }
+
+  @keyframes hv-favmenu-sube {
+    from { transform: translateY(100%); }
+  }
+
+  .hv-acceso__box {
+    padding: 24px 16px 18px;
+  }
+
+  .hv-acceso__titulo {
+    font-size: 20px;
+  }
+}
+
 
 /* ---------- 11. Movimiento reducido ----------
    Sin desplazamientos ni rebotes: solo estado crema fijo y fundidos de opacidad.
