@@ -123,7 +123,9 @@
     <!-- =======================================================
          FASE 2 · PANEL SUPERIOR (HEADER)
          Dos niveles: barra principal y franja de categorías.
-         En esta fase todos los botones son solo visuales.
+         "Todas las categorías" abre el catálogo completo. Los 2 botones de la derecha
+         muestran las 2 categorías más vendidas (app.js, sección 16); el texto de aquí
+         es el respaldo: las 2 categorías de respaldo de la configuración.
          ======================================================= -->
     <header class="hv-header" tabindex="-1" aria-label="Panel principal de HOMEVERDE">
 
@@ -131,10 +133,11 @@
       <div class="hv-header__top">
 
         <!-- 1. Logotipo -->
-        <div class="hv-logo hv-reveal">
+        <!-- Es un enlace: vuelve a la portada (nunca a la bienvenida). app.js, sección 17. -->
+        <a class="hv-logo hv-reveal" href="#" data-action="ir-portada" aria-label="HOMEVERDE: ir a la portada">
           <!-- Logo original (assets/homeverde-logo.png) usado como máscara: se pinta en crema sobre el panel oscuro -->
-          <span class="hv-logo__mark" role="img" aria-label="HOMEVERDE"></span>
-        </div>
+          <span class="hv-logo__mark" aria-hidden="true"></span>
+        </a>
 
         <!-- 2. Selector de ubicación: abre un desplegable con los 9 departamentos de Bolivia -->
         <div class="hv-location-wrap hv-reveal">
@@ -165,7 +168,7 @@
           </ul>
         </div>
 
-        <!-- 3. Buscador (visual: no envía la búsqueda todavía) -->
+        <!-- 3. Buscador: busca por texto en nombre, marca, categoría y descripción (app.js, sección 17) -->
         <form class="hv-search hv-reveal" role="search">
           <label class="hv-visually-hidden" for="hv-search-input">Buscar productos</label>
           <input id="hv-search-input" class="hv-search__input" type="search"
@@ -209,7 +212,8 @@
 
         <!-- Zona izquierda -->
         <div class="hv-zone hv-zone--left hv-reveal">
-          <button class="hv-pill-btn hv-touch hv-pill-btn--wide hv-pill-btn--accent" type="button">
+          <button class="hv-pill-btn hv-touch hv-pill-btn--wide hv-pill-btn--accent" type="button"
+                  data-action="ver-catalogo">
             <span class="hv-pill-btn__text">Todas las categorías</span>
             <span class="hv-pill-btn__icon-wrapper">
               <svg class="hv-pill-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -228,16 +232,18 @@
 
         <!-- Zona derecha -->
         <div class="hv-zone hv-zone--right hv-reveal">
-          <button class="hv-pill-btn hv-touch" type="button">
-            <span class="hv-pill-btn__text">Tecnología</span>
+          <button class="hv-pill-btn hv-touch" type="button" data-action="ver-categoria"
+                  data-categoria="televisores" data-top-categoria="1">
+            <span class="hv-pill-btn__text">Televisores</span>
             <span class="hv-pill-btn__icon-wrapper">
               <svg class="hv-pill-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M5 12H19M19 12L12 5M19 12L12 19"/>
               </svg>
             </span>
           </button>
-          <button class="hv-pill-btn hv-touch" type="button">
-            <span class="hv-pill-btn__text">Hogar</span>
+          <button class="hv-pill-btn hv-touch" type="button" data-action="ver-categoria"
+                  data-categoria="linea_blanca" data-top-categoria="2">
+            <span class="hv-pill-btn__text">Línea Blanca</span>
             <span class="hv-pill-btn__icon-wrapper">
               <svg class="hv-pill-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M5 12H19M19 12L12 5M19 12L12 19"/>
@@ -441,7 +447,8 @@
            Los íconos son SVG dibujados aquí mismo; su movimiento 2D está en style.css
            (sección 9.10), sin JavaScript. Los recortes de cada ícono son máscaras (<mask>),
            así se ve el fondo de la página a través de ellos.
-           Para agregar una categoría: copia un <li class="hv-cat-item"> completo, cambia el texto
+           Para agregar una categoría: copia un <li class="hv-cat-item"> completo, cambia el texto,
+           pon en data-categoria el "slug" de la categoría en la base de datos (así abre sus productos)
            y dibuja su ícono (cada <mask> necesita un id distinto); la cuadrícula se acomoda sola.
            ===================================================== -->
       <section class="hv-categories-section" aria-labelledby="hv-cat-title">
@@ -450,7 +457,7 @@
         <ul class="hv-cat-grid">
           <!-- 1. Sonido y audio: parlante 2D que late mientras sus 3 ondas salen una tras otra -->
           <li class="hv-cat-item">
-            <button class="hv-cat-btn hv-touch" type="button">
+            <button class="hv-cat-btn hv-touch" type="button" data-action="ver-categoria" data-categoria="sonido_audio">
               <span class="hv-cat-iconbox" aria-hidden="true">
                 <svg class="hv-cat-icon hv-cat-icon--speaker" viewBox="0 0 64 64" focusable="false">
                   <g transform="translate(3 0)">
@@ -469,7 +476,7 @@
 
           <!-- 2. Televisores: televisor y control remoto 2D que saltan desfasados -->
           <li class="hv-cat-item">
-            <button class="hv-cat-btn hv-touch" type="button">
+            <button class="hv-cat-btn hv-touch" type="button" data-action="ver-categoria" data-categoria="televisores">
               <span class="hv-cat-iconbox" aria-hidden="true">
                 <svg class="hv-cat-icon hv-cat-icon--tv" viewBox="0 0 64 64" focusable="false">
                   <defs>
@@ -507,7 +514,7 @@
 
           <!-- 3. Línea blanca: refrigerador 2D que salta con un rebote suave (squash & stretch) -->
           <li class="hv-cat-item">
-            <button class="hv-cat-btn hv-touch" type="button">
+            <button class="hv-cat-btn hv-touch" type="button" data-action="ver-categoria" data-categoria="linea_blanca">
               <span class="hv-cat-iconbox" aria-hidden="true">
                 <svg class="hv-cat-icon hv-cat-icon--fridge" viewBox="0 0 64 64" focusable="false">
                   <defs>
@@ -533,7 +540,7 @@
 
           <!-- 4. Electrodomésticos: lavadora 2D que se balancea mientras su tambor gira sin parar -->
           <li class="hv-cat-item">
-            <button class="hv-cat-btn hv-touch" type="button">
+            <button class="hv-cat-btn hv-touch" type="button" data-action="ver-categoria" data-categoria="electrodomesticos">
               <span class="hv-cat-iconbox" aria-hidden="true">
                 <svg class="hv-cat-icon hv-cat-icon--washer" viewBox="0 0 64 64" focusable="false">
                   <defs>
@@ -616,8 +623,8 @@
       <section id="marcas" class="marcas-sec" aria-labelledby="marcas-sec-title">
         <div class="marcas-sec__inner">
           <!-- Encabezado: título centrado (negrita + regular, igual que el Diseño B)
-               y a su lado el mismo botón cupón "Ver más". El botón aún no navega:
-               a futuro abrirá la vista con todas las marcas (data-action="ver-marcas"). -->
+               y a su lado el mismo botón cupón "Ver más": abre la vista con todas
+               las marcas (data-action="ver-marcas", app.js sección 17). -->
           <header class="marcas-sec__header">
             <h2 id="marcas-sec-title" class="marcas-sec__title">
               <strong>Conoce las marcas</strong> con las que trabajamos
@@ -723,6 +730,181 @@
         </div>
       </section>
     </main>
+
+    <!-- =====================================================
+         CATÁLOGO · VISTA DE PRODUCTOS (buscador, categorías y marcas)
+         Reemplaza al contenido de la portada (el panel superior y el pie se quedan).
+         La abren: el buscador, "Todas las categorías", los 2 botones de categoría del panel,
+         "Explora nuestras categorías", los "Ver más" de las plantillas A/B/C y las tarjetas de marca.
+         La dirección cambia (#/catalogo?categoria=…&marca=…&q=…), así el botón "atrás"
+         del navegador y del celular vuelve a la vista anterior.
+         Todo se llena desde app.js (sección 17). Estilos en style.css (9.19).
+         ===================================================== -->
+    <section id="hv-catalogo" class="hv-catalogo" hidden aria-labelledby="hv-catalogo-title">
+      <div class="hv-catalogo__inner">
+
+        <!-- Ruta: Inicio / Categoría o búsqueda -->
+        <nav class="hv-catalogo__crumbs" aria-label="Estás en">
+          <a href="#" data-action="ir-portada">Inicio</a>
+          <span aria-hidden="true">/</span>
+          <span data-catalogo="ruta">Catálogo</span>
+        </nav>
+
+        <!-- Título de la vista y cantidad de productos encontrados -->
+        <header class="hv-catalogo__head">
+          <h1 id="hv-catalogo-title" class="hv-catalogo__title" data-catalogo="titulo" tabindex="-1">Catálogo</h1>
+          <p class="hv-catalogo__count" data-catalogo="conteo" aria-live="polite"></p>
+        </header>
+
+        <div class="hv-catalogo__layout">
+
+          <!-- Filtros: columna izquierda en PC; panel que sube desde abajo en celular -->
+          <aside class="hv-filtros" id="hv-filtros" aria-label="Filtros">
+            <div class="hv-filtros__head">
+              <h2 class="hv-filtros__title">Filtros</h2>
+              <button class="hv-filtros__close" type="button" data-catalogo="cerrar-filtros" aria-label="Cerrar filtros">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+            </div>
+
+            <div class="hv-filtros__body">
+              <!-- Categoría: una a la vez -->
+              <fieldset class="hv-filtros__group">
+                <legend class="hv-filtros__legend">Categoría</legend>
+                <ul class="hv-filtros__list" data-catalogo="categorias"></ul>
+              </fieldset>
+
+              <!-- Características: palabras clave de la categoría elegida (se buscan en la descripción) -->
+              <fieldset class="hv-filtros__group" data-catalogo="grupo-caracteristicas" hidden>
+                <legend class="hv-filtros__legend">Características</legend>
+                <div class="hv-filtros__chips" data-catalogo="caracteristicas"></div>
+              </fieldset>
+
+              <!-- Marca: se pueden elegir varias -->
+              <fieldset class="hv-filtros__group">
+                <legend class="hv-filtros__legend">Marca</legend>
+                <ul class="hv-filtros__list" data-catalogo="marcas"></ul>
+              </fieldset>
+            </div>
+
+            <div class="hv-filtros__foot">
+              <button class="hv-filtros__clear" type="button" data-catalogo="limpiar">Limpiar filtros</button>
+              <button class="hv-filtros__apply" type="button" data-catalogo="cerrar-filtros">Ver productos</button>
+            </div>
+          </aside>
+
+          <!-- Resultados -->
+          <div class="hv-catalogo__results">
+            <div class="hv-catalogo__toolbar">
+              <button class="hv-catalogo__filter-btn" type="button" data-catalogo="abrir-filtros"
+                      aria-controls="hv-filtros" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                Filtros <span class="hv-catalogo__filter-num" data-catalogo="num-filtros"></span>
+              </button>
+              <!-- Filtros activos: cada uno se quita con su ✕ -->
+              <ul class="hv-catalogo__activos" data-catalogo="activos" aria-label="Filtros activos"></ul>
+              <label class="hv-catalogo__sort">
+                <span>Ordenar por</span>
+                <select data-catalogo="orden">
+                  <option value="vendidos">Más vendidos</option>
+                  <option value="precio-asc">Menor precio</option>
+                  <option value="precio-desc">Mayor precio</option>
+                  <option value="nombre">Nombre (A-Z)</option>
+                </select>
+              </label>
+            </div>
+
+            <ul class="hv-catalogo__grid" data-catalogo="productos"></ul>
+
+            <!-- Sin resultados -->
+            <div class="hv-catalogo__empty" data-catalogo="vacio" hidden>
+              <p class="hv-catalogo__empty-title">No encontramos productos con esa búsqueda.</p>
+              <p>Revisa cómo está escrita o prueba con otra palabra.</p>
+              <button class="hv-catalogo__empty-btn" type="button" data-action="ver-catalogo">Ver todos los productos</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TODAS LAS MARCAS (botón "Ver más" de "Conoce las marcas")
+         Usa el mismo diseño de la sección de marcas de la portada (style.css 9.14).
+         Cada tarjeta abre el catálogo filtrado por esa marca. Se llena desde app.js (sección 17).
+         ===================================================== -->
+    <section id="hv-marcas-todas" class="marcas-sec hv-marcas-todas" hidden aria-labelledby="hv-marcas-todas-title">
+      <div class="marcas-sec__inner">
+        <nav class="hv-catalogo__crumbs" aria-label="Estás en">
+          <a href="#" data-action="ir-portada">Inicio</a>
+          <span aria-hidden="true">/</span>
+          <span>Marcas</span>
+        </nav>
+        <header class="marcas-sec__header">
+          <h1 id="hv-marcas-todas-title" class="marcas-sec__title" tabindex="-1">
+            <strong>Todas nuestras marcas</strong>
+          </h1>
+        </header>
+        <ul class="marcas-sec__grid" role="list" data-catalogo="marcas-todas"></ul>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         DETALLE DE PRODUCTO (ventana sobre la página)
+         Se abre al tocar un producto en la portada o en el catálogo.
+         Fotos (hasta 5), marca, precio, descuento, garantía y descripción.
+         Se cierra con la ✕, tocando fuera, con Escape o con el botón "atrás" del celular.
+         Se llena desde app.js (sección 18). Estilos en style.css (9.20).
+         ===================================================== -->
+    <dialog class="hv-pd" id="hv-producto" aria-labelledby="hv-pd-nombre">
+      <div class="hv-pd__box">
+        <button class="hv-pd__close" type="button" data-pd="cerrar" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+
+        <!-- Galería: foto grande, flechas y miniaturas -->
+        <div class="hv-pd__gallery">
+          <div class="hv-pd__stage">
+            <img class="hv-pd__img" data-pd="foto" src="assets/homeverde-logo.png" alt="">
+            <span class="hv-pd__badge" data-pd="badge" hidden></span>
+            <button class="hv-pd__arrow hv-pd__arrow--prev" type="button" data-pd="anterior" aria-label="Foto anterior">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button class="hv-pd__arrow hv-pd__arrow--next" type="button" data-pd="siguiente" aria-label="Foto siguiente">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <ul class="hv-pd__thumbs" data-pd="miniaturas" aria-label="Fotos del producto"></ul>
+        </div>
+
+        <!-- Información -->
+        <div class="hv-pd__info">
+          <p class="hv-pd__meta">
+            <button class="hv-pd__brand" type="button" data-pd="marca"></button>
+            <span class="hv-pd__cat" data-pd="categoria"></span>
+          </p>
+          <h2 class="hv-pd__name" id="hv-pd-nombre" data-pd="nombre"></h2>
+          <div class="hv-pd__prices">
+            <s class="hv-pd__price-old" data-pd="precio-antes" hidden></s>
+            <strong class="hv-pd__price" data-pd="precio"></strong>
+            <span class="hv-pd__save" data-pd="ahorro" hidden></span>
+          </div>
+          <p class="hv-pd__warranty" data-pd="garantia-linea" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.5 3 7.7 7 9 4-1.3 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Garantía: <strong data-pd="garantia"></strong></span>
+          </p>
+          <div class="hv-pd__actions">
+            <button class="hv-pd__cart" type="button" data-action="agregar-carrito" data-pd="carrito">Agregar al carrito</button>
+            <button class="hv-pd__fav" type="button" data-action="favorito" data-pd="favorito" aria-label="Agregar a favoritos">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg>
+            </button>
+          </div>
+          <div class="hv-pd__desc">
+            <h3 class="hv-pd__desc-title">Descripción</h3>
+            <p data-pd="descripcion"></p>
+          </div>
+        </div>
+      </div>
+    </dialog>
 
     <!-- =====================================================
          FASE 14 · PIE DE PÁGINA (FOOTER)

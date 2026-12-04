@@ -16,6 +16,9 @@
   14. ¿Necesitas ayuda? (Fase 13): 4 accesos en órbita, solo CSS (sin código aquí)
   15. Pie de página (Fase 14): desplegables del acordeón en celular
   16. Datos de la tienda desde Supabase (catálogo y marcas, con respaldo local)
+  17. Catálogo: direcciones (#/catalogo…), buscador, filtros y todas las marcas
+  18. Detalle de producto (ventana con fotos, precio, garantía y descripción)
+  19. Arranque: datos de la tienda y vista según la dirección
    ============================================================= */
 
 (() => {
@@ -131,7 +134,7 @@
   }
 
 
-  /* ---------- 6. Panel superior: paridad táctil y botones solo visuales ----------
+  /* ---------- 6. Panel superior: paridad táctil ----------
      En celular no hay cursor, así que al tocar un botón se le añade .is-touched
      (mismo aspecto que el hover en computadora). Al soltar, la clase se mantiene
      un instante para que el estiramiento elástico y el cambio de color se aprecien. */
@@ -155,9 +158,7 @@
     el.addEventListener("touchcancel", release);
   });
 
-  // En esta fase la búsqueda es solo visual: no se envía ni recarga la página.
-  const searchForm = home.querySelector(".hv-search");
-  searchForm?.addEventListener("submit", (event) => event.preventDefault());
+  // El buscador, el logo y los botones de categoría se programan en la sección 17.
 
 
   /* ---------- 7. Panel superior: desplegable de ubicación ----------
@@ -776,8 +777,9 @@
      I) Diseño C: carrusel hero (3,5 s) + puntitos + deslizamiento táctil (Top 4 más vendidos).
      E) Despachador: elige la plantilla de cada categoría ("A", "B" o "C") y la dibuja
         en su zona de la página ("zona": antes o después de "Conoce las marcas").
-     Los botones solo llevan atributos data-* (data-categoria, data-action, data-producto-id):
-     todavía no navegan ni agregan al carrito. */
+     Los botones solo llevan atributos data-* (data-categoria, data-action, data-producto-id).
+     Sus clics se atienden todos juntos en la sección 17 (H): "Ver más" abre el catálogo
+     de la categoría y tocar un producto abre su detalle (sección 18). El carrito llega después. */
 
   // ▼▼▼ A) CONFIGURACIÓN DE CATEGORÍAS (RESPALDO LOCAL) ▼▼▼
   // Los datos reales vienen de Supabase (sección 16). Este arreglo solo se usa si la base
@@ -1783,20 +1785,9 @@
 
     section.querySelectorAll(".cat-tpl-c__coupon, .cat-tpl-c__link, .cat-tpl-c__cart").forEach(addTouchFeedback);
 
-    // Clic en cualquier parte de la diapositiva: abrirá el detalle del producto (data-producto-id).
-    section.querySelectorAll(".cat-tpl-c__slide").forEach((slide) => {
-      slide.addEventListener("click", () => {
-        // Pendiente: navegar al detalle del producto slide.dataset.productoId
-      });
-    });
-
-    // "Agregar al carrito" es una acción independiente: no abre el detalle del producto.
-    section.querySelectorAll(".cat-tpl-c__cart").forEach((cart) => {
-      cart.addEventListener("click", (event) => {
-        event.stopPropagation();
-        // Pendiente: agregar al carrito cart.dataset.productoId
-      });
-    });
+    // Clic en cualquier parte de la diapositiva: abre el detalle del producto (sección 17, H).
+    // "Agregar al carrito" es una acción aparte: no abre el detalle (la sección 17 lo distingue
+    // por su data-action, que se revisa antes que la diapositiva).
 
     return section;
   };
@@ -2088,10 +2079,9 @@
 
   /* --- B) Dibujo de la sección ---
      Recibe cualquier lista de marcas { id, nombre, logo } y crea una tarjeta por cada una.
-     Por ahora los botones no navegan: llevan data-marca para que, más adelante,
-     un clic abra la vista filtrada con los productos de esa marca. */
-  function renderSeccionMarcas(listaMarcas) {
-    const grid = home.querySelector(".marcas-sec__grid");
+     Cada botón lleva data-marca: un clic abre el catálogo filtrado por esa marca (sección 17, H).
+     "grid" permite dibujar en otra cuadrícula (la vista "Todas nuestras marcas" usa la misma función). */
+  function renderSeccionMarcas(listaMarcas, grid = home.querySelector("#marcas .marcas-sec__grid")) {
     if (!grid) return;
 
     const items = listaMarcas.map((marca) => {
@@ -2121,8 +2111,8 @@
   // El dibujo se hace en la sección 16, cuando llegan los datos (o con este respaldo).
 
   /* --- C) Botón cupón "Ver más" junto al título ---
-     Mismo botón que en los Diseños B y C. Por ahora no navega: lleva
-     data-action="ver-marcas" para abrir, más adelante, la vista con todas las marcas. */
+     Mismo botón que en los Diseños B y C. Lleva data-action="ver-marcas":
+     abre la vista con todas las marcas (sección 17). */
   const marcasCoupon = home.querySelector(".marcas-sec__coupon");
   if (marcasCoupon) addTouchFeedback(marcasCoupon);
 
@@ -2187,7 +2177,10 @@
        por rol (RLS) de la base de datos. Nunca poner aquí la clave secret / service_role.
      · Si la base de datos no responde en TIEMPO_ESPERA_MS, se dibuja el respaldo local
        (CATEGORIAS_DESTACADAS y MARCAS), así la portada nunca queda vacía.
-     A) Conexión   B) Lectura   C) Conversión al formato de las plantillas   D) Arranque */
+     Se lee TODO el catálogo una sola vez: la portada usa una parte y el catálogo (sección 17)
+     y el detalle de producto (sección 18) usan el resto, sin volver a pedir datos.
+     A) Conexión   B) Lectura   C) Conversión al formato de las plantillas
+     D) Respaldo local para el catálogo   E) Carga (se llama en la sección 19) */
 
   /* --- A) Conexión --- */
   const SUPABASE_URL = "https://cpntlauasawazttjajky.supabase.co";
@@ -2221,46 +2214,62 @@
     return `${SUPABASE_URL}/storage/v1/object/public/${carpeta}/${ruta}`;
   };
 
-  /* --- B) Lectura: todo en paralelo --- */
+  /* --- B) Lectura: todo en paralelo ---
+     categorías y marcas: todas (la portada filtra las suyas en C);
+     productos: solo los que tienen categoría (los de "Sin categoría" no llegan: lo impide la base de datos);
+     topCategorias: las 2 más vendidas para los botones del panel superior. */
   async function leerDatosTienda(signal) {
-    const [categorias, productos, ventas, marcas] = await Promise.all([
-      consultarSupabase("categorias?select=*&mostrar_en_portada=eq.true&order=orden_portada", { signal }),
+    const [categorias, productos, ventas, marcas, topCategorias] = await Promise.all([
+      consultarSupabase("categorias?select=*&order=nombre", { signal }),
       consultarSupabase(
-        "productos?select=id,nombre,precio,precio_descuento,mostrar_descuento,categoria_id," +
+        "productos?select=id,nombre,descripcion,garantia,precio,precio_descuento,mostrar_descuento,categoria_id," +
         "elegido_plantilla_c,marca:marcas(slug,nombre),fotos:producto_fotos(ruta,es_portada,orden)",
         { signal }),
       consultarSupabase("ventas_por_producto", { rpc: true, signal }),
-      consultarSupabase("marcas?select=slug,nombre,logo&en_portada=eq.true&order=orden_portada", { signal }),
+      consultarSupabase("marcas?select=slug,nombre,logo,en_portada,orden_portada&order=nombre", { signal }),
+      consultarSupabase("categorias_mas_vendidas", { rpc: true, signal }),
     ]);
-    return { categorias, productos, ventas, marcas };
+    return { categorias, productos, ventas, marcas, topCategorias };
   }
 
   /* --- C) Conversión al formato que ya usan las plantillas A, B y C --- */
-  function convertirDatos({ categorias, productos, ventas, marcas }) {
+  function convertirDatos({ categorias, productos, ventas, marcas, topCategorias }) {
     const unidades = new Map(ventas.map((v) => [v.producto_id, Number(v.unidades)]));
+    const categoriaPorId = new Map(categorias.map((c) => [c.id, c]));
 
-    const aProducto = (p, slugCategoria) => {
-      // Foto de portada (o la primera por orden); sin foto → logo de Home Verde
-      const fotos = [...(p.fotos || [])].sort((a, b) => (b.es_portada - a.es_portada) || (a.orden - b.orden));
+    const aProducto = (p) => {
+      // Fotos: la de portada primero y luego por orden. Sin fotos → logo de Home Verde (SIN_FOTO).
+      const fotos = [...(p.fotos || [])]
+        .sort((a, b) => (b.es_portada - a.es_portada) || (a.orden - b.orden))
+        .map((f) => urlImagen(f.ruta, "productos"));
       const conDescuento = p.mostrar_descuento && p.precio_descuento != null;
+      const cat = categoriaPorId.get(p.categoria_id);
       return {
         id: p.id,
         nombre: p.nombre,
+        descripcion: p.descripcion || "",
+        garantia: p.garantia || "",
         marca: p.marca?.slug || "",
         marcaNombre: p.marca?.nombre || "",
         precioAntes: Number(p.precio),                                   // tachado solo si es mayor
         precio: Number(conDescuento ? p.precio_descuento : p.precio),
-        imagen: urlImagen(fotos[0]?.ruta, "productos"),
-        categoria: slugCategoria,
+        imagen: fotos[0] || SIN_FOTO.productos,
+        fotos,                                                           // todas (hasta 5), para el detalle
+        categoria: cat?.slug || "",
+        categoriaNombre: cat?.nombre || "",
+        categoriaId: p.categoria_id,
         ventas: unidades.get(p.id) || 0,
         elegidoC: p.elegido_plantilla_c,
       };
     };
+    const todosLosProductos = productos.map(aProducto);
 
+    // Portada: solo las categorías con "Mostrar en portada" y plantilla, en su orden
     const listaCategorias = categorias
-      .filter((c) => c.plantilla)
+      .filter((c) => c.mostrar_en_portada && c.plantilla)
+      .sort((a, b) => (a.orden_portada ?? 99) - (b.orden_portada ?? 99))
       .map((c) => {
-        let prods = productos.filter((p) => p.categoria_id === c.id).map((p) => aProducto(p, c.slug));
+        let prods = todosLosProductos.filter((p) => p.categoriaId === c.id);
         // Plantilla C manual: solo los productos elegidos por el administrador
         if (c.plantilla === "C" && c.seleccion_c === "manual") prods = prods.filter((p) => p.elegidoC);
         return {
@@ -2281,16 +2290,54 @@
         };
       });
 
-    const listaMarcas = marcas.map((m) => ({
-      id: m.slug,
-      nombre: m.nombre,
-      logo: urlImagen(m.logo, "marcas"),
-    }));
+    const aMarca = (m) => ({ id: m.slug, nombre: m.nombre, logo: urlImagen(m.logo, "marcas") });
 
-    return { categorias: listaCategorias, marcas: listaMarcas };
+    // Portada: las 8 marcas elegidas, en su orden
+    const listaMarcas = marcas
+      .filter((m) => m.en_portada)
+      .sort((a, b) => (a.orden_portada ?? 99) - (b.orden_portada ?? 99))
+      .map(aMarca);
+
+    // Catálogo completo (secciones 17 y 18)
+    const catalogo = {
+      productos: todosLosProductos,
+      categorias: categorias.map((c) => ({ id: c.slug, nombre: c.nombre, palabras: c.palabras_filtro || [] })),
+      marcas: marcas.map(aMarca),
+      top: (topCategorias || []).map((c) => ({ id: c.slug, nombre: c.nombre })),
+    };
+
+    return { categorias: listaCategorias, marcas: listaMarcas, catalogo };
   }
 
-  /* --- D) Arranque: Supabase primero; si falla o tarda, el respaldo local --- */
+  /* --- D) Respaldo local para el catálogo ---
+     Si Supabase no responde, el catálogo se arma con los productos de CATEGORIAS_DESTACADAS
+     (sin descripción) y las marcas de MARCAS. Los botones del panel conservan el texto del HTML. */
+  function catalogoDeRespaldo() {
+    const nombreMarca = new Map(MARCAS.map((m) => [m.id, m.nombre]));
+    const vistos = new Set();
+    const productos = [];
+    CATEGORIAS_DESTACADAS.forEach((c) => c.productos.forEach((p) => {
+      if (vistos.has(p.id)) return;
+      vistos.add(p.id);
+      productos.push({
+        ...p,
+        descripcion: "",
+        garantia: "",
+        marcaNombre: p.marcaNombre || nombreMarca.get(p.marca) || "",
+        fotos: p.imagen ? [p.imagen] : [],
+        categoria: c.id,
+        categoriaNombre: c.titulo,
+      });
+    }));
+    return {
+      productos,
+      categorias: CATEGORIAS_DESTACADAS.map((c) => ({ id: c.id, nombre: c.titulo, palabras: [] })),
+      marcas: MARCAS,
+      top: [],
+    };
+  }
+
+  /* --- E) Carga: Supabase primero; si falla o tarda, el respaldo local --- */
   async function iniciarDatosTienda() {
     const control = new AbortController();
     const temporizador = setTimeout(() => control.abort(), TIEMPO_ESPERA_MS);
@@ -2300,14 +2347,624 @@
       home.dataset.fuenteDatos = "supabase";
     } catch (error) {
       console.warn("HOMEVERDE: no se pudo leer Supabase, se usa el respaldo local.", error);
-      datos = { categorias: CATEGORIAS_DESTACADAS, marcas: MARCAS };
+      datos = { categorias: CATEGORIAS_DESTACADAS, marcas: MARCAS, catalogo: catalogoDeRespaldo() };
       home.dataset.fuenteDatos = "respaldo";
     } finally {
       clearTimeout(temporizador);
     }
     renderCategorias(datos.categorias);
     renderSeccionMarcas(datos.marcas);
+    recibirCatalogo(datos.catalogo); // sección 17
   }
 
+
+
+  /* ---------- 17. Catálogo: direcciones, buscador, filtros y todas las marcas ----------
+     La página tiene 3 vistas y la dirección (lo que va después de #) dice cuál se ve:
+       · (vacío)                       → portada (.hv-main)
+       · #/catalogo?categoria=…&marca=…&rasgo=…&q=…&orden=…  → catálogo filtrado (#hv-catalogo)
+       · #/marcas                      → todas las marcas (#hv-marcas-todas)
+     El panel superior y el pie se quedan siempre. Así el botón "atrás" del navegador
+     y del celular vuelve a la vista anterior, y cada búsqueda o categoría tiene su propio enlace.
+     A) Referencias y estado      B) Búsqueda por texto        C) Direcciones
+     D) Filtrado y orden          E) Dibujo de filtros         F) Dibujo de productos
+     G) Cambio de vista           H) Clics de toda la página   I) Buscador
+     J) Filtros: clics, orden y panel en celular            K) Llegada de los datos */
+
+  /* --- A) Referencias y estado --- */
+  const mainPortada = home.querySelector(".hv-main");
+  const vistaCatalogo = document.getElementById("hv-catalogo");
+  const vistaMarcas = document.getElementById("hv-marcas-todas");
+  const panelFiltros = document.getElementById("hv-filtros");
+  const searchForm = home.querySelector(".hv-search");
+  const searchInput = document.getElementById("hv-search-input");
+  const enCatalogo = (nombre) => vistaCatalogo.querySelector(`[data-catalogo="${nombre}"]`);
+  const LOGO_VERDE = "assets/homeverde-logo.png"; // sin foto: en tarjetas blancas se usa el logo verde
+  const ORDEN_INICIAL = "vendidos";
+
+  let catalogo = null;        // { productos, categorias, marcas, top } (llega en la sección 16)
+  let vistaActual = "portada";
+  let rutaActual = null;      // última dirección dibujada (evita volver a dibujar lo mismo)
+  let scrollPortada = 0;      // dónde estaba la portada, para volver al mismo lugar con "atrás"
+
+  // Ícono de visto bueno de las casillas y ✕ de los filtros activos
+  const ICONO_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>';
+  const ICONO_QUITAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+  /* --- B) Búsqueda por texto ---
+     Sin tildes ni mayúsculas ("Línea" = "linea"); cada palabra buscada debe aparecer
+     al inicio de alguna palabra del nombre, marca, categoría o descripción.
+     Plurales simples: "televisores" encuentra "televisor". 55" y "55 pulgadas" son lo mismo. */
+  const normalizar = (texto) => String(texto ?? "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[“”″]/g, '"')
+    .toLowerCase();
+
+  const raiz = (palabra) => {
+    if (palabra.length > 4 && palabra.endsWith("es")) return palabra.slice(0, -2);
+    if (palabra.length > 3 && palabra.endsWith("s")) return palabra.slice(0, -1);
+    return palabra;
+  };
+
+  const escaparRegex = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const cacheRegex = new Map();
+  // completa = true: la palabra debe terminar ahí (para los filtros: "LED" no encuentra "QLED")
+  const contiene = (texto, palabra, completa = false) => {
+    const clave = `${completa ? 1 : 0}${palabra}`;
+    if (!cacheRegex.has(clave)) {
+      cacheRegex.set(clave, new RegExp(`(^|[^a-z0-9])${escaparRegex(palabra)}${completa ? "(?=$|[^a-z0-9])" : ""}`));
+    }
+    return cacheRegex.get(clave).test(texto);
+  };
+
+  // Texto donde se busca cada producto (se calcula una sola vez)
+  const textoDe = (p) => {
+    if (p._texto == null) {
+      const base = normalizar([p.nombre, p.marcaNombre, p.categoriaNombre, p.descripcion].join(" "));
+      p._texto = [base,
+        base.replace(/(\d+)\s*"/g, "$1 pulgadas"),
+        base.replace(/(\d+)\s*pulgadas?/g, '$1"')].join(" | ");
+    }
+    return p._texto;
+  };
+
+  const palabrasDe = (q) => normalizar(q).split(/\s+/).filter(Boolean).map(raiz);
+
+  /* --- C) Direcciones --- */
+  const filtrosVacios = () => ({ categoria: "", marcas: [], rasgos: [], q: "", orden: ORDEN_INICIAL });
+
+  // Lee la dirección actual → { vista, …filtros }
+  function leerRuta() {
+    const [ruta, consulta = ""] = location.hash.replace(/^#/, "").split("?");
+    if (ruta === "/catalogo") {
+      const p = new URLSearchParams(consulta);
+      return {
+        vista: "catalogo",
+        categoria: p.get("categoria") || "",
+        marcas: p.getAll("marca"),
+        rasgos: p.getAll("rasgo"),
+        q: (p.get("q") || "").trim(),
+        orden: p.get("orden") || ORDEN_INICIAL,
+      };
+    }
+    if (ruta === "/marcas") return { vista: "marcas" };
+    return { vista: "portada" };
+  }
+
+  // Filtros → "#/catalogo?…" (siempre en el mismo orden, así cada búsqueda tiene un solo enlace)
+  function direccionCatalogo(f) {
+    const p = new URLSearchParams();
+    if (f.q) p.set("q", f.q);
+    if (f.categoria) p.set("categoria", f.categoria);
+    f.marcas.forEach((m) => p.append("marca", m));
+    f.rasgos.forEach((r) => p.append("rasgo", r));
+    if (f.orden && f.orden !== ORDEN_INICIAL) p.set("orden", f.orden);
+    const texto = p.toString();
+    return `#/catalogo${texto ? `?${texto}` : ""}`;
+  }
+
+  // Cambia de dirección y dibuja la vista.
+  // reemplazar: no agrega un paso al "atrás" (se usa al tocar filtros dentro del catálogo).
+  function navegar(direccion, { reemplazar = false, desplazar = true } = {}) {
+    // Si se navega desde la ventana de detalle (por ejemplo, tocando la marca), se cierra
+    // la ventana y la nueva vista ocupa su lugar en el historial.
+    if (detalleAbierto()) {
+      cerrarDetalle({ sinVolver: true });
+      reemplazar = true;
+    }
+    const url = direccion || `${location.pathname}${location.search}`;
+    history[reemplazar ? "replaceState" : "pushState"](null, "", url);
+    aplicarRuta({ desplazar });
+  }
+
+  const abrirCatalogo = (filtros) => navegar(direccionCatalogo({ ...filtrosVacios(), ...filtros }));
+
+  // Dibuja la vista que corresponde a la dirección actual.
+  function aplicarRuta({ desplazar = true } = {}) {
+    // "Atrás" con la ventana de detalle abierta: solo se cierra la ventana.
+    if (detalleAbierto() && !history.state?.detalle) cerrarDetalle({ sinVolver: true });
+
+    const clave = location.hash.replace(/^#$/, "");
+    if (clave === rutaActual) return;
+    rutaActual = clave;
+
+    const ruta = leerRuta();
+    mostrarVista(ruta.vista, desplazar);
+    if (ruta.vista === "catalogo") dibujarCatalogo(ruta);
+    if (ruta.vista === "marcas") dibujarTodasLasMarcas();
+    searchInput.value = ruta.vista === "catalogo" ? ruta.q : "";
+  }
+
+  /* --- D) Filtrado y orden ---
+     "ignorar" deja fuera un filtro: sirve para contar cuántos productos tendría cada opción. */
+  function cumple(p, f, ignorar = "") {
+    if (ignorar !== "categoria" && f.categoria && p.categoria !== f.categoria) return false;
+    if (ignorar !== "marca" && f.marcas.length && !f.marcas.includes(p.marca)) return false;
+    if (ignorar !== "rasgo" && f.rasgos.length &&
+        !f.rasgos.some((r) => contiene(textoDe(p), normalizar(r), true))) return false;
+    if (f.q && !palabrasDe(f.q).every((w) => contiene(textoDe(p), w))) return false;
+    return true;
+  }
+
+  const ORDENES = {
+    "vendidos":    (a, b) => (b.ventas || 0) - (a.ventas || 0) || a.nombre.localeCompare(b.nombre, "es"),
+    "precio-asc":  (a, b) => a.precio - b.precio,
+    "precio-desc": (a, b) => b.precio - a.precio,
+    "nombre":      (a, b) => a.nombre.localeCompare(b.nombre, "es"),
+  };
+
+  const contar = (f, ignorar, clave) => {
+    const cuenta = new Map();
+    catalogo.productos.forEach((p) => {
+      if (cumple(p, f, ignorar)) cuenta.set(p[clave], (cuenta.get(p[clave]) || 0) + 1);
+    });
+    return cuenta;
+  };
+
+  /* --- E) Dibujo de filtros ---
+     Cada opción es un botón con data-filtro (categoria, marca, rasgo) y data-valor;
+     aria-pressed="true" = elegida. Solo se muestran opciones con productos (o ya elegidas). */
+  const botonOpcion = (tipo, valor, nombre, num, elegido, radio = false) => `
+    <li>
+      <button class="hv-filtros__opt${radio ? " hv-filtros__opt--radio" : ""}" type="button"
+              data-filtro="${tipo}" data-valor="${escapeHtml(valor)}" aria-pressed="${elegido}">
+        <span class="hv-filtros__box">${ICONO_CHECK}</span>
+        <span class="hv-filtros__name">${escapeHtml(nombre)}</span>
+        ${num != null ? `<span class="hv-filtros__num">${num}</span>` : ""}
+      </button>
+    </li>`;
+
+  function dibujarFiltros(f) {
+    // Categoría: "Todas" + cada categoría con productos
+    const porCategoria = contar(f, "categoria", "categoria");
+    const totalSinCategoria = [...porCategoria.values()].reduce((a, b) => a + b, 0);
+    enCatalogo("categorias").innerHTML =
+      botonOpcion("categoria", "", "Todas", totalSinCategoria, !f.categoria, true) +
+      catalogo.categorias
+        .filter((c) => porCategoria.get(c.id) || c.id === f.categoria)
+        .map((c) => botonOpcion("categoria", c.id, c.nombre, porCategoria.get(c.id) || 0, c.id === f.categoria, true))
+        .join("");
+
+    // Características: solo cuando hay una categoría elegida (son sus palabras clave)
+    const cat = catalogo.categorias.find((c) => c.id === f.categoria);
+    const sinRasgo = { ...f, rasgos: [] };
+    const rasgos = (cat?.palabras || []).filter((r) =>
+      f.rasgos.includes(r) || catalogo.productos.some((p) => cumple(p, sinRasgo) && contiene(textoDe(p), normalizar(r), true)));
+    enCatalogo("grupo-caracteristicas").hidden = !rasgos.length;
+    enCatalogo("caracteristicas").innerHTML = rasgos.map((r) => `
+      <button class="hv-filtros__chip" type="button" data-filtro="rasgo" data-valor="${escapeHtml(r)}"
+              aria-pressed="${f.rasgos.includes(r)}">${escapeHtml(r)}</button>`).join("");
+
+    // Marca: varias a la vez
+    const porMarca = contar(f, "marca", "marca");
+    enCatalogo("marcas").innerHTML = catalogo.marcas
+      .filter((m) => porMarca.get(m.id) || f.marcas.includes(m.id))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"))
+      .map((m) => botonOpcion("marca", m.id, m.nombre, porMarca.get(m.id) || 0, f.marcas.includes(m.id)))
+      .join("");
+
+    // Filtros activos (pastillas con ✕) y su cantidad en el botón "Filtros" del celular
+    const nombreCategoria = (id) => catalogo.categorias.find((c) => c.id === id)?.nombre || id;
+    const nombreMarca = (id) => catalogo.marcas.find((m) => m.id === id)?.nombre || id;
+    const activos = [
+      ...(f.q ? [["q", f.q, `Búsqueda: ${f.q}`]] : []),
+      ...(f.categoria ? [["categoria", f.categoria, nombreCategoria(f.categoria)]] : []),
+      ...f.rasgos.map((r) => ["rasgo", r, r]),
+      ...f.marcas.map((m) => ["marca", m, nombreMarca(m)]),
+    ];
+    enCatalogo("activos").innerHTML = activos.map(([tipo, valor, texto]) => `
+      <li><button class="hv-catalogo__activo" type="button" data-quitar="${tipo}" data-valor="${escapeHtml(valor)}"
+                  aria-label="Quitar filtro ${escapeHtml(texto)}">${escapeHtml(texto)}${ICONO_QUITAR}</button></li>`).join("");
+    const elegidos = (f.categoria ? 1 : 0) + f.marcas.length + f.rasgos.length;
+    enCatalogo("num-filtros").textContent = elegidos ? String(elegidos) : "";
+    enCatalogo("limpiar").disabled = !elegidos;
+    enCatalogo("orden").value = ORDENES[f.orden] ? f.orden : ORDEN_INICIAL;
+  }
+
+  /* --- F) Dibujo de productos --- */
+  const tarjetaCatalogo = (p) => {
+    const conFoto = p.fotos?.length > 0;
+    const descuento = p.precioAntes > p.precio ? Math.round((1 - p.precio / p.precioAntes) * 100) : 0;
+    return `
+      <li>
+        <article class="hv-pcard" data-producto-id="${escapeHtml(p.id)}">
+          <button class="hv-pcard__fav" type="button" data-action="favorito" data-producto-id="${escapeHtml(p.id)}"
+                  aria-label="Agregar ${escapeHtml(p.nombre)} a favoritos">${ICONS.heart}</button>
+          <button class="hv-pcard__open" type="button" data-action="ver-producto" data-producto-id="${escapeHtml(p.id)}">
+            <span class="hv-pcard__media">
+              <img class="hv-pcard__img${conFoto ? "" : " hv-pcard__img--logo"}" src="${escapeHtml(conFoto ? p.fotos[0] : LOGO_VERDE)}"
+                   alt="${escapeHtml(p.nombre)}" loading="lazy" decoding="async">
+              ${descuento > 0 ? `<span class="hv-pcard__badge">-${descuento}%</span>` : ""}
+            </span>
+            <span class="hv-pcard__brand">${escapeHtml(p.marcaNombre)}</span>
+            <span class="hv-pcard__name">${escapeHtml(p.nombre)}</span>
+            <span class="hv-pcard__prices">
+              ${descuento > 0 ? `<s class="hv-pcard__price-old"><span class="hv-sr-only">Antes: </span>${priceText(p.precioAntes)}</s>` : ""}
+              <strong class="hv-pcard__price"><span class="hv-sr-only">Precio: </span>${priceHtml(p.precio)}</strong>
+            </span>
+          </button>
+          <button class="hv-pcard__cart" type="button" data-action="agregar-carrito"
+                  data-producto-id="${escapeHtml(p.id)}">Agregar al carrito</button>
+        </article>
+      </li>`;
+  };
+
+  function dibujarCatalogo(f) {
+    const grid = enCatalogo("productos");
+
+    // Todavía no llegan los datos: tarjetas grises de espera (K vuelve a dibujar al llegar)
+    if (!catalogo) {
+      enCatalogo("titulo").textContent = "Cargando productos…";
+      enCatalogo("conteo").textContent = "";
+      enCatalogo("vacio").hidden = true;
+      grid.innerHTML = '<li class="hv-pcard hv-pcard--cargando" aria-hidden="true"></li>'.repeat(8);
+      return;
+    }
+
+    // Título y ruta: búsqueda > categoría > una sola marca > todos
+    const cat = catalogo.categorias.find((c) => c.id === f.categoria);
+    const marcaUnica = f.marcas.length === 1 ? catalogo.marcas.find((m) => m.id === f.marcas[0]) : null;
+    const titulo = f.q ? `Resultados para "${f.q}"`
+      : cat ? cat.nombre
+      : marcaUnica ? marcaUnica.nombre
+      : "Todos los productos";
+    enCatalogo("titulo").textContent = titulo;
+    enCatalogo("ruta").textContent = f.q ? "Búsqueda" : titulo;
+    document.title = `${titulo} | HOMEVERDE`;
+
+    const lista = catalogo.productos.filter((p) => cumple(p, f)).sort(ORDENES[f.orden] || ORDENES[ORDEN_INICIAL]);
+    enCatalogo("conteo").textContent = `${lista.length} ${lista.length === 1 ? "producto" : "productos"}`;
+    enCatalogo("vacio").hidden = lista.length > 0;
+    grid.innerHTML = lista.map(tarjetaCatalogo).join("");
+    vistaCatalogo.querySelector(".hv-filtros__apply").textContent =
+      lista.length ? `Ver ${lista.length} ${lista.length === 1 ? "producto" : "productos"}` : "Ver productos";
+
+    dibujarFiltros(f);
+  }
+
+  // Vista "Todas nuestras marcas": las 15 marcas (mismo diseño de la portada)
+  function dibujarTodasLasMarcas() {
+    document.title = "Marcas | HOMEVERDE";
+    if (catalogo) renderSeccionMarcas(catalogo.marcas, vistaMarcas.querySelector('[data-catalogo="marcas-todas"]'));
+  }
+
+  /* --- G) Cambio de vista --- */
+  const TITULO_PORTADA = document.title;
+
+  function mostrarVista(vista, desplazar) {
+    const antes = vistaActual;
+    if (antes === "portada" && vista !== "portada") scrollPortada = window.scrollY;
+    vistaActual = vista;
+
+    mainPortada.hidden = vista !== "portada";
+    vistaCatalogo.hidden = vista !== "catalogo";
+    vistaMarcas.hidden = vista !== "marcas";
+    cerrarFiltros();
+
+    if (vista === "portada") {
+      document.title = TITULO_PORTADA;
+      if (antes !== "portada") window.scrollTo({ top: scrollPortada, behavior: "instant" });
+      return;
+    }
+    if (!desplazar) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    // Lectores de pantalla y teclado: el foco pasa al título de la vista nueva
+    const titulo = vista === "catalogo" ? enCatalogo("titulo") : vistaMarcas.querySelector(".marcas-sec__title");
+    if (!home.hidden) titulo?.focus({ preventScroll: true });
+  }
+
+  // Logo e "Inicio": vuelven a la portada, arriba de todo (nunca a la bienvenida)
+  function irPortada() {
+    scrollPortada = 0;
+    if (vistaActual === "portada") {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" });
+      if (location.hash) history.replaceState(null, "", `${location.pathname}${location.search}`);
+      return;
+    }
+    navegar("");
+  }
+
+  /* --- H) Clics de toda la página ---
+     Un solo "escuchador" atiende los botones de la portada, las plantillas A/B/C,
+     las marcas, el catálogo y el detalle (incluso los que se dibujan después). */
+  home.addEventListener("click", (event) => {
+    const el = event.target.closest("[data-action], [data-marca], article[data-producto-id]");
+    if (!el) return;
+
+    switch (el.dataset.action) {
+      case "ir-portada":
+        event.preventDefault();
+        irPortada();
+        return;
+      case "ver-catalogo":
+        abrirCatalogo({});
+        return;
+      case "ver-categoria":
+        abrirCatalogo({ categoria: el.dataset.categoria || "" });
+        return;
+      case "ver-marcas":
+        navegar("#/marcas");
+        return;
+      case "ver-producto":
+        abrirDetalle(el.dataset.productoId);
+        return;
+      case "favorito":
+      case "agregar-carrito":
+        return; // Favoritos y carrito se programan en los siguientes pasos
+    }
+
+    if (el.dataset.marca) {
+      abrirCatalogo({ marcas: [el.dataset.marca] });
+      return;
+    }
+    // Clic en cualquier otra parte de una tarjeta de producto: abre su detalle
+    if (el.dataset.productoId) abrirDetalle(el.dataset.productoId);
+  });
+
+  // "Atrás" y "adelante" del navegador (y escribir una dirección con #)
+  window.addEventListener("popstate", () => aplicarRuta());
+
+  /* --- I) Buscador ---
+     Enter o la lupa abren el catálogo con la búsqueda (sin categoría ni marca).
+     Vacío: no hace nada y deja el cursor en el campo. */
+  searchForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const q = searchInput.value.trim();
+    if (!q) {
+      searchInput.focus();
+      return;
+    }
+    searchInput.blur(); // cierra el teclado del celular
+    abrirCatalogo({ q });
+  });
+
+  /* --- J) Filtros: clics, orden y panel en celular ---
+     Tocar un filtro cambia la dirección sin agregar un paso al "atrás" (reemplazar). */
+  function cambiarFiltros(modificar) {
+    const f = leerRuta();
+    if (f.vista !== "catalogo") return;
+    modificar(f);
+    navegar(direccionCatalogo(f), { reemplazar: true, desplazar: false });
+  }
+
+  const alternar = (lista, valor) => (lista.includes(valor) ? lista.filter((v) => v !== valor) : [...lista, valor]);
+
+  vistaCatalogo.addEventListener("click", (event) => {
+    const opcion = event.target.closest("[data-filtro]");
+    const quitar = event.target.closest("[data-quitar]");
+    const accion = event.target.closest("[data-catalogo]")?.dataset.catalogo;
+
+    if (opcion) {
+      const { filtro, valor } = opcion.dataset;
+      cambiarFiltros((f) => {
+        if (filtro === "categoria") {
+          f.categoria = valor;
+          f.rasgos = []; // las características son propias de cada categoría
+        }
+        if (filtro === "marca") f.marcas = alternar(f.marcas, valor);
+        if (filtro === "rasgo") f.rasgos = alternar(f.rasgos, valor);
+      });
+      // El botón se volvió a dibujar: el foco vuelve a él (teclado)
+      vistaCatalogo.querySelector(`[data-filtro="${filtro}"][data-valor="${CSS.escape(valor)}"]`)
+        ?.focus({ preventScroll: true });
+      return;
+    }
+
+    if (quitar) {
+      const { quitar: tipo, valor } = quitar.dataset;
+      cambiarFiltros((f) => {
+        if (tipo === "q") f.q = "";
+        if (tipo === "categoria") { f.categoria = ""; f.rasgos = []; }
+        if (tipo === "marca") f.marcas = f.marcas.filter((m) => m !== valor);
+        if (tipo === "rasgo") f.rasgos = f.rasgos.filter((r) => r !== valor);
+      });
+      return;
+    }
+
+    if (accion === "limpiar") cambiarFiltros((f) => { f.categoria = ""; f.marcas = []; f.rasgos = []; });
+    if (accion === "abrir-filtros") abrirFiltros();
+    if (accion === "cerrar-filtros") cerrarFiltros(true);
+  });
+
+  enCatalogo("orden").addEventListener("change", (event) => {
+    cambiarFiltros((f) => { f.orden = event.target.value; });
+  });
+
+  // Panel de filtros del celular (en PC siempre está a la vista)
+  const filtroBtn = enCatalogo("abrir-filtros");
+  const esCelular = window.matchMedia("(max-width: 900px)");
+
+  function abrirFiltros() {
+    panelFiltros.classList.add("is-open");
+    vistaCatalogo.classList.add("is-filtros-abiertos");
+    filtroBtn.setAttribute("aria-expanded", "true");
+    document.body.classList.add("hv-sin-scroll");
+    panelFiltros.querySelector(".hv-filtros__close")?.focus({ preventScroll: true });
+  }
+
+  function cerrarFiltros(devolverFoco = false) {
+    if (!panelFiltros.classList.contains("is-open")) return;
+    panelFiltros.classList.remove("is-open");
+    vistaCatalogo.classList.remove("is-filtros-abiertos");
+    filtroBtn.setAttribute("aria-expanded", "false");
+    if (!detalleAbierto()) document.body.classList.remove("hv-sin-scroll");
+    if (devolverFoco) filtroBtn.focus({ preventScroll: true });
+  }
+
+  // Se cierra tocando fuera del panel, con Escape o al pasar a pantalla de PC
+  document.addEventListener("pointerdown", (event) => {
+    if (panelFiltros.classList.contains("is-open") && !panelFiltros.contains(event.target) &&
+        !filtroBtn.contains(event.target)) cerrarFiltros();
+  });
+  panelFiltros.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") cerrarFiltros(true);
+  });
+  esCelular.addEventListener("change", () => cerrarFiltros());
+
+  /* --- K) Llegada de los datos (la llama la sección 16) ---
+     Guarda el catálogo, pone las 2 categorías más vendidas en los botones del panel
+     superior y vuelve a dibujar la vista si ya estaba abierta esperando los datos. */
+  function recibirCatalogo(datos) {
+    catalogo = datos;
+
+    datos.top.slice(0, 2).forEach((cat, i) => {
+      const btn = home.querySelector(`[data-top-categoria="${i + 1}"]`);
+      if (!btn) return;
+      btn.dataset.categoria = cat.id;
+      const texto = btn.querySelector(".hv-pill-btn__text");
+      if (texto) texto.textContent = cat.nombre;
+    });
+
+    const ruta = leerRuta();
+    if (ruta.vista === "catalogo") dibujarCatalogo(ruta);
+    if (ruta.vista === "marcas") dibujarTodasLasMarcas();
+  }
+
+
+  /* ---------- 18. Detalle de producto ----------
+     Ventana (<dialog>) sobre la página con las fotos (hasta 5), marca, categoría, precio,
+     descuento, garantía y descripción. Nunca muestra el stock.
+     · Se abre desde cualquier tarjeta de producto (sección 17, H).
+     · Se cierra con la ✕, tocando fuera, con Escape o con "atrás" del celular:
+       al abrirla se agrega un paso al historial y "atrás" solo cierra la ventana.
+     · Tocar la marca abre el catálogo de esa marca. */
+  const detalle = document.getElementById("hv-producto");
+  const enDetalle = (nombre) => detalle.querySelector(`[data-pd="${nombre}"]`);
+  let fotosDetalle = [];
+  let fotoActual = 0;
+  let cerrandoSinVolver = false;
+
+  const detalleAbierto = () => detalle.open;
+
+  // Muestra la foto número "i" (da la vuelta al llegar al final)
+  function verFoto(i) {
+    if (!fotosDetalle.length) return;
+    fotoActual = (i + fotosDetalle.length) % fotosDetalle.length;
+    enDetalle("foto").src = fotosDetalle[fotoActual];
+    enDetalle("miniaturas").querySelectorAll(".hv-pd__thumb").forEach((t, n) =>
+      t.setAttribute("aria-current", String(n === fotoActual)));
+  }
+
+  function abrirDetalle(id) {
+    const p = catalogo?.productos.find((x) => String(x.id) === String(id));
+    if (!p) return;
+
+    // Fotos: sin fotos se muestra el logo verde de Home Verde
+    fotosDetalle = p.fotos?.length ? p.fotos.slice(0, 5) : [];
+    const foto = enDetalle("foto");
+    foto.alt = p.nombre;
+    foto.classList.toggle("hv-pd__img--logo", !fotosDetalle.length);
+    if (!fotosDetalle.length) foto.src = LOGO_VERDE;
+    const varias = fotosDetalle.length > 1;
+    enDetalle("anterior").hidden = !varias;
+    enDetalle("siguiente").hidden = !varias;
+    enDetalle("miniaturas").innerHTML = varias ? fotosDetalle.map((src, n) => `
+      <li><button class="hv-pd__thumb" type="button" data-foto="${n}" aria-label="Foto ${n + 1} de ${fotosDetalle.length}">
+        <img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async"></button></li>`).join("") : "";
+    verFoto(0);
+
+    // Textos
+    const marca = enDetalle("marca");
+    marca.hidden = !p.marca;
+    marca.dataset.marca = p.marca || "";
+    marca.textContent = p.marcaNombre || p.marca || "";
+    marca.setAttribute("aria-label", `Ver todos los productos ${p.marcaNombre || ""}`);
+    enDetalle("categoria").textContent = p.categoriaNombre || "";
+    enDetalle("nombre").textContent = p.nombre;
+
+    // Precios: el anterior tachado y el ahorro solo si hay descuento
+    const descuento = p.precioAntes > p.precio;
+    enDetalle("precio").innerHTML = priceHtml(p.precio);
+    enDetalle("precio-antes").hidden = !descuento;
+    enDetalle("precio-antes").textContent = descuento ? `Antes ${priceText(p.precioAntes)}` : "";
+    enDetalle("ahorro").hidden = !descuento;
+    enDetalle("ahorro").textContent = descuento ? `Ahorras ${priceText(p.precioAntes - p.precio)}` : "";
+    enDetalle("badge").hidden = !descuento;
+    enDetalle("badge").textContent = descuento ? `-${Math.round((1 - p.precio / p.precioAntes) * 100)}%` : "";
+
+    enDetalle("garantia-linea").hidden = !p.garantia;
+    enDetalle("garantia").textContent = p.garantia;
+    enDetalle("descripcion").textContent = p.descripcion;
+    enDetalle("descripcion").closest(".hv-pd__desc").hidden = !p.descripcion;
+
+    // Carrito y favoritos llevan el id del producto (se programan en los siguientes pasos)
+    enDetalle("carrito").dataset.productoId = p.id;
+    enDetalle("favorito").dataset.productoId = p.id;
+    enDetalle("favorito").setAttribute("aria-label", `Agregar ${p.nombre} a favoritos`);
+
+    detalle.querySelector(".hv-pd__box").scrollTop = 0;
+    if (!detalle.open) {
+      detalle.showModal();
+      document.body.classList.add("hv-sin-scroll");
+      history.pushState({ detalle: true }, "");
+    }
+  }
+
+  // sinVolver: la ventana se cierra porque el historial ya cambió (atrás o navegación)
+  function cerrarDetalle({ sinVolver = false } = {}) {
+    if (!detalle.open) return;
+    cerrandoSinVolver = sinVolver;
+    detalle.close();
+  }
+
+  // Al cerrarse (✕, Escape, tocar fuera): se quita el paso del historial que agregó la ventana
+  detalle.addEventListener("close", () => {
+    if (!panelFiltros.classList.contains("is-open")) document.body.classList.remove("hv-sin-scroll");
+    if (!cerrandoSinVolver && history.state?.detalle) history.back();
+    cerrandoSinVolver = false;
+  });
+
+  detalle.addEventListener("click", (event) => {
+    if (event.target === detalle) return cerrarDetalle();            // tocar fuera de la caja
+    if (event.target.closest('[data-pd="cerrar"]')) return cerrarDetalle();
+    if (event.target.closest('[data-pd="anterior"]')) return verFoto(fotoActual - 1);
+    if (event.target.closest('[data-pd="siguiente"]')) return verFoto(fotoActual + 1);
+    const miniatura = event.target.closest("[data-foto]");
+    if (miniatura) verFoto(Number(miniatura.dataset.foto));
+  });
+
+  // Flechas del teclado: foto anterior / siguiente
+  detalle.addEventListener("keydown", (event) => {
+    if (fotosDetalle.length < 2) return;
+    if (event.key === "ArrowLeft") verFoto(fotoActual - 1);
+    if (event.key === "ArrowRight") verFoto(fotoActual + 1);
+  });
+
+  // Celular: deslizar la foto con el dedo
+  const escenario = detalle.querySelector(".hv-pd__stage");
+  let toqueX = null;
+  escenario.addEventListener("touchstart", (event) => { toqueX = event.touches[0].clientX; }, { passive: true });
+  escenario.addEventListener("touchend", (event) => {
+    if (toqueX == null || fotosDetalle.length < 2) return;
+    const dx = event.changedTouches[0].clientX - toqueX;
+    toqueX = null;
+    if (Math.abs(dx) > 40) verFoto(fotoActual + (dx < 0 ? 1 : -1));
+  });
+
+
+  /* ---------- 19. Arranque ----------
+     Primero se dibuja la vista de la dirección (si alguien entra con un enlace a una
+     categoría o búsqueda, la ve al pasar la bienvenida) y luego se leen los datos. */
+  aplicarRuta();
   iniciarDatosTienda();
 })();
