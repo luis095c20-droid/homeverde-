@@ -362,7 +362,7 @@
       clearTimeout(timer);
       if (!canRotate()) return;
       timer = setTimeout(() => {
-        next();
+        if (canRotate()) next(); // por si se abrió el menú del corazón mientras esperaba
         schedule();
       }, interval);
     };
@@ -1263,13 +1263,14 @@
        al navegar con teclado, fuera de pantalla o con la pestaña oculta.
        Con "reducir movimiento" no gira sola (las flechas y puntitos siguen funcionando). */
     const canRotate = () => !reduceMotion && !isStatic() && inView && !hoverPaused &&
-      !touchPaused && !focusPaused && !dragging && !document.hidden;
+      !touchPaused && !focusPaused && !dragging && !document.hidden &&
+      !document.documentElement.hasAttribute("data-favmenu-abierto"); // menú del corazón abierto
 
     const schedule = () => {
       clearTimeout(timer);
       if (!canRotate()) return;
       timer = setTimeout(() => {
-        next();
+        if (canRotate()) next(); // por si se abrió el menú del corazón mientras esperaba
         schedule();
       }, interval);
     };
@@ -1293,6 +1294,8 @@
     // Pausa con el cursor encima.
     carousel.addEventListener("mouseenter", () => { hoverPaused = true; clearTimeout(timer); });
     carousel.addEventListener("mouseleave", () => { hoverPaused = false; schedule(); });
+    // Al cerrar el menú del corazón (sección 22), la rotación sigue.
+    document.addEventListener("hv:favmenu-cerrado", schedule);
 
     // Pausa al navegar con teclado dentro del carrusel.
     carousel.addEventListener("focusin", (event) => {
@@ -1614,13 +1617,14 @@
        al navegar con teclado, fuera de pantalla o con la pestaña oculta.
        Con "reducir movimiento" no gira sola (las flechas y el deslizamiento siguen funcionando). */
     const canRotate = () => !reduceMotion && !isStatic() && inView && !hoverPaused &&
-      !touchPaused && !focusPaused && !dragging && !document.hidden;
+      !touchPaused && !focusPaused && !dragging && !document.hidden &&
+      !document.documentElement.hasAttribute("data-favmenu-abierto"); // menú del corazón abierto
 
     const schedule = () => {
       clearTimeout(timer);
       if (!canRotate()) return;
       timer = setTimeout(() => {
-        next();
+        if (canRotate()) next(); // por si se abrió el menú del corazón mientras esperaba
         schedule();
       }, interval);
     };
@@ -1637,6 +1641,8 @@
     // Pausa con el cursor encima.
     carousel.addEventListener("mouseenter", () => { hoverPaused = true; clearTimeout(timer); });
     carousel.addEventListener("mouseleave", () => { hoverPaused = false; schedule(); });
+    // Al cerrar el menú del corazón (sección 22), la rotación sigue.
+    document.addEventListener("hv:favmenu-cerrado", schedule);
 
     // Pausa al navegar con teclado dentro del carrusel.
     carousel.addEventListener("focusin", (event) => {
@@ -1943,13 +1949,14 @@
        al navegar con teclado, fuera de pantalla o con la pestaña oculta.
        Con "reducir movimiento" no gira sola (los puntitos y el deslizamiento siguen funcionando). */
     const canRotate = () => !reduceMotion && !isStatic && inView && !hoverPaused &&
-      !touchPaused && !focusPaused && !dragging && !document.hidden;
+      !touchPaused && !focusPaused && !dragging && !document.hidden &&
+      !document.documentElement.hasAttribute("data-favmenu-abierto"); // menú del corazón abierto
 
     const schedule = () => {
       clearTimeout(timer);
       if (!canRotate()) return;
       timer = setTimeout(() => {
-        next();
+        if (canRotate()) next(); // por si se abrió el menú del corazón mientras esperaba
         schedule();
       }, interval);
     };
@@ -1966,6 +1973,8 @@
     // Pausa con el cursor encima.
     hero.addEventListener("mouseenter", () => { hoverPaused = true; clearTimeout(timer); });
     hero.addEventListener("mouseleave", () => { hoverPaused = false; schedule(); });
+    // Al cerrar el menú del corazón (sección 22), la rotación sigue.
+    document.addEventListener("hv:favmenu-cerrado", schedule);
 
     // Pausa al navegar con teclado dentro del carrusel.
     hero.addEventListener("focusin", (event) => {
@@ -4087,6 +4096,8 @@
     });
     menuFav.hidden = false;
     boton.setAttribute("aria-expanded", "true");
+    // Mientras el menú está abierto, los carruseles no giran (para elegir con calma).
+    document.documentElement.setAttribute("data-favmenu-abierto", "");
 
     // Posición junto al corazón (por debajo; si no entra, por encima)
     const r = boton.getBoundingClientRect();
@@ -4098,12 +4109,14 @@
     menuFav.style.setProperty("--favmenu-y", `${y}px`);
     menuFav.querySelector("[data-lista]").focus({ preventScroll: true });
 
-    // En PC: si el carrusel gira y el corazón se va de su lugar, el menú se cierra
+    // En PC: si el corazón se va de su lugar (p. ej. alguien arrastra el carrusel), el menú se cierra
     // (si no, quedaría flotando sobre otro producto).
+    // Se toleran 30 px: al sacar el mouse de la tarjeta, esta baja 4 px y el corazón
+    // se achica (efecto hover); eso NO es un giro del carrusel y no debe cerrar el menú.
     clearInterval(vigiaCorazon);
     vigiaCorazon = setInterval(() => {
       const ahora = boton.getBoundingClientRect();
-      if (!menuAbajo.matches && (Math.abs(ahora.left - r.left) > 4 || Math.abs(ahora.top - r.top) > 4)) {
+      if (!menuAbajo.matches && (Math.abs(ahora.left - r.left) > 30 || Math.abs(ahora.top - r.top) > 30)) {
         cerrarMenuFavoritos();
       }
     }, 250);
@@ -4114,6 +4127,8 @@
     if (menuFav.hidden) return;
     menuFav.hidden = true;
     corazonActivo?.setAttribute("aria-expanded", "false");
+    document.documentElement.removeAttribute("data-favmenu-abierto");
+    document.dispatchEvent(new Event("hv:favmenu-cerrado")); // los carruseles vuelven a girar
     if (devolverFoco) corazonActivo?.focus({ preventScroll: true });
     corazonActivo = null;
   }
