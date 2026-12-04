@@ -4072,6 +4072,7 @@
   const menuFav = home.querySelector('[data-favmenu="menu"]');
   const lugarMenuFav = menuFav.parentElement;
   let corazonActivo = null;
+  let vigiaCorazon = null; // revisa si el corazón se movió (carrusel girando)
 
   function abrirMenuFavoritos(boton) {
     if (corazonActivo === boton && !menuFav.hidden) return cerrarMenuFavoritos();
@@ -4096,9 +4097,20 @@
     menuFav.style.setProperty("--favmenu-x", `${x}px`);
     menuFav.style.setProperty("--favmenu-y", `${y}px`);
     menuFav.querySelector("[data-lista]").focus({ preventScroll: true });
+
+    // En PC: si el carrusel gira y el corazón se va de su lugar, el menú se cierra
+    // (si no, quedaría flotando sobre otro producto).
+    clearInterval(vigiaCorazon);
+    vigiaCorazon = setInterval(() => {
+      const ahora = boton.getBoundingClientRect();
+      if (!menuAbajo.matches && (Math.abs(ahora.left - r.left) > 4 || Math.abs(ahora.top - r.top) > 4)) {
+        cerrarMenuFavoritos();
+      }
+    }, 250);
   }
 
   function cerrarMenuFavoritos({ devolverFoco = false } = {}) {
+    clearInterval(vigiaCorazon);
     if (menuFav.hidden) return;
     menuFav.hidden = true;
     corazonActivo?.setAttribute("aria-expanded", "false");
