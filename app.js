@@ -1361,7 +1361,12 @@
 
   /* --- F) Diseño B: estructura HTML ---
      Encabezado (negrita + regular) con botón cupón "Ver más", banner horizontal-botón
-     y tarjetas grises como las de Línea Blanca: corazón, imagen y textos superpuestos. */
+     y tarjetas grises como las de Línea Blanca: corazón, imagen y textos superpuestos.
+     La misma tarjeta se usa en el catálogo (sección 17, F): así toda la tienda tiene un solo estilo.
+     Lleva la marca y, si hay descuento, la etiqueta naranja con el porcentaje (-15%). */
+
+  const porcentajeDescuento = (p) =>
+    p.precioAntes > p.precio ? Math.round((1 - p.precio / p.precioAntes) * 100) : 0;
 
   const renderTarjetaB = (producto) => `
     <article class="cat-tpl-b__card" data-producto-id="${escapeHtml(producto.id)}">
@@ -1373,10 +1378,13 @@
         <button class="cat-tpl-b__fav" type="button" data-action="favorito"
                 data-producto-id="${escapeHtml(producto.id)}"
                 aria-label="Agregar ${escapeHtml(producto.nombre)} a favoritos">${ICONS.heart}</button>
+        ${porcentajeDescuento(producto) > 0
+          ? `<span class="cat-tpl-b__badge">-${porcentajeDescuento(producto)}%</span>` : ""}
         <div class="cat-tpl-b__media">
           <img class="cat-tpl-b__img" src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}"
                loading="lazy" decoding="async">
           <div class="cat-tpl-b__info">
+            ${producto.marcaNombre ? `<p class="cat-tpl-b__brand">${escapeHtml(producto.marcaNombre)}</p>` : ""}
             <h3 class="cat-tpl-b__name" title="${escapeHtml(producto.nombre)}">${escapeHtml(producto.nombre)}</h3>
             ${producto.precioAntes > producto.precio
               ? `<s class="cat-tpl-b__price-old"><span class="hv-sr-only">Antes: </span>${priceText(producto.precioAntes)}</s>`
@@ -2379,7 +2387,7 @@
   const searchForm = home.querySelector(".hv-search");
   const searchInput = document.getElementById("hv-search-input");
   const enCatalogo = (nombre) => vistaCatalogo.querySelector(`[data-catalogo="${nombre}"]`);
-  const LOGO_VERDE = "assets/homeverde-logo.png"; // sin foto: en tarjetas blancas se usa el logo verde
+  const LOGO_VERDE = "assets/homeverde-logo.png"; // sin foto: en el detalle (fondo blanco) se usa el logo verde
   const ORDEN_INICIAL = "vendidos";
 
   let catalogo = null;        // { productos, categorias, marcas, top } (llega en la sección 16)
@@ -2581,33 +2589,9 @@
     enCatalogo("orden").value = ORDENES[f.orden] ? f.orden : ORDEN_INICIAL;
   }
 
-  /* --- F) Dibujo de productos --- */
-  const tarjetaCatalogo = (p) => {
-    const conFoto = p.fotos?.length > 0;
-    const descuento = p.precioAntes > p.precio ? Math.round((1 - p.precio / p.precioAntes) * 100) : 0;
-    return `
-      <li>
-        <article class="hv-pcard" data-producto-id="${escapeHtml(p.id)}">
-          <button class="hv-pcard__fav" type="button" data-action="favorito" data-producto-id="${escapeHtml(p.id)}"
-                  aria-label="Agregar ${escapeHtml(p.nombre)} a favoritos">${ICONS.heart}</button>
-          <button class="hv-pcard__open" type="button" data-action="ver-producto" data-producto-id="${escapeHtml(p.id)}">
-            <span class="hv-pcard__media">
-              <img class="hv-pcard__img${conFoto ? "" : " hv-pcard__img--logo"}" src="${escapeHtml(conFoto ? p.fotos[0] : LOGO_VERDE)}"
-                   alt="${escapeHtml(p.nombre)}" loading="lazy" decoding="async">
-              ${descuento > 0 ? `<span class="hv-pcard__badge">-${descuento}%</span>` : ""}
-            </span>
-            <span class="hv-pcard__brand">${escapeHtml(p.marcaNombre)}</span>
-            <span class="hv-pcard__name">${escapeHtml(p.nombre)}</span>
-            <span class="hv-pcard__prices">
-              ${descuento > 0 ? `<s class="hv-pcard__price-old"><span class="hv-sr-only">Antes: </span>${priceText(p.precioAntes)}</s>` : ""}
-              <strong class="hv-pcard__price"><span class="hv-sr-only">Precio: </span>${priceHtml(p.precio)}</strong>
-            </span>
-          </button>
-          <button class="hv-pcard__cart" type="button" data-action="agregar-carrito"
-                  data-producto-id="${escapeHtml(p.id)}">Agregar al carrito</button>
-        </article>
-      </li>`;
-  };
+  /* --- F) Dibujo de productos ---
+     Cada producto usa la tarjeta plomo del Diseño B (sección 11, F): la misma de la portada. */
+  const tarjetaCatalogo = (p) => `<li>${renderTarjetaB(p)}</li>`;
 
   function dibujarCatalogo(f) {
     const grid = enCatalogo("productos");
@@ -2617,7 +2601,7 @@
       enCatalogo("titulo").textContent = "Cargando productos…";
       enCatalogo("conteo").textContent = "";
       enCatalogo("vacio").hidden = true;
-      grid.innerHTML = '<li class="hv-pcard hv-pcard--cargando" aria-hidden="true"></li>'.repeat(8);
+      grid.innerHTML = '<li class="hv-catalogo__cargando" aria-hidden="true"></li>'.repeat(8);
       return;
     }
 
