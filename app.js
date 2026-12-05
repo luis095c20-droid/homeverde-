@@ -73,7 +73,7 @@
   /* ---------- 2. Marcas (arriba) y mensajes de la caja del camión ----------
      - Marcas: cada 2,2 s entra una desde la derecha y la anterior sale por la izquierda.
      - Caja del camión: cada 2 s el mensaje sube y entra el siguiente desde abajo
-       (HOME VERDE -> ¿Lo quieres? -> ¡Lo tienes! -> ...).
+       (HOME VERDE -> ¡TU CASA! -> ¡TU ESTILO! -> ...).
      Las transiciones están en style.css (secciones 6 y 7). */
   const brandTimer = startCycler(Array.from(intro.querySelectorAll(".intro-brands__logo")), 2200, 950);
   const adTimer = startCycler(Array.from(intro.querySelectorAll(".truck__ad")), 2000, 750);
